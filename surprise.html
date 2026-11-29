@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One Last Chapter | 2027</title><style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        min-height: 100vh;
+        background: #050505;
+        color: #d4af37;
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+
+    .container {
+        padding: 30px 20px;
+        max-width: 650px;
+        animation: fadeIn 2s ease;
+    }
+
+    .small-title {
+        color: #00ff88;
+        letter-spacing: 5px;
+        font-size: 12px;
+        margin-bottom: 35px;
+    }
+
+    .envelope {
+        position: relative;
+        width: 170px;
+        height: 115px;
+        background: #b58b25;
+        margin: 60px auto 45px;
+        border-radius: 5px;
+        animation: glow 2s infinite alternate;
+    }
+
+    .envelope::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        border-left: 85px solid transparent;
+        border-right: 85px solid transparent;
+        border-top: 65px solid #e6bd55;
+        transform-origin: top;
+        animation: openEnvelope 2s 1s forwards;
+    }
+
+    .envelope::after {
+        content: "2027";
+        position: absolute;
+        top: 38px;
+        left: 0;
+        width: 100%;
+        color: #171000;
+        font-weight: bold;
+        font-size: 22px;
+    }
+
+    h1 {
+        font-size: 38px;
+        letter-spacing: 4px;
+        margin-bottom: 25px;
+        text-shadow: 0 0 15px rgba(212,175,55,.7);
+    }
+
+    h2 {
+        color: #00ff88;
+        font-size: 22px;
+        line-height: 1.6;
+        margin-bottom: 25px;
+        text-shadow: 0 0 8px rgba(0,255,136,.4);
+    }
+
+    .message {
+        color: #00ff88;
+        font-size: 17px;
+        line-height: 1.9;
+        margin-bottom: 35px;
+    }
+
+    button {
+        background: transparent;
+        border: 1px solid #d4af37;
+        color: #d4af37;
+        padding: 16px 28px;
+        font-size: 14px;
+        letter-spacing: 2px;
+        cursor: pointer;
+    }
+
+    .footer {
+        color: #777;
+        font-size: 12px;
+        margin-top: 35px;
+        letter-spacing: 3px;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes glow {
+        from { box-shadow: 0 0 10px #d4af37; }
+        to { box-shadow: 0 0 35px #d4af37; }
+    }
+
+    @keyframes openEnvelope {
+        to { transform: rotateX(180deg); }
+    }
+
+    @media(max-width: 600px) {
+        h1 { font-size: 29px; }
+        h2 { font-size: 19px; }
+        .message { font-size: 15px; }
+    }
+</style>
+
+</head><body><div class="container">
+
+    <p class="small-title">A SPECIAL MESSAGE FOR YOU</p>
+
+    <div class="envelope"></div>
+
+    <h1>ONE LAST CHAPTER...</h1>
+
+    <h2>
+        One classroom.<br>
+        Countless memories.<br>
+        One unforgettable journey.<br>
+    
+
+
+        We came as strangers.<br>
+        We became a family.
+    </h2>
+
+    <button onclick="openMemories()">
+        OPEN YOUR MEMORIES →
+    </button>
+
+    <p class="footer">CLASS OF 2027</p>
+
+</div>
+
+<script>
+    function openMemories() {
+        window.location.href = "memories.html";
+    }
+</script>
+
+</body>
+</html>
