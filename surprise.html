@@ -1,163 +1,446 @@
-<!DOCTYPE html><html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>One Last Chapter | 2027</title><style>
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>One Last Chapter</title><style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #050505;
+    color: white;
+    font-family: Georgia, serif;
+    text-align: center;
+    min-height: 100vh;
+    padding: 30px 15px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    overflow-x: hidden;
+}
+
+
+/* TOP TITLE */
+
+.small-title {
+    color: #00ff88;
+    font-size: 13px;
+    letter-spacing: 6px;
+    margin-bottom: 15px;
+}
+
+
+/* ENVELOPE */
+
+.envelope {
+    width: 230px;
+    height: 155px;
+
+    position: relative;
+
+    margin: 90px auto 75px;
+
+    perspective: 1000px;
+
+    animation: float 2s ease-in-out infinite;
+
+    filter:
+        drop-shadow(0 0 12px #d4af37)
+        drop-shadow(0 0 25px rgba(212,175,55,0.5));
+}
+
+
+/* GOLDEN BODY */
+
+.envelope-body {
+    position: absolute;
+
+    bottom: 0;
+
+    width: 100%;
+    height: 150px;
+
+    background: #b58a24;
+
+    border-radius: 8px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    z-index: 3;
+}
+
+
+/* YEAR */
+
+.year {
+    color: #160e00;
+    font-size: 32px;
+}
+
+
+/* INNER LETTER */
+
+.letter {
+    position: absolute;
+
+    width: 86%;
+    height: 130px;
+
+    left: 7%;
+    bottom: 8px;
+
+    background: #fff9e8;
+
+    border-radius: 5px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    color: #b58a24;
+    font-size: 18px;
+
+    z-index: 2;
+
+    transform: translateY(0);
+
+    transition:
+        transform 1.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+
+    box-shadow: 0 0 15px rgba(255,255,255,0.15);
+}
+
+
+/* TRIANGULAR GOLDEN FLAP */
+
+.flap {
+    position: absolute;
+
+    top: -75px;
+    left: 0;
+
+    width: 100%;
+    height: 75px;
+
+    background: #e8bd51;
+
+    clip-path: polygon(
+        50% 0,
+        100% 100%,
+        0 100%
+    );
+
+    transform-origin: 50% 100%;
+
+    transform: rotateX(0deg);
+
+    transition: transform 1.1s ease;
+
+    z-index: 4;
+
+    backface-visibility: visible;
+}
+
+
+/* AUTOMATIC OPENING */
+
+.envelope.open {
+    animation: none;
+}
+
+
+/* FLAP OPENS */
+
+.envelope.open .flap {
+    transform: rotateX(180deg);
+    z-index: 1;
+}
+
+
+/* LETTER SLIDES OUT */
+
+.envelope.open .letter {
+
+    transform: translateY(-155px);
+
+    transition-delay: 0.7s;
+}
+
+
+/* MAIN HEADING */
+
+h1 {
+    color: #d4af37;
+
+    font-size: 35px;
+    letter-spacing: 5px;
+
+    font-weight: normal;
+
+    margin-bottom: 35px;
+}
+
+
+/* GREEN TEXT */
+
+h2 {
+    color: #00ff88;
+
+    font-size: 21px;
+    font-weight: normal;
+
+    line-height: 1.9;
+
+    margin-bottom: 5px;
+}
+
+
+/* MESSAGE */
+
+.message {
+    color: #00ff88;
+
+    font-size: 21px;
+
+    line-height: 1.9;
+
+    margin-bottom: 35px;
+}
+
+
+/* BUTTON */
+
+.memories-button {
+
+    background: transparent;
+
+    border: 1px solid #d4af37;
+
+    color: #d4af37;
+
+    padding: 20px 35px;
+
+    font-size: 14px;
+
+    letter-spacing: 4px;
+
+    cursor: pointer;
+
+    transition: all 0.4s ease;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+
+/* BUTTON GLOW */
+
+.memories-button:hover,
+.memories-button:active {
+
+    background: #d4af37;
+
+    color: #050505;
+
+    box-shadow:
+        0 0 10px #d4af37,
+        0 0 25px #d4af37,
+        0 0 45px rgba(212,175,55,0.8);
+
+    transform: scale(1.05);
+}
+
+
+/* FOOTER */
+
+footer {
+
+    color: #777;
+
+    font-size: 13px;
+
+    letter-spacing: 5px;
+
+    margin-top: 55px;
+}
+
+
+/* FLOATING ANIMATION */
+
+@keyframes float {
+
+    0%, 100% {
+        transform: translateY(0);
     }
+
+    50% {
+        transform: translateY(-10px);
+    }
+
+}
+
+
+/* MOBILE DESIGN */
+
+@media (max-width: 600px) {
 
     body {
-        min-height: 100vh;
-        background: #050505;
-        color: #d4af37;
-        font-family: Arial, sans-serif;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
-    }
-
-    .container {
-        padding: 30px 20px;
-        max-width: 650px;
-        animation: fadeIn 2s ease;
+        padding: 25px 12px;
     }
 
     .small-title {
-        color: #00ff88;
-        letter-spacing: 5px;
         font-size: 12px;
-        margin-bottom: 35px;
+        letter-spacing: 5px;
     }
 
     .envelope {
-        position: relative;
-        width: 170px;
+        width: 210px;
+        height: 140px;
+
+        margin-top: 80px;
+        margin-bottom: 75px;
+    }
+
+    .envelope-body {
+        height: 135px;
+    }
+
+    .flap {
+        top: -70px;
+        height: 70px;
+    }
+
+    .year {
+        font-size: 30px;
+    }
+
+    .letter {
         height: 115px;
-        background: #b58b25;
-        margin: 60px auto 45px;
-        border-radius: 5px;
-        animation: glow 2s infinite alternate;
+        font-size: 16px;
     }
 
-    .envelope::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        border-left: 85px solid transparent;
-        border-right: 85px solid transparent;
-        border-top: 65px solid #e6bd55;
-        transform-origin: top;
-        animation: openEnvelope 2s 1s forwards;
-    }
-
-    .envelope::after {
-        content: "2027";
-        position: absolute;
-        top: 38px;
-        left: 0;
-        width: 100%;
-        color: #171000;
-        font-weight: bold;
-        font-size: 22px;
+    .envelope.open .letter {
+        transform: translateY(-135px);
     }
 
     h1 {
-        font-size: 38px;
-        letter-spacing: 4px;
-        margin-bottom: 25px;
-        text-shadow: 0 0 15px rgba(212,175,55,.7);
+        font-size: 26px;
+        letter-spacing: 3px;
+        margin-bottom: 30px;
     }
 
     h2 {
-        color: #00ff88;
-        font-size: 22px;
-        line-height: 1.6;
-        margin-bottom: 25px;
-        text-shadow: 0 0 8px rgba(0,255,136,.4);
+        font-size: 18px;
+        line-height: 1.9;
     }
 
     .message {
-        color: #00ff88;
-        font-size: 17px;
+        font-size: 18px;
         line-height: 1.9;
         margin-bottom: 35px;
     }
 
-    button {
-        background: transparent;
-        border: 1px solid #d4af37;
-        color: #d4af37;
-        padding: 16px 28px;
-        font-size: 14px;
-        letter-spacing: 2px;
-        cursor: pointer;
-    }
-
-    .footer {
-        color: #777;
+    .memories-button {
         font-size: 12px;
-        margin-top: 35px;
+        padding: 18px 22px;
         letter-spacing: 3px;
     }
 
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(30px); }
-        to { opacity: 1; transform: translateY(0); }
+    footer {
+        font-size: 11px;
+        margin-top: 50px;
     }
 
-    @keyframes glow {
-        from { box-shadow: 0 0 10px #d4af37; }
-        to { box-shadow: 0 0 35px #d4af37; }
-    }
+}
 
-    @keyframes openEnvelope {
-        to { transform: rotateX(180deg); }
-    }
+</style></head><body><!-- TOP TITLE --><p class="small-title">
+    A SPECIAL MESSAGE FOR YOU
+</p><!-- GOLDEN ENVELOPE --><div class="envelope" id="envelope"><!-- LETTER -->
 
-    @media(max-width: 600px) {
-        h1 { font-size: 29px; }
-        h2 { font-size: 19px; }
-        .message { font-size: 15px; }
-    }
-</style>
-
-</head><body><div class="container">
-
-    <p class="small-title">A SPECIAL MESSAGE FOR YOU</p>
-
-    <div class="envelope"></div>
-
-    <h1>ONE LAST CHAPTER...</h1>
-
-    <h2>
-        One classroom.<br>
-        Countless memories.<br>
-        One unforgettable journey.<br>
-    
+<div class="letter">
+    ONE LAST CHAPTER
+</div>
 
 
-        We came as strangers.<br>
-        We became a family.
-    </h2>
+<!-- ENVELOPE BODY -->
 
-    <button onclick="openMemories()">
-        OPEN YOUR MEMORIES →
-    </button>
+<div class="envelope-body">
 
-    <p class="footer">CLASS OF 2027</p>
+    <span class="year">
+        2027
+    </span>
 
 </div>
 
-<script>
-    function openMemories() {
-        window.location.href = "memories.html";
-    }
-</script>
 
-</body>
+<!-- FLAP -->
+
+<div class="flap"></div>
+
+</div><!-- HEADING --><h1>
+    ONE LAST CHAPTER...
+</h1><!-- MAIN MESSAGE --><h2>One classroom.<br>
+
+Countless memories.<br>
+
+One unforgettable journey.
+
+</h2><p class="message">We came as strangers.<br>
+
+We became a family.
+
+</p><!-- BUTTON --><button
+class="memories-button"
+id="memoriesBtn"
+onclick="openMemories()">
+
+OPEN YOUR MEMORIES →
+
+</button><!-- FOOTER --><footer>
+    CLASS OF 2027
+</footer><script>
+
+/* AUTOMATIC LETTER OPENING */
+
+window.addEventListener("load", function() {
+
+    const envelope = document.getElementById("envelope");
+
+    // Small delay before opening
+
+    setTimeout(function() {
+
+        envelope.classList.add("open");
+
+    }, 900);
+
+});
+
+
+/* OPEN MEMORIES BUTTON */
+
+function openMemories() {
+
+    const button = document.getElementById("memoriesBtn");
+
+    button.innerHTML = "OPENING MEMORIES...";
+
+    button.style.background = "#d4af37";
+    button.style.color = "#050505";
+
+    setTimeout(function() {
+
+        window.location.href = "memories.html";
+
+    }, 500);
+
+}
+
+</script></body>
 </html>
