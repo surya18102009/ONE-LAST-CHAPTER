@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Our Memories | Class of 2027</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #050505;
+            color: white;
+            font-family: Georgia, serif;
+            text-align: center;
+            min-height: 100vh;
+            padding: 30px 15px;
+        }
+
+        h1 {
+            color: #d4af37;
+            font-size: 35px;
+            letter-spacing: 5px;
+            margin-top: 30px;
+            text-shadow: 0 0 15px rgba(212,175,55,0.4);
+        }
+
+        .subtitle {
+            color: #00ff88;
+            letter-spacing: 4px;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        .photo-gallery {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            max-width: 750px;
+            margin: 45px auto;
+        }
+
+        .photo-gallery img {
+            width: 31%;
+            height: 150px;
+            object-fit: cover;
+            border: 2px solid #d4af37;
+            border-radius: 8px;
+            box-shadow: 0 0 12px rgba(212,175,55,0.3);
+            transition: 0.4s;
+        }
+
+        .photo-gallery img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px #d4af37;
+        }
+
+        h2 {
+            color: #00ff88;
+            font-size: 23px;
+            letter-spacing: 3px;
+            margin-top: 40px;
+            margin-bottom: 25px;
+        }
+
+        .story {
+            max-width: 700px;
+            margin: 0 auto;
+            color: #dddddd;
+            font-size: 16px;
+            line-height: 2;
+        }
+
+        .ending {
+            color: #00ff88;
+            font-size: 18px;
+            margin-top: 35px;
+            line-height: 1.8;
+        }
+
+        /* FINAL VALLEY BUTTON */
+
+        .next-chapter {
+            background: transparent;
+            border: 1px solid #d4af37;
+            color: #d4af37;
+            padding: 16px 35px;
+            font-size: 14px;
+            letter-spacing: 3px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 40px;
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .next-chapter:hover,
+        .next-chapter:active,
+        .next-chapter.glowing {
+            background: #d4af37;
+            color: #050505;
+
+            box-shadow:
+                0 0 10px #d4af37,
+                0 0 25px #d4af37,
+                0 0 45px #d4af37,
+                0 0 70px rgba(212,175,55,0.8);
+
+            transform: scale(1.06);
+        }
+
+        footer {
+            margin-top: 65px;
+            color: #777777;
+            font-size: 11px;
+            letter-spacing: 3px;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 27px;
+                letter-spacing: 3px;
+            }
+
+            .photo-gallery {
+                gap: 7px;
+            }
+
+            .photo-gallery img {
+                height: 115px;
+                width: 31%;
+            }
+
+            .story {
+                font-size: 14px;
+                line-height: 1.9;
+                padding: 0 5px;
+            }
+
+            h2 {
+                font-size: 20px;
+            }
+
+            .ending {
+                font-size: 16px;
+            }
+
+            .next-chapter {
+                font-size: 12px;
+                padding: 15px 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>OUR MEMORIES</h1>
+
+    <p class="subtitle">CLASS OF 2027</p>
+
+    <div class="photo-gallery">
+
+        <img src="photos/photo1.jpg" alt="School memory 1">
+
+        <img src="photos/photo2.jpg" alt="School memory 2">
+
+        <img src="photos/photo3.jpg" alt="School memory 3">
+
+    </div>
+
+    <h2>OUR STORY</h2>
+
+    <p class="story">
+        These three pictures hold more than just memories.
+        They remind us of the laughter, friendship, happiness
+        and unforgettable moments we shared together.
+
+        We never knew these ordinary school days would become
+        some of the most beautiful memories of our lives.
+
+        Time may take us in different directions, but these
+        moments will always bring us back to where our story began.
+    </p>
+
+    <p class="ending">
+        Some chapters end.<br>
+        Some memories never do.
+    </p>
+
+    <button class="next-chapter" onclick="finalvalley()">
+        THE FINAL VALLEY →
+    </button>
+
+    <footer>
+        ONE LAST CHAPTER | CLASS OF 2027
+    </footer>
+
+    <script>
+        function finalvalley() {
+
+            const button = document.querySelector(".next-chapter");
+
+            button.classList.add("glowing");
+
+            button.innerHTML = "OPENING THE FINAL VALLEY...";
+
+            setTimeout(function() {
+                window.location.href = "finalvalley.html";
+            }, 700);
+        }
+    </script>
+
+</body>
+</html>
