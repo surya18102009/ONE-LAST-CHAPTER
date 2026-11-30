@@ -98,45 +98,6 @@ body {
     box-shadow: 0 0 15px rgba(255,255,255,0.15);
 }
 
-/* NAMES INSIDE LETTER */
-
-.letter-content {
-    width: 100%;
-    height: 100%;
-    padding: 5px 3px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.letter-title {
-    font-size: 8px;
-    letter-spacing: 1px;
-    margin-bottom: 5px;
-    color: #b58a24;
-}
-
-.names {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3px;
-    color: #40351f;
-}
-
-.names h3 {
-    font-size: 7px;
-    margin-bottom: 3px;
-    color: #b58a24;
-    letter-spacing: 1px;
-}
-
-.name {
-    font-size: 6px;
-    line-height: 1.5;
-    color: #40351f;
-    white-space: nowrap;
-}
-
 /* TRIANGULAR GOLDEN FLAP */
 
 .flap {
@@ -145,6 +106,7 @@ body {
     left: 0;
     width: 100%;
     height: 75px;
+
     background: #e8bd51;
 
     clip-path: polygon(
@@ -155,7 +117,9 @@ body {
 
     transform-origin: 50% 100%;
     transform: rotateX(0deg);
+
     transition: transform 1.1s ease;
+
     z-index: 4;
     backface-visibility: visible;
 }
@@ -166,16 +130,23 @@ body {
     animation: none;
 }
 
+/* FLAP OPENS */
+
 .envelope.open .flap {
     transform: rotateX(180deg);
     z-index: 1;
 }
 
-/* LETTER SLIDES OUT */
+/* LETTER RISES AND COMES FORWARD */
 
 .envelope.open .letter {
-    transform: translateY(-155px);
+    transform: translateY(-155px) scale(1.35);
+
+    z-index: 10;
+
     transition-delay: 0.7s;
+
+    box-shadow: 0 0 30px rgba(255,255,255,0.3);
 }
 
 /* MAIN HEADING */
@@ -295,24 +266,11 @@ footer {
         font-size: 16px;
     }
 
+    /* MOBILE LETTER OVERLAY */
+
     .envelope.open .letter {
-        transform: translateY(-135px);
-    }
-
-    /* NAME SIZE */
-
-    .letter-title {
-        font-size: 7px;
-        margin-bottom: 4px;
-    }
-
-    .names h3 {
-        font-size: 6px;
-    }
-
-    .name {
-        font-size: 5.5px;
-        line-height: 1.45;
+        transform: translateY(-135px) scale(1.3);
+        z-index: 10;
     }
 
     h1 {
@@ -342,36 +300,29 @@ footer {
         font-size: 11px;
         margin-top: 50px;
     }
-
 }
 
-</style></head><body><p class="small-title">
+</style></head><body><!-- TOP TITLE --><p class="small-title">
 A SPECIAL MESSAGE FOR YOU
-</p><!-- GOLDEN ENVELOPE --><div class="envelope" id="envelope"><!-- LETTER --><div class="letter"><div class="letter-content"><p class="letter-title">ONE LAST CHAPTER</p><div class="names"><div class="girls"><h3>GIRLS</h3><p class="name">Abinethra</p>
-<p class="name">Anulekha</p>
-<p class="name">Anusuya</p>
-<p class="name">Jerlin varshitha</p>
-<p class="name">Kaniga</p>
-<p class="name">Lakshana</p>
-<p class="name">Mithunya</p>
-<p class="name">Rakshitha</p>
-<p class="name">Roshini</p>
-<p class="name">Shree subiksha</p>
-<p class="name">T.swetha</p>
-<p class="name">A.swetha</p>
-</div><div class="boys"><h3>BOYS</h3><p class="name">Gokul</p>
-<p class="name">Kavin</p>
-<p class="name">Manojkumar</p>
-<p class="name">Mohit</p>
-<p class="name">Nishwan</p>
-<p class="name">Sanjay</p>
-<p class="name">Surya</p>
-<p class="name">Vijin</p>
-<p class="name">Dharnish</p></div></div>
+</p><!-- GOLDEN ENVELOPE --><div class="envelope" id="envelope"><!-- LETTER -->
+
+<div class="letter">
+    ONE LAST CHAPTER
 </div>
-</div><!-- ENVELOPE BODY --><div class="envelope-body">
-<span class="year">2027</span>
-</div><!-- FLAP --><div class="flap"></div></div><!-- HEADING --><h1>ONE LAST CHAPTER...</h1><!-- MAIN MESSAGE --><h2>
+
+<!-- ENVELOPE BODY -->
+
+<div class="envelope-body">
+    <span class="year">
+        2027
+    </span>
+</div>
+
+<!-- FLAP -->
+
+<div class="flap"></div>
+
+</div><!-- HEADING --><h1>ONE LAST CHAPTER...</h1><!-- MAIN MESSAGE --><h2>
 One classroom.<br>
 Countless memories.<br>
 One unforgettable journey.
