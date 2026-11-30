@@ -44,8 +44,6 @@ body {
     position: relative;
     margin: 90px auto 75px;
     perspective: 1000px;
-    transform-style: preserve-3d;
-
     animation: float 2s ease-in-out infinite;
 
     filter:
@@ -62,11 +60,9 @@ body {
     height: 150px;
     background: #b58a24;
     border-radius: 8px;
-
     display: flex;
     justify-content: center;
     align-items: center;
-
     z-index: 3;
 }
 
@@ -82,67 +78,66 @@ body {
 .letter {
     position: absolute;
     width: 86%;
-    height: 105px;
+    height: 130px;
     left: 7%;
     bottom: 8px;
-
     background: #fff9e8;
     border-radius: 5px;
 
     display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
+    justify-content: center;
     align-items: center;
 
     color: #b58a24;
-    font-size: 16px;
-
-    padding: 12px 6px;
-    overflow: hidden;
+    font-size: 18px;
 
     z-index: 2;
 
     transform: translateY(0);
 
+    transition:
+        transform 1.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+
     box-shadow: 0 0 15px rgba(255,255,255,0.15);
 }
 
-/* LETTER HEADING */
+/* NAMES INSIDE LETTER */
 
-.letter-heading {
-    font-size: 12px;
-    letter-spacing: 1px;
-    margin-bottom: 8px;
-    font-weight: bold;
-    white-space: nowrap;
-}
-
-/* NAMES CONTAINER */
-
-.names-container {
-    display: flex;
-    justify-content: space-around;
+.letter-content {
     width: 100%;
-    gap: 5px;
+    height: 100%;
+    padding: 5px 3px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
-.name-section {
-    width: 50%;
-    text-align: center;
-}
-
-.name-section h3 {
-    color: #b58a24;
-    font-size: 10px;
+.letter-title {
+    font-size: 8px;
+    letter-spacing: 1px;
     margin-bottom: 5px;
-    border-bottom: 1px solid #d4af37;
-    padding-bottom: 3px;
+    color: #b58a24;
 }
 
-.name-section p {
-    color: #6e5018;
+.names {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    color: #40351f;
+}
+
+.names h3 {
     font-size: 7px;
+    margin-bottom: 3px;
+    color: #b58a24;
+    letter-spacing: 1px;
+}
+
+.name {
+    font-size: 6px;
     line-height: 1.5;
+    color: #40351f;
+    white-space: nowrap;
 }
 
 /* TRIANGULAR GOLDEN FLAP */
@@ -151,10 +146,8 @@ body {
     position: absolute;
     top: -75px;
     left: 0;
-
     width: 100%;
     height: 75px;
-
     background: #e8bd51;
 
     clip-path: polygon(
@@ -165,9 +158,7 @@ body {
 
     transform-origin: 50% 100%;
     transform: rotateX(0deg);
-
     transition: transform 1.1s ease;
-
     z-index: 4;
     backface-visibility: visible;
 }
@@ -178,51 +169,33 @@ body {
     animation: none;
 }
 
-/* FLAP OPENS */
-
 .envelope.open .flap {
     transform: rotateX(180deg);
     z-index: 1;
 }
 
-/* LETTER ANIMATION */
+/* LETTER SLIDES OUT */
 
 .envelope.open .letter {
-    z-index: 10;
-
-    animation: letterReveal 4s ease-in-out 1.2s forwards;
+    transform: translateY(-155px);
+    transition-delay: 0.7s;
 }
 
-/* DESKTOP ANIMATION */
+/* LETTER COMES FORWARD AFTER RISING */
 
-@keyframes letterReveal {
+.envelope.open .letter {
+    animation: comeForward 1s ease 2.6s forwards;
+    z-index: 5;
+}
 
-    /* START */
+@keyframes comeForward {
 
-    0% {
-        height: 105px;
-        transform: translateY(0) scale(1);
+    from {
+        transform: translateY(-155px) translateZ(0) scale(1);
     }
 
-    /* LETTER RISES AND EXPANDS */
-
-    50% {
-        height: 270px;
-        transform: translateY(-155px) scale(1);
-    }
-
-    /* PAUSE */
-
-    65% {
-        height: 270px;
-        transform: translateY(-155px) scale(1);
-    }
-
-    /* COMES FORWARD AND OVERLAYS */
-
-    100% {
-        height: 270px;
-        transform: translateY(-30px) translateZ(100px) scale(1.15);
+    to {
+        transform: translateY(-155px) translateZ(100px) scale(1.12);
     }
 
 }
@@ -297,7 +270,6 @@ footer {
 /* FLOATING ANIMATION */
 
 @keyframes float {
-
     0%, 100% {
         transform: translateY(0);
     }
@@ -305,7 +277,6 @@ footer {
     50% {
         transform: translateY(-10px);
     }
-
 }
 
 /* MOBILE DESIGN */
@@ -342,57 +313,48 @@ footer {
     }
 
     .letter {
-        height: 105px;
-        padding: 12px 5px;
+        height: 115px;
+        font-size: 16px;
     }
-
-    .letter-heading {
-        font-size: 11px;
-    }
-
-    .name-section h3 {
-        font-size: 10px;
-    }
-
-    .name-section p {
-        font-size: 7px;
-        line-height: 1.5;
-    }
-
-    /* MOBILE LETTER ANIMATION */
 
     .envelope.open .letter {
-        animation-name: letterRevealMobile;
+        transform: translateY(-135px);
     }
 
-    @keyframes letterRevealMobile {
+    /* NAME SIZE */
 
-        /* START */
+    .letter-title {
+        font-size: 7px;
+        margin-bottom: 4px;
+    }
 
-        0% {
-            height: 105px;
-            transform: translateY(0) scale(1);
+    .names h3 {
+        font-size: 6px;
+    }
+
+    .name {
+        font-size: 5.5px;
+        line-height: 1.45;
+    }
+
+    /* MOBILE FORWARD ANIMATION */
+
+    .envelope.open .letter {
+        animation-name: comeForwardMobile;
+        animation-duration: 1s;
+        animation-timing-function: ease;
+        animation-delay: 2.6s;
+        animation-fill-mode: forwards;
+    }
+
+    @keyframes comeForwardMobile {
+
+        from {
+            transform: translateY(-135px) translateZ(0) scale(1);
         }
 
-        /* RISE AND EXPAND */
-
-        50% {
-            height: 255px;
-            transform: translateY(-135px) scale(1);
-        }
-
-        /* PAUSE */
-
-        65% {
-            height: 255px;
-            transform: translateY(-135px) scale(1);
-        }
-
-        /* MOVE FORWARD AND OVERLAY */
-
-        100% {
-            height: 255px;
-            transform: translateY(-25px) translateZ(100px) scale(1.12);
+        to {
+            transform: translateY(-135px) translateZ(100px) scale(1.12);
         }
 
     }
@@ -432,8 +394,6 @@ footer {
 
 <body>
 
-<!-- TOP TITLE -->
-
 <p class="small-title">
 A SPECIAL MESSAGE FOR YOU
 </p>
@@ -446,52 +406,48 @@ A SPECIAL MESSAGE FOR YOU
 
     <div class="letter">
 
-        <div class="letter-heading">
-            ONE LAST CHAPTER
-        </div>
+        <div class="letter-content">
 
-        <div class="names-container">
+            <p class="letter-title">
+                ONE LAST CHAPTER
+            </p>
 
-            <!-- GIRLS -->
+            <div class="names">
 
-            <div class="name-section">
+                <div class="girls">
 
-                <h3>GIRLS</h3>
+                    <h3>GIRLS</h3>
 
-                <p>
-                    Abinethra<br>
-                    Anulekha<br>
-                    Anusuya<br>
-                    Jerlinvarshitha<br>
-                    Kaniga<br>
-                    Lakshana<br>
-                    Mithunya<br>
-                    Rakshitha<br>
-                    Roshini<br>
-                    Shreesubiksha<br>
-                    T.swetha<br>
-                    A.swetha
-                </p>
+                    <p class="name">Abinethra</p>
+                    <p class="name">Anulekha</p>
+                    <p class="name">Anusuya</p>
+                    <p class="name">Jerlinvarshitha</p>
+                    <p class="name">Kaniga</p>
+                    <p class="name">Lakshana</p>
+                    <p class="name">Mithunya</p>
+                    <p class="name">Rakshitha</p>
+                    <p class="name">Roshini</p>
+                    <p class="name">Shreesubiksha</p>
+                    <p class="name">T.swetha</p>
+                    <p class="name">A.swetha</p>
 
-            </div>
+                </div>
 
-            <!-- BOYS -->
+                <div class="boys">
 
-            <div class="name-section">
+                    <h3>BOYS</h3>
 
-                <h3>BOYS</h3>
+                    <p class="name">Gokul</p>
+                    <p class="name">Kavin</p>
+                    <p class="name">Manojkumar</p>
+                    <p class="name">Mohit</p>
+                    <p class="name">Nishwan</p>
+                    <p class="name">Sanjay</p>
+                    <p class="name">Surya</p>
+                    <p class="name">Vijin</p>
+                    <p class="name">Dharnish</p>
 
-                <p>
-                    Gokul<br>
-                    Kavin<br>
-                    Manojkumar<br>
-                    Mohit<br>
-                    Nishwan<br>
-                    Sanjay<br>
-                    Surya<br>
-                    Vijin<br>
-                    Dharnish
-                </p>
+                </div>
 
             </div>
 
@@ -503,9 +459,7 @@ A SPECIAL MESSAGE FOR YOU
 
     <div class="envelope-body">
 
-        <span class="year">
-            2027
-        </span>
+        <span class="year">2027</span>
 
     </div>
 
