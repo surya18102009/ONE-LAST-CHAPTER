@@ -176,7 +176,7 @@ body {
     z-index: 1;
 }
 
-/* LETTER SLIDES OUT AFTER FLAP OPENS */
+/* LETTER SLIDES OUT */
 
 .envelope.open .letter {
     transform: translateY(-155px);
@@ -187,13 +187,21 @@ body {
 /* LETTER COMES FORWARD AFTER RISING */
 
 .envelope.open .letter {
-    animation: bringForward 0.1s steps(1) 2.9s forwards;
+    animation: bringForward 1.2s ease 4s forwards;
 }
 
 @keyframes bringForward {
-    to {
+
+    0% {
+        transform: translateY(-155px) translateZ(0);
+        z-index: 2;
+    }
+
+    100% {
+        transform: translateY(-20px) translateZ(100px);
         z-index: 5;
     }
+
 }
 
 /* MAIN HEADING */
@@ -361,9 +369,23 @@ footer {
         margin-top: 50px;
     }
 
-}
+    /* MOBILE FORWARD MOVEMENT */
 
-/* END MOBILE DESIGN */
+    @keyframes bringForward {
+
+        0% {
+            transform: translateY(-135px) translateZ(0);
+            z-index: 2;
+        }
+
+        100% {
+            transform: translateY(-20px) translateZ(100px);
+            z-index: 5;
+        }
+
+    }
+
+}
 
 </style>
 </head>
