@@ -15,7 +15,7 @@ body {
     font-family: Georgia, serif;
     text-align: center;
     min-height: 100vh;
-    padding: 30px 15px;
+    padding: 30px 12px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -25,7 +25,7 @@ body {
 .small-title {
     color: #00ff88;
     font-size: 13px;
-    letter-spacing: 6px;
+    letter-spacing: 5px;
     margin-bottom: 15px;
 }
 
@@ -60,6 +60,8 @@ body {
     font-size: 32px;
 }
 
+/* WHITE LETTER */
+
 .letter {
     position: absolute;
     width: 86%;
@@ -68,14 +70,89 @@ body {
     bottom: 8px;
     background: #fff9e8;
     border-radius: 5px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
     color: #b58a24;
-    font-size: 17px;
     z-index: 2;
-    transition: transform 1.8s ease;
+    overflow: hidden;
+    transform: translateY(0);
+    transition:
+        transform 1.8s cubic-bezier(0.22, 0.61, 0.36, 1),
+        height 1.5s ease,
+        width 1.5s ease,
+        left 1.5s ease;
+    box-shadow: 0 0 15px rgba(255,255,255,0.2);
 }
+
+.letter-content {
+    opacity: 0;
+    transition: opacity 1s ease;
+    padding: 20px 12px;
+}
+
+.envelope.open .letter {
+    width: min(94vw, 520px);
+    height: 490px;
+    left: 50%;
+    transform: translate(-50%, -180px);
+    transition-delay: 0.7s;
+    overflow-y: auto;
+}
+
+.envelope.open .letter-content {
+    opacity: 1;
+    transition-delay: 2.2s;
+}
+
+.letter-heading {
+    font-size: 21px;
+    color: #a47a19;
+    letter-spacing: 3px;
+    margin-bottom: 18px;
+}
+
+/* NAME COLUMNS */
+
+.names-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+}
+
+.name-column {
+    border: 1px solid #d4af37;
+    border-radius: 8px;
+    padding: 12px 5px;
+    min-width: 0;
+}
+
+.name-column h3 {
+    color: #a47a19;
+    font-size: 15px;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+.name {
+    color: #604510;
+    font-size: 14px;
+    margin: 13px 0;
+    overflow-wrap: anywhere;
+    opacity: 0;
+    animation: reveal 0.9s ease forwards;
+}
+
+@keyframes reveal {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* FLAP */
 
 .flap {
     position: absolute;
@@ -99,19 +176,14 @@ body {
     z-index: 1;
 }
 
-.envelope.open .letter {
-    transform: translateY(-155px);
-    transition-delay: 0.7s;
-}
-
-/* HEADING */
+/* MAIN TEXT */
 
 h1 {
     color: #d4af37;
     font-size: 30px;
     letter-spacing: 4px;
     font-weight: normal;
-    margin-bottom: 25px;
+    margin: 25px 0;
 }
 
 h2 {
@@ -128,54 +200,6 @@ h2 {
     margin: 15px 0 30px;
 }
 
-/* GIRLS AND BOYS */
-
-.names-section {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    width: 100%;
-    max-width: 600px;
-    margin: 20px auto 35px;
-}
-
-.name-column {
-    border: 1px solid #d4af37;
-    border-radius: 12px;
-    padding: 18px 5px;
-    background: rgba(212,175,55,0.04);
-    min-width: 0;
-}
-
-.name-column h3 {
-    color: #d4af37;
-    font-size: 17px;
-    letter-spacing: 3px;
-    margin-bottom: 20px;
-}
-
-.name {
-    color: #fff9e8;
-    font-size: 14px;
-    margin: 17px 0;
-    overflow-wrap: anywhere;
-    text-shadow: 0 0 12px #d4af37;
-    animation: reveal 1s ease both;
-}
-
-@keyframes reveal {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-        letter-spacing: 5px;
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-        letter-spacing: 1px;
-    }
-}
-
 /* BUTTON */
 
 .memories-button {
@@ -187,6 +211,7 @@ h2 {
     letter-spacing: 3px;
     cursor: pointer;
     transition: all 0.4s ease;
+    margin-top: 25px;
 }
 
 .memories-button:hover,
@@ -196,8 +221,6 @@ h2 {
     box-shadow: 0 0 25px #d4af37;
     transform: scale(1.05);
 }
-
-/* FOOTER */
 
 footer {
     color: #777;
@@ -215,15 +238,9 @@ footer {
 
 @media (max-width: 600px) {
 
-    body {
-        padding: 25px 10px;
-    }
-
     .envelope {
         width: 210px;
         height: 140px;
-        margin-top: 80px;
-        margin-bottom: 75px;
     }
 
     .envelope-body {
@@ -236,49 +253,82 @@ footer {
     }
 
     .envelope.open .letter {
-        transform: translateY(-135px);
+        height: 440px;
+        width: 94vw;
+        transform: translate(-50%, -165px);
+    }
+
+    .letter-content {
+        padding: 18px 7px;
+    }
+
+    .letter-heading {
+        font-size: 18px;
+    }
+
+    .name-column {
+        padding: 10px 3px;
+    }
+
+    .name-column h3 {
+        font-size: 13px;
+    }
+
+    .name {
+        font-size: 12px;
+        margin: 13px 0;
     }
 
     h1 {
         font-size: 25px;
-        letter-spacing: 3px;
     }
 
     h2, .message {
         font-size: 17px;
     }
 
-    .name-column {
-        padding: 15px 4px;
-    }
-
-    .name-column h3 {
-        font-size: 14px;
-    }
-
-    .name {
-        font-size: 12px;
-        margin: 16px 0;
-    }
-
     .memories-button {
         font-size: 11px;
-        padding: 18px 18px;
-    }
-
-    footer {
-        font-size: 11px;
+        padding: 18px;
     }
 }
 </style></head><body><p class="small-title">
 A SPECIAL MESSAGE FOR YOU
-</p><!-- ENVELOPE --><div class="envelope" id="envelope"><div class="letter">
-    OUR CLASS OF 2027
+</p><!-- GOLDEN ENVELOPE --><div class="envelope" id="envelope"><!-- WHITE LETTER -->
+
+<div class="letter">
+
+    <div class="letter-content">
+
+        <div class="letter-heading">
+            OUR CLASS OF 2027
+        </div>
+
+        <div class="names-section">
+
+            <div class="name-column">
+                <h3>GIRLS</h3>
+                <div id="girls"></div>
+            </div>
+
+            <div class="name-column">
+                <h3>BOYS</h3>
+                <div id="boys"></div>
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
+
+<!-- ENVELOPE BODY -->
 
 <div class="envelope-body">
     <span class="year">2027</span>
 </div>
+
+<!-- FLAP -->
 
 <div class="flap"></div>
 
@@ -289,17 +339,7 @@ One unforgettable journey.
 </h2><p class="message">
 We came as strangers.<br>
 We became a family.
-</p><!-- NAME COLUMNS --><div class="names-section"><div class="name-column">
-    <h3>GIRLS</h3>
-    <div id="girls"></div>
-</div>
-
-<div class="name-column">
-    <h3>BOYS</h3>
-    <div id="boys"></div>
-</div>
-
-</div><button class="memories-button"
+</p><button class="memories-button"
 id="memoriesBtn"
 onclick="openMemories()">
 
@@ -338,7 +378,7 @@ const boys = [
     "Dharnish"
 ];
 
-/* DISPLAY NAMES */
+/* REVEAL NAMES INSIDE LETTER */
 
 function revealNames(names, elementId) {
 
@@ -355,13 +395,13 @@ function revealNames(names, elementId) {
 
             container.appendChild(div);
 
-        }, index * 1000);
+        }, index * 700);
 
     });
 
 }
 
-/* PAGE LOADING */
+/* AUTOMATIC OPENING */
 
 window.addEventListener("load", function() {
 
@@ -372,9 +412,11 @@ window.addEventListener("load", function() {
     }, 900);
 
     setTimeout(function() {
+
         revealNames(girls, "girls");
         revealNames(boys, "boys");
-    }, 2500);
+
+    }, 3500);
 
 });
 
@@ -385,6 +427,7 @@ function openMemories() {
     const button = document.getElementById("memoriesBtn");
 
     button.innerHTML = "OPENING MEMORIES...";
+
     button.style.background = "#d4af37";
     button.style.color = "#050505";
 
