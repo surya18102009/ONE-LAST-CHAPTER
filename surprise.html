@@ -181,21 +181,21 @@ body {
     transition-delay: 0.7s;
 }
 
-/* LETTER COMES FORWARD AFTER RISING */
+/* ONLY ADDITION: LETTER MOVES FORWARD AND OVERLAYS 2027 */
 
 .envelope.open .letter {
-    animation: comeForward 1s ease 2.6s forwards;
     z-index: 5;
+    animation: overlayYear 1.2s ease 2.5s forwards;
 }
 
-@keyframes comeForward {
+@keyframes overlayYear {
 
     from {
-        transform: translateY(-155px) translateZ(0) scale(1);
+        transform: translateY(-155px) translateZ(0);
     }
 
     to {
-        transform: translateY(-155px) translateZ(100px) scale(1.12);
+        transform: translateY(-20px) translateZ(100px);
     }
 
 }
@@ -337,28 +337,6 @@ footer {
         line-height: 1.45;
     }
 
-    /* MOBILE FORWARD ANIMATION */
-
-    .envelope.open .letter {
-        animation-name: comeForwardMobile;
-        animation-duration: 1s;
-        animation-timing-function: ease;
-        animation-delay: 2.6s;
-        animation-fill-mode: forwards;
-    }
-
-    @keyframes comeForwardMobile {
-
-        from {
-            transform: translateY(-135px) translateZ(0) scale(1);
-        }
-
-        to {
-            transform: translateY(-135px) translateZ(100px) scale(1.12);
-        }
-
-    }
-
     h1 {
         font-size: 26px;
         letter-spacing: 3px;
@@ -402,70 +380,62 @@ A SPECIAL MESSAGE FOR YOU
 
 <div class="envelope" id="envelope">
 
-    <!-- LETTER -->
+<!-- LETTER -->
 
-    <div class="letter">
+<div class="letter">
 
-        <div class="letter-content">
+<div class="letter-content">
 
-            <p class="letter-title">
-                ONE LAST CHAPTER
-            </p>
+<p class="letter-title">ONE LAST CHAPTER</p>
 
-            <div class="names">
+<div class="names">
 
-                <div class="girls">
+<div class="girls">
 
-                    <h3>GIRLS</h3>
+<h3>GIRLS</h3>
 
-                    <p class="name">Abinethra</p>
-                    <p class="name">Anulekha</p>
-                    <p class="name">Anusuya</p>
-                    <p class="name">Jerlinvarshitha</p>
-                    <p class="name">Kaniga</p>
-                    <p class="name">Lakshana</p>
-                    <p class="name">Mithunya</p>
-                    <p class="name">Rakshitha</p>
-                    <p class="name">Roshini</p>
-                    <p class="name">Shreesubiksha</p>
-                    <p class="name">T.swetha</p>
-                    <p class="name">A.swetha</p>
+<p class="name">Abinethra</p>
+<p class="name">Anulekha</p>
+<p class="name">Anusuya</p>
+<p class="name">Jerlinvarshitha</p>
+<p class="name">Kaniga</p>
+<p class="name">Lakshana</p>
+<p class="name">Mithunya</p>
+<p class="name">Rakshitha</p>
+<p class="name">Roshini</p>
+<p class="name">Shreesubiksha</p>
 
-                </div>
+</div>
 
-                <div class="boys">
+<div class="boys">
 
-                    <h3>BOYS</h3>
+<h3>BOYS</h3>
 
-                    <p class="name">Gokul</p>
-                    <p class="name">Kavin</p>
-                    <p class="name">Manojkumar</p>
-                    <p class="name">Mohit</p>
-                    <p class="name">Nishwan</p>
-                    <p class="name">Sanjay</p>
-                    <p class="name">Surya</p>
-                    <p class="name">Vijin</p>
-                    <p class="name">Dharnish</p>
+<p class="name">Gokul</p>
+<p class="name">Kavin</p>
+<p class="name">Manojkumar</p>
+<p class="name">Mohit</p>
+<p class="name">Nishwan</p>
+<p class="name">Sanjay</p>
+<p class="name">Surya</p>
+<p class="name">Vijin</p>
+<p class="name">Dharnish</p>
 
-                </div>
+</div>
 
-            </div>
+</div>
+</div>
+</div>
 
-        </div>
+<!-- ENVELOPE BODY -->
 
-    </div>
+<div class="envelope-body">
+<span class="year">2027</span>
+</div>
 
-    <!-- ENVELOPE BODY -->
+<!-- FLAP -->
 
-    <div class="envelope-body">
-
-        <span class="year">2027</span>
-
-    </div>
-
-    <!-- FLAP -->
-
-    <div class="flap"></div>
+<div class="flap"></div>
 
 </div>
 
