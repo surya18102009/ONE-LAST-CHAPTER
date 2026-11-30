@@ -1,8 +1,11 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>One Last Chapter</title><style>
+<title>One Last Chapter</title>
+
+<style>
 
 * {
     margin: 0;
@@ -79,7 +82,7 @@ body {
 .letter {
     position: absolute;
     width: 86%;
-    height: 115px;
+    height: 105px;
     left: 7%;
     bottom: 8px;
 
@@ -94,7 +97,7 @@ body {
     color: #b58a24;
     font-size: 16px;
 
-    padding: 10px 6px;
+    padding: 12px 6px;
     overflow: hidden;
 
     z-index: 2;
@@ -104,14 +107,17 @@ body {
     box-shadow: 0 0 15px rgba(255,255,255,0.15);
 }
 
-/* LETTER CONTENT */
+/* LETTER HEADING */
 
 .letter-heading {
     font-size: 12px;
     letter-spacing: 1px;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
     font-weight: bold;
+    white-space: nowrap;
 }
+
+/* NAMES CONTAINER */
 
 .names-container {
     display: flex;
@@ -128,7 +134,7 @@ body {
 .name-section h3 {
     color: #b58a24;
     font-size: 10px;
-    margin-bottom: 4px;
+    margin-bottom: 5px;
     border-bottom: 1px solid #d4af37;
     padding-bottom: 3px;
 }
@@ -136,7 +142,7 @@ body {
 .name-section p {
     color: #6e5018;
     font-size: 7px;
-    line-height: 1.65;
+    line-height: 1.5;
 }
 
 /* TRIANGULAR GOLDEN FLAP */
@@ -179,38 +185,46 @@ body {
     z-index: 1;
 }
 
-/* LETTER RISES AND THEN OVERLAYS */
+/* LETTER ANIMATION */
 
 .envelope.open .letter {
     z-index: 10;
-    animation: letterReveal 3s ease-in-out 0.7s forwards;
+
+    animation: letterReveal 4s ease-in-out 1.2s forwards;
 }
 
-/* DESKTOP TWO-STAGE ANIMATION */
+/* DESKTOP ANIMATION */
 
 @keyframes letterReveal {
 
+    /* START */
+
     0% {
+        height: 105px;
         transform: translateY(0) scale(1);
     }
 
-    /* RISE UP */
+    /* LETTER RISES AND EXPANDS */
 
-    45% {
+    50% {
+        height: 270px;
         transform: translateY(-155px) scale(1);
     }
 
     /* PAUSE */
 
-    55% {
+    65% {
+        height: 270px;
         transform: translateY(-155px) scale(1);
     }
 
-    /* COME FORWARD */
+    /* COMES FORWARD AND OVERLAYS */
 
     100% {
-        transform: translateY(-20px) translateZ(100px) scale(1.15);
+        height: 270px;
+        transform: translateY(-30px) translateZ(100px) scale(1.15);
     }
+
 }
 
 /* MAIN HEADING */
@@ -291,6 +305,7 @@ footer {
     50% {
         transform: translateY(-10px);
     }
+
 }
 
 /* MOBILE DESIGN */
@@ -328,10 +343,23 @@ footer {
 
     .letter {
         height: 105px;
-        font-size: 14px;
+        padding: 12px 5px;
     }
 
-    /* MOBILE ANIMATION */
+    .letter-heading {
+        font-size: 11px;
+    }
+
+    .name-section h3 {
+        font-size: 10px;
+    }
+
+    .name-section p {
+        font-size: 7px;
+        line-height: 1.5;
+    }
+
+    /* MOBILE LETTER ANIMATION */
 
     .envelope.open .letter {
         animation-name: letterRevealMobile;
@@ -339,21 +367,34 @@ footer {
 
     @keyframes letterRevealMobile {
 
+        /* START */
+
         0% {
+            height: 105px;
             transform: translateY(0) scale(1);
         }
 
-        45% {
+        /* RISE AND EXPAND */
+
+        50% {
+            height: 255px;
             transform: translateY(-135px) scale(1);
         }
 
-        55% {
+        /* PAUSE */
+
+        65% {
+            height: 255px;
             transform: translateY(-135px) scale(1);
         }
+
+        /* MOVE FORWARD AND OVERLAY */
 
         100% {
-            transform: translateY(-15px) translateZ(100px) scale(1.12);
+            height: 255px;
+            transform: translateY(-25px) translateZ(100px) scale(1.12);
         }
+
     }
 
     h1 {
@@ -386,96 +427,129 @@ footer {
 
 }
 
-</style></head><body><!-- TOP TITLE --><p class="small-title">
+</style>
+</head>
+
+<body>
+
+<!-- TOP TITLE -->
+
+<p class="small-title">
 A SPECIAL MESSAGE FOR YOU
-</p><!-- GOLDEN ENVELOPE --><div class="envelope" id="envelope"><!-- LETTER WITH ALL NAMES -->
+</p>
 
-<div class="letter">
+<!-- GOLDEN ENVELOPE -->
 
-    <div class="letter-heading">
-        ONE LAST CHAPTER
-    </div>
+<div class="envelope" id="envelope">
 
-    <div class="names-container">
+    <!-- LETTER -->
 
-        <!-- GIRLS -->
+    <div class="letter">
 
-        <div class="name-section">
+        <div class="letter-heading">
+            ONE LAST CHAPTER
+        </div>
 
-            <h3>GIRLS</h3>
+        <div class="names-container">
 
-            <p>
-                Abinethra<br>
-                Anulekha<br>
-                Anusuya<br>
-                Jerlinvarshitha<br>
-                Kaniga<br>
-                Lakshana<br>
-                Mithunya<br>
-                Rakshitha<br>
-                Roshini<br>
-                Shreesubiksha<br>
-                T.swetha<br>
-                A.swetha
-            </p>
+            <!-- GIRLS -->
+
+            <div class="name-section">
+
+                <h3>GIRLS</h3>
+
+                <p>
+                    Abinethra<br>
+                    Anulekha<br>
+                    Anusuya<br>
+                    Jerlinvarshitha<br>
+                    Kaniga<br>
+                    Lakshana<br>
+                    Mithunya<br>
+                    Rakshitha<br>
+                    Roshini<br>
+                    Shreesubiksha<br>
+                    T.swetha<br>
+                    A.swetha
+                </p>
+
+            </div>
+
+            <!-- BOYS -->
+
+            <div class="name-section">
+
+                <h3>BOYS</h3>
+
+                <p>
+                    Gokul<br>
+                    Kavin<br>
+                    Manojkumar<br>
+                    Mohit<br>
+                    Nishwan<br>
+                    Sanjay<br>
+                    Surya<br>
+                    Vijin<br>
+                    Dharnish
+                </p>
+
+            </div>
 
         </div>
 
-        <!-- BOYS -->
+    </div>
 
-        <div class="name-section">
+    <!-- ENVELOPE BODY -->
 
-            <h3>BOYS</h3>
+    <div class="envelope-body">
 
-            <p>
-                Gokul<br>
-                Kavin<br>
-                Manojkumar<br>
-                Mohit<br>
-                Nishwan<br>
-                Sanjay<br>
-                Surya<br>
-                Vijin<br>
-                Dharnish
-            </p>
-
-        </div>
+        <span class="year">
+            2027
+        </span>
 
     </div>
 
-</div>
+    <!-- FLAP -->
 
-<!-- ENVELOPE BODY -->
-
-<div class="envelope-body">
-
-    <span class="year">
-        2027
-    </span>
+    <div class="flap"></div>
 
 </div>
 
-<!-- FLAP -->
+<!-- HEADING -->
 
-<div class="flap"></div>
+<h1>ONE LAST CHAPTER...</h1>
 
-</div><!-- HEADING --><h1>ONE LAST CHAPTER...</h1><!-- MAIN MESSAGE --><h2>
+<!-- MAIN MESSAGE -->
+
+<h2>
 One classroom.<br>
 Countless memories.<br>
 One unforgettable journey.
-</h2><p class="message">
+</h2>
+
+<p class="message">
 We came as strangers.<br>
 We became a family.
-</p><!-- BUTTON --><button
+</p>
+
+<!-- BUTTON -->
+
+<button
 class="memories-button"
 id="memoriesBtn"
 onclick="openMemories()">
 
 OPEN YOUR MEMORIES →
 
-</button><!-- FOOTER --><footer>
+</button>
+
+<!-- FOOTER -->
+
+<footer>
 CLASS OF 2027
-</footer><script>
+</footer>
+
+<script>
 
 /* AUTOMATIC LETTER OPENING */
 
@@ -510,5 +584,7 @@ function openMemories() {
 
 }
 
-</script></body>
+</script>
+
+</body>
 </html>
