@@ -1,9 +1,8 @@
 <!DOCTYPE html><html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Unlock Our Journey</title>
-
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unlock Our Journey</title><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <style>
     * {
@@ -58,13 +57,15 @@
 
 <div id="reader"></div>
 
-<div id="status">Loading scanner...</div>
+<div id="status">Loading back camera...</div>
 
 <div class="note">CLASS OF 2027</div>
 
 <script>
 
     let alreadyScanned = false;
+
+    const scanner = new Html5Qrcode("reader");
 
     function onScanSuccess(decodedText) {
 
@@ -89,7 +90,7 @@
             document.getElementById("status").innerText =
                 "QR VERIFIED! Opening your surprise...";
 
-            scanner.clear().then(function() {
+            scanner.stop().then(function() {
 
                 window.location.href = "surprise.html";
 
@@ -111,19 +112,25 @@
         // Ignore normal scanning errors.
     }
 
-    const scanner = new Html5QrcodeScanner(
-        "reader",
-        {
-            fps: 10,
-            qrbox: {
-                width: 250,
-                height: 250
-            }
-        },
-        false
-    );
+    const config = {
+        fps: 10,
+        qrbox: {
+            width: 250,
+            height: 250
+        }
+    };
 
-    scanner.render(onScanSuccess, onScanError);
+    scanner.start(
+        { facingMode: "environment" },
+        config,
+        onScanSuccess,
+        onScanError
+    ).catch(function(error) {
+
+        document.getElementById("status").innerText =
+            "Unable to access back camera. Please allow camera permission.";
+
+    });
 
 </script>
 
