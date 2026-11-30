@@ -80,16 +80,12 @@ body {
     bottom: 8px;
     background: #fff9e8;
     border-radius: 5px;
-
     display: flex;
     justify-content: center;
     align-items: center;
-
     color: #b58a24;
     font-size: 18px;
-
     z-index: 2;
-
     transform: translateY(0);
 
     transition:
@@ -106,7 +102,6 @@ body {
     left: 0;
     width: 100%;
     height: 75px;
-
     background: #e8bd51;
 
     clip-path: polygon(
@@ -117,9 +112,7 @@ body {
 
     transform-origin: 50% 100%;
     transform: rotateX(0deg);
-
     transition: transform 1.1s ease;
-
     z-index: 4;
     backface-visibility: visible;
 }
@@ -137,15 +130,12 @@ body {
     z-index: 1;
 }
 
-/* LETTER RISES AND COMES FORWARD */
+/* LETTER RISES AND MOVES IN FRONT */
 
 .envelope.open .letter {
     transform: translateY(-155px) scale(1.35);
-
     z-index: 10;
-
     transition-delay: 0.7s;
-
     box-shadow: 0 0 30px rgba(255,255,255,0.3);
 }
 
@@ -300,6 +290,7 @@ footer {
         font-size: 11px;
         margin-top: 50px;
     }
+
 }
 
 </style></head><body><!-- TOP TITLE --><p class="small-title">
@@ -329,8 +320,7 @@ One unforgettable journey.
 </h2><p class="message">
 We came as strangers.<br>
 We became a family.
-</p><!-- BUTTON --><button
-class="memories-button"
+</p><!-- BUTTON --><button class="memories-button"
 id="memoriesBtn"
 onclick="openMemories()">
 
