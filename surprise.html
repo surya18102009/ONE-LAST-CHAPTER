@@ -18,7 +18,6 @@ body {
     padding: 30px 15px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
     overflow-x: hidden;
 }
@@ -29,6 +28,8 @@ body {
     letter-spacing: 6px;
     margin-bottom: 15px;
 }
+
+/* ENVELOPE */
 
 .envelope {
     width: 230px;
@@ -71,11 +72,9 @@ body {
     justify-content: center;
     align-items: center;
     color: #b58a24;
-    font-size: 18px;
+    font-size: 17px;
     z-index: 2;
-    transform: translateY(0);
-    transition: transform 1.8s cubic-bezier(0.22, 0.61, 0.36, 1);
-    box-shadow: 0 0 15px rgba(255,255,255,0.15);
+    transition: transform 1.8s ease;
 }
 
 .flap {
@@ -87,7 +86,6 @@ body {
     background: #e8bd51;
     clip-path: polygon(50% 0, 100% 100%, 0 100%);
     transform-origin: 50% 100%;
-    transform: rotateX(0deg);
     transition: transform 1.1s ease;
     z-index: 4;
 }
@@ -106,103 +104,70 @@ body {
     transition-delay: 0.7s;
 }
 
+/* HEADING */
+
 h1 {
     color: #d4af37;
-    font-size: 35px;
-    letter-spacing: 5px;
+    font-size: 30px;
+    letter-spacing: 4px;
     font-weight: normal;
-    margin-bottom: 20px;
+    margin-bottom: 25px;
 }
 
 h2 {
     color: #00ff88;
-    font-size: 21px;
+    font-size: 19px;
     font-weight: normal;
     line-height: 1.9;
-    margin-bottom: 5px;
 }
 
 .message {
     color: #00ff88;
-    font-size: 21px;
+    font-size: 19px;
     line-height: 1.9;
-    margin-bottom: 35px;
+    margin: 15px 0 30px;
 }
 
-.memories-button {
-    background: transparent;
-    border: 1px solid #d4af37;
-    color: #d4af37;
-    padding: 20px 35px;
-    font-size: 14px;
-    letter-spacing: 4px;
-    cursor: pointer;
-    transition: all 0.4s ease;
-    -webkit-tap-highlight-color: transparent;
-}
-
-.memories-button:hover,
-.memories-button:active {
-    background: #d4af37;
-    color: #050505;
-    box-shadow: 0 0 10px #d4af37,
-                0 0 25px #d4af37,
-                0 0 45px rgba(212,175,55,0.8);
-    transform: scale(1.05);
-}
-
-footer {
-    color: #777;
-    font-size: 13px;
-    letter-spacing: 5px;
-    margin-top: 55px;
-}
-
-@keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-}
-
-/* NAME SECTION */
+/* GIRLS AND BOYS */
 
 .names-section {
-    width: 100%;
-    max-width: 600px;
-    margin: 25px auto 35px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
+    width: 100%;
+    max-width: 600px;
+    margin: 20px auto 35px;
 }
 
 .name-column {
     border: 1px solid #d4af37;
-    border-radius: 10px;
-    padding: 18px 6px;
+    border-radius: 12px;
+    padding: 18px 5px;
     background: rgba(212,175,55,0.04);
+    min-width: 0;
 }
 
 .name-column h3 {
     color: #d4af37;
     font-size: 17px;
     letter-spacing: 3px;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
 }
 
 .name {
     color: #fff9e8;
-    font-size: 15px;
+    font-size: 14px;
     margin: 17px 0;
-    opacity: 0;
-    text-shadow: 0 0 12px #d4af37;
     overflow-wrap: anywhere;
-    animation: reveal 1s ease forwards;
+    text-shadow: 0 0 12px #d4af37;
+    animation: reveal 1s ease both;
 }
 
 @keyframes reveal {
     from {
         opacity: 0;
         transform: translateY(20px);
-        letter-spacing: 6px;
+        letter-spacing: 5px;
     }
     to {
         opacity: 1;
@@ -211,16 +176,47 @@ footer {
     }
 }
 
+/* BUTTON */
+
+.memories-button {
+    background: transparent;
+    border: 1px solid #d4af37;
+    color: #d4af37;
+    padding: 20px 30px;
+    font-size: 13px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.4s ease;
+}
+
+.memories-button:hover,
+.memories-button:active {
+    background: #d4af37;
+    color: #050505;
+    box-shadow: 0 0 25px #d4af37;
+    transform: scale(1.05);
+}
+
+/* FOOTER */
+
+footer {
+    color: #777;
+    font-size: 13px;
+    letter-spacing: 5px;
+    margin-top: 45px;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
 /* MOBILE */
 
 @media (max-width: 600px) {
-    body {
-        padding: 25px 12px;
-    }
 
-    .small-title {
-        font-size: 12px;
-        letter-spacing: 5px;
+    body {
+        padding: 25px 10px;
     }
 
     .envelope {
@@ -239,38 +235,17 @@ footer {
         height: 70px;
     }
 
-    .year {
-        font-size: 30px;
-    }
-
-    .letter {
-        height: 115px;
-        font-size: 16px;
-    }
-
     .envelope.open .letter {
         transform: translateY(-135px);
     }
 
     h1 {
-        font-size: 26px;
+        font-size: 25px;
         letter-spacing: 3px;
     }
 
     h2, .message {
-        font-size: 18px;
-        line-height: 1.9;
-    }
-
-    .memories-button {
-        font-size: 12px;
-        padding: 18px 22px;
-        letter-spacing: 3px;
-    }
-
-    footer {
-        font-size: 11px;
-        margin-top: 50px;
+        font-size: 17px;
     }
 
     .name-column {
@@ -282,13 +257,22 @@ footer {
     }
 
     .name {
-        font-size: 13px;
+        font-size: 12px;
         margin: 16px 0;
+    }
+
+    .memories-button {
+        font-size: 11px;
+        padding: 18px 18px;
+    }
+
+    footer {
+        font-size: 11px;
     }
 }
 </style></head><body><p class="small-title">
-    A SPECIAL MESSAGE FOR YOU
-</p><!-- GOLDEN ENVELOPE --><div class="envelope" id="envelope"><div class="letter">
+A SPECIAL MESSAGE FOR YOU
+</p><!-- ENVELOPE --><div class="envelope" id="envelope"><div class="letter">
     OUR CLASS OF 2027
 </div>
 
@@ -305,7 +289,7 @@ One unforgettable journey.
 </h2><p class="message">
 We came as strangers.<br>
 We became a family.
-</p><!-- GIRLS AND BOYS --><div class="names-section"><div class="name-column">
+</p><!-- NAME COLUMNS --><div class="names-section"><div class="name-column">
     <h3>GIRLS</h3>
     <div id="girls"></div>
 </div>
@@ -325,7 +309,7 @@ OPEN YOUR MEMORIES →
 CLASS OF 2027
 </footer><script>
 
-/* STUDENT NAMES */
+/* GIRLS */
 
 const girls = [
     "Abinethra",
@@ -340,6 +324,8 @@ const girls = [
     "Shreesubiksha"
 ];
 
+/* BOYS */
+
 const boys = [
     "Gokul",
     "Kavin",
@@ -352,7 +338,7 @@ const boys = [
     "Dharnish"
 ];
 
-/* NAME REVEAL ANIMATION */
+/* DISPLAY NAMES */
 
 function revealNames(names, elementId) {
 
@@ -360,7 +346,7 @@ function revealNames(names, elementId) {
 
     names.forEach((name, index) => {
 
-        setTimeout(() => {
+        setTimeout(function() {
 
             const div = document.createElement("div");
 
@@ -369,44 +355,41 @@ function revealNames(names, elementId) {
 
             container.appendChild(div);
 
-        }, 1000 + index * 1200);
+        }, index * 1000);
 
     });
 
 }
 
-/* AUTOMATIC ENVELOPE OPENING */
+/* PAGE LOADING */
 
 window.addEventListener("load", function() {
 
     const envelope = document.getElementById("envelope");
 
     setTimeout(function() {
-
         envelope.classList.add("open");
-
     }, 900);
 
-    revealNames(girls, "girls");
-    revealNames(boys, "boys");
+    setTimeout(function() {
+        revealNames(girls, "girls");
+        revealNames(boys, "boys");
+    }, 2500);
 
 });
 
-/* OPEN MEMORIES BUTTON */
+/* MEMORIES BUTTON */
 
 function openMemories() {
 
     const button = document.getElementById("memoriesBtn");
 
     button.innerHTML = "OPENING MEMORIES...";
-
     button.style.background = "#d4af37";
     button.style.color = "#050505";
 
     setTimeout(function() {
-
         window.location.href = "memories.html";
-
     }, 500);
 
 }
