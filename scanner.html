@@ -1,8 +1,11 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Unlock Our Journey</title><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <title>Unlock Our Journey</title>
+
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <style>
     * {
@@ -41,21 +44,21 @@
         display: inline-block;
         margin-top: 25px;
         padding: 15px 30px;
-        background: linear-gradient(135deg, #d4af37, #f5df91);
+        background: linear-gradient(135deg, #168cff, #8acbff);
         color: #050505;
-        border: 2px solid #d4af37;
+        border: 2px solid #168cff;
         border-radius: 30px;
         font-size: 14px;
         font-weight: bold;
         letter-spacing: 2px;
         cursor: pointer;
-        box-shadow: 0 0 15px rgba(212,175,55,0.3);
+        box-shadow: 0 0 15px rgba(22,140,255,0.3);
         transition: 0.3s;
     }
 
     .file-btn:active {
         transform: scale(0.95);
-        box-shadow: 0 0 25px rgba(212,175,55,0.7);
+        box-shadow: 0 0 25px rgba(22,140,255,0.7);
     }
 
     #qr-file {
@@ -63,8 +66,12 @@
     }
 
     #status {
-        color: #00ff88;
-        margin-top: 25px;
+        display: block;
+        width: 100%;
+        clear: both;
+        text-align: center;
+        color: #d4af37;
+        margin-top: 20px;
         font-size: 17px;
         line-height: 1.5;
     }
@@ -74,16 +81,32 @@
         color: #888;
         font-size: 13px;
     }
-</style></head><body><h1>UNLOCK OUR JOURNEY</h1><p>Scan your special invitation QR code.</p><div id="reader"></div><label for="qr-file" class="file-btn">
+</style>
+</head>
+
+<body>
+
+<h1>UNLOCK OUR JOURNEY</h1>
+
+<p>Scan your special invitation QR code.</p>
+
+<div id="reader"></div>
+
+<label for="qr-file" class="file-btn">
     📁 CHOOSE FROM FILE
-</label><input
-type="file"
-id="qr-file"
-accept="image/*"
+</label>
 
-«»
+<input
+    type="file"
+    id="qr-file"
+    accept="image/*"
+>
 
-<div id="status">Loading back camera...</div><div class="note">CLASS OF 2027</div><script>
+<div id="status">Loading back camera...</div>
+
+<div class="note">CLASS OF 2027</div>
+
+<script>
 
     let alreadyScanned = false;
 
@@ -185,5 +208,7 @@ accept="image/*"
 
     });
 
-</script></body>
+</script>
+
+</body>
 </html>
