@@ -9,6 +9,7 @@
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <style>
+
 * {
     margin: 0;
     padding: 0;
@@ -39,13 +40,13 @@ button {
     display: block;
     width: 230px;
     padding: 13px;
-    margin: 12px auto;
+    margin: 15px auto;
     border: 1px solid white;
     border-radius: 8px;
     background: transparent;
     color: white;
     font-size: 16px;
-    cursor: pointer;
+    font-family: Georgia, serif;
 }
 
 button:active {
@@ -53,16 +54,16 @@ button:active {
     color: black;
 }
 
-#status {
-    margin-top: 20px;
-    font-size: 14px;
-    color: #ccc;
-}
-
-/* Hide the actual file input */
 #qrFile {
     display: none;
 }
+
+#status {
+    margin-top: 15px;
+    color: #ccc;
+    font-size: 14px;
+}
+
 </style>
 </head>
 
@@ -70,15 +71,11 @@ button:active {
 
 <h1>Unlock Our Journey</h1>
 
+<!-- AUTOMATIC BACK CAMERA -->
 <div id="reader"></div>
 
-<!-- BACK CAMERA BUTTON -->
-<button onclick="startCamera()">
-    Loading Back Camera
-</button>
-
-<!-- FILE MANAGER BUTTON - SEPARATE LINE -->
-<button onclick="openFileManager()">
+<!-- FILE BUTTON BELOW CAMERA -->
+<button type="button" onclick="openFileManager()">
     Choose from File
 </button>
 
@@ -88,51 +85,88 @@ button:active {
     accept="image/*"
 >
 
-<p id="status">Choose an option to scan your QR code.</p>
+<p id="status">Starting back camera...</p>
 
 <script>
 
-let html5QrCode = new Html5Qrcode("reader");
+const scanner = new Html5Qrcode("reader");
 
-let scanning = false;
+let cameraRunning = false;
+let openingPage = false;
 
-// OPEN BACK CAMERA
+
+// OPEN SURPRISE PAGE
+function openSurprise() {
+
+    if (openingPage) return;
+
+    openingPage = true;
+
+    if (cameraRunning) {
+
+        scanner.stop()
+        .then(() => {
+            window.location.href = "suprise.html";
+        })
+        .catch(() => {
+            window.location.href = "suprise.html";
+        });
+
+    } else {
+
+        window.location.href = "suprise.html";
+
+    }
+}
+
+
+// AUTOMATIC BACK CAMERA
 function startCamera() {
 
-    document.getElementById("status").innerText =
-        "Opening back camera...";
-
-    html5QrCode.start(
+    scanner.start(
         { facingMode: "environment" },
+
         {
             fps: 10,
-            qrbox: 250
+            qrbox: {
+                width: 250,
+                height: 250
+            }
         },
 
         function(decodedText) {
 
-            html5QrCode.stop().then(() => {
-                scanning = false;
-                openSurprise(decodedText);
-            });
+            document.getElementById("status").innerText =
+                "QR Code Detected!";
+
+            openSurprise();
 
         },
 
-        function(errorMessage) {}
+        function(errorMessage) {
+            // Ignore continuous scanning errors
+        }
+
     )
     .then(() => {
-        scanning = true;
+
+        cameraRunning = true;
+
         document.getElementById("status").innerText =
-            "Camera is ready. Scan your QR code.";
+            "Scan your QR code.";
+
     })
     .catch(error => {
+
         document.getElementById("status").innerText =
-            "Camera error: " + error;
+            "Camera permission required. Use Choose from File.";
+
     });
+
 }
 
 
-// OPEN PHONE FILE MANAGER
+// OPEN FILE MANAGER
 function openFileManager() {
 
     document.getElementById("qrFile").click();
@@ -148,45 +182,35 @@ document.getElementById("qrFile").addEventListener("change", function(event) {
     if (!file) return;
 
     document.getElementById("status").innerText =
-        "Scanning selected QR image...";
+        "Scanning QR image...";
 
-    html5QrCode.scanFile(file, true)
+    scanner.scanFile(file, true)
 
-        .then(decodedText => {
+    .then(decodedText => {
 
-            document.getElementById("status").innerText =
-                "QR code detected!";
+        document.getElementById("status").innerText =
+            "QR Code Found!";
 
-            openSurprise(decodedText);
+        openSurprise();
 
-        })
+    })
 
-        .catch(error => {
+    .catch(error => {
 
-            document.getElementById("status").innerText =
-                "QR code not found in this image. Try another image.";
+        document.getElementById("status").innerText =
+            "QR code not detected. Select another image.";
 
-        });
+    });
 
 });
 
 
-// OPEN SURPRISE PAGE
-function openSurprise(decodedText) {
+// START CAMERA AUTOMATICALLY
+window.addEventListener("load", function() {
 
-    // If the QR contains a link to your surprise page
-    if (decodedText.includes("suprise.html")) {
+    startCamera();
 
-        window.location.href = decodedText;
-
-    } else {
-
-        // Open local surprise.html
-        window.location.href = "suprise.html";
-
-    }
-
-}
+});
 
 </script>
 
