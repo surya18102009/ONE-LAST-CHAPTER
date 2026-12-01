@@ -1,7 +1,14 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Unlock Our Journey</title><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Unlock Our Journey</title>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<style>
 * {
     margin: 0;
     padding: 0;
@@ -10,164 +17,178 @@
 
 body {
     background: #050505;
-    color: #d4af37;
-    font-family: Arial, sans-serif;
+    color: white;
+    font-family: Georgia, serif;
     text-align: center;
     min-height: 100vh;
-    padding: 30px 15px;
+    padding: 25px;
 }
 
 h1 {
-    margin: 30px 0 20px;
-    font-size: 30px;
-    letter-spacing: 3px;
-}
-
-p {
-    color: white;
+    margin-top: 40px;
     margin-bottom: 25px;
 }
 
 #reader {
     width: 100%;
-    max-width: 400px;
-    margin: auto;
+    max-width: 350px;
+    margin: 20px auto;
 }
 
-#image-reader {
-    display: none;
-}
-
-#status {
-    color: #00ff88;
-    margin-top: 25px;
-    font-size: 17px;
-    line-height: 1.5;
-}
-
-.file-button {
-    background: #007bff;
-    color: white;
-    border: none;
-    padding: 14px 25px;
+button {
+    display: block;
+    width: 230px;
+    padding: 13px;
+    margin: 12px auto;
+    border: 1px solid white;
     border-radius: 8px;
+    background: transparent;
+    color: white;
     font-size: 16px;
-    margin-top: 20px;
     cursor: pointer;
 }
 
-.note {
-    margin-top: 30px;
-    color: #888;
-    font-size: 13px;
+button:active {
+    background: white;
+    color: black;
 }
-</style></head><body><h1>UNLOCK OUR JOURNEY</h1><p>Scan your special invitation QR code.</p><div id="reader"></div><div id="image-reader"></div><button class="file-button"
-onclick="document.getElementById('qr-file').click()">
-Choose from File
+
+#status {
+    margin-top: 20px;
+    font-size: 14px;
+    color: #ccc;
+}
+
+/* Hide the actual file input */
+#qrFile {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Unlock Our Journey</h1>
+
+<div id="reader"></div>
+
+<!-- BACK CAMERA BUTTON -->
+<button onclick="startCamera()">
+    Loading Back Camera
+</button>
+
+<!-- FILE MANAGER BUTTON - SEPARATE LINE -->
+<button onclick="openFileManager()">
+    Choose from File
 </button>
 
 <input
-type="file"
-id="qr-file"
-accept="image/*"
-hidden
+    type="file"
+    id="qrFile"
+    accept="image/*"
+>
 
-«»
+<p id="status">Choose an option to scan your QR code.</p>
 
-<div id="status">Loading back camera...</div><div class="note">CLASS OF 2027</div><script>
+<script>
 
-let alreadyScanned = false;
+let html5QrCode = new Html5Qrcode("reader");
 
-const scanner = new Html5Qrcode("reader");
+let scanning = false;
 
-const imageScanner = new Html5Qrcode("image-reader");
+// OPEN BACK CAMERA
+function startCamera() {
 
-function verifyQR(decodedText) {
+    document.getElementById("status").innerText =
+        "Opening back camera...";
 
-    if (alreadyScanned) return;
+    html5QrCode.start(
+        { facingMode: "environment" },
+        {
+            fps: 10,
+            qrbox: 250
+        },
 
-    const cleanText = decodedText
-        .trim()
-        .toLowerCase()
-        .replace(/\s+/g, "");
+        function(decodedText) {
 
-    const valid =
-        cleanText === "lastchapter2027" ||
-        cleanText.includes("q.me-qr.com/8yi2t5df");
+            html5QrCode.stop().then(() => {
+                scanning = false;
+                openSurprise(decodedText);
+            });
 
-    if (valid) {
+        },
 
-        alreadyScanned = true;
-
+        function(errorMessage) {}
+    )
+    .then(() => {
+        scanning = true;
         document.getElementById("status").innerText =
-            "QR VERIFIED! Opening your surprise...";
-
-        window.location.assign("./surprise.html");
-
-    } else {
-
+            "Camera is ready. Scan your QR code.";
+    })
+    .catch(error => {
         document.getElementById("status").innerText =
-            "Invalid QR code. Please scan your invitation QR.";
-
-    }
+            "Camera error: " + error;
+    });
 }
 
-// BACK CAMERA SCANNER
 
-const config = {
-    fps: 10,
-    qrbox: {
-        width: 250,
-        height: 250
-    }
-};
+// OPEN PHONE FILE MANAGER
+function openFileManager() {
 
-scanner.start(
-    { facingMode: "environment" },
-    config,
-    function(decodedText) {
-        verifyQR(decodedText);
-    },
-    function(error) {}
-).then(function() {
+    document.getElementById("qrFile").click();
 
-    document.getElementById("status").innerText =
-        "Camera ready. Scan your QR code.";
+}
 
-}).catch(function(error) {
 
-    document.getElementById("status").innerText =
-        "Unable to access back camera. Please allow camera permission.";
-
-});
-
-// IMAGE SCANNER
-
-document.getElementById("qr-file").addEventListener("change", async function(event) {
+// SCAN SELECTED QR IMAGE
+document.getElementById("qrFile").addEventListener("change", function(event) {
 
     const file = event.target.files[0];
 
     if (!file) return;
 
     document.getElementById("status").innerText =
-        "Scanning selected image...";
+        "Scanning selected QR image...";
 
-    try {
+    html5QrCode.scanFile(file, true)
 
-        const decodedText = await imageScanner.scanFile(file, true);
+        .then(decodedText => {
 
-        verifyQR(decodedText);
+            document.getElementById("status").innerText =
+                "QR code detected!";
 
-    } catch(error) {
+            openSurprise(decodedText);
 
-        document.getElementById("status").innerText =
-            "No QR code found. Please select another image.";
+        })
 
-    }
+        .catch(error => {
 
-    event.target.value = "";
+            document.getElementById("status").innerText =
+                "QR code not found in this image. Try another image.";
+
+        });
 
 });
 
-</script></body>
+
+// OPEN SURPRISE PAGE
+function openSurprise(decodedText) {
+
+    // If the QR contains a link to your surprise page
+    if (decodedText.includes("suprise.html")) {
+
+        window.location.href = decodedText;
+
+    } else {
+
+        // Open local surprise.html
+        window.location.href = "suprise.html";
+
+    }
+
+}
+
+</script>
+
+</body>
 </html>
