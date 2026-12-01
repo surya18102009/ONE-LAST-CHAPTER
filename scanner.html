@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Unlock Our Journey</title>
-
-    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <title>Unlock Our Journey</title><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <style>
     * {
@@ -53,9 +50,10 @@
         font-size: 13px;
     }
 
-    /* ONLY ADDED BUTTON STYLE */
+    /* File button */
     .file-button {
         display: inline-block;
+        position: relative;
         margin-top: 12px;
         padding: 10px 20px;
         background: #d4af37;
@@ -66,33 +64,19 @@
         cursor: pointer;
     }
 
-    #fileInput {
-        display: none;
+    .file-button input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
     }
 
-</style>
-</head>
-
-<body>
-
-<h1>UNLOCK OUR JOURNEY</h1>
-
-<p>Scan your special invitation QR code.</p>
-
-<div id="reader"></div>
-
-<div id="status">Loading back camera...</div>
-
-<!-- ONLY ADDED BUTTON -->
-<button class="file-button" onclick="document.getElementById('fileInput').click()">
+</style></head><body><h1>UNLOCK OUR JOURNEY</h1><p>Scan your special invitation QR code.</p><div id="reader"></div><div id="status">Loading back camera...</div><!-- Choose from File --><label class="file-button">
     Choose from File
-</button>
-
-<input type="file" id="fileInput" accept="image/*">
-
-<div class="note">CLASS OF 2027</div>
-
-<script>
+    <input type="file" id="fileInput" accept="image/*">
+</label><div class="note">CLASS OF 2027</div><script>
 
     let alreadyScanned = false;
 
@@ -164,7 +148,7 @@
     });
 
 
-    // ONLY ADDED FILE SCANNING FUNCTION
+    // File QR scanning
 
     document.getElementById("fileInput").addEventListener("change", async function(event) {
 
@@ -178,8 +162,6 @@
             "Checking your QR code...";
 
         try {
-
-            await scanner.stop();
 
             const decodedText = await scanner.scanFile(file, true);
 
@@ -196,7 +178,5 @@
 
     });
 
-</script>
-
-</body>
+</script></body>
 </html>
