@@ -52,27 +52,26 @@ h1 {
     font-size: 15px;
 }
 
+/* FILE BUTTON */
+
+#qr-file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
 .file-btn {
-    display: block;
-    position: relative;
+    display: inline-block;
     width: 230px;
-    padding: 14px;
+    padding: 15px;
     margin: 20px auto;
     background: linear-gradient(45deg, #b8860b, #ffd700);
     color: black;
     font-size: 15px;
     font-weight: bold;
     border-radius: 8px;
-    cursor: pointer;
-    overflow: hidden;
-}
-
-.file-btn input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
     cursor: pointer;
 }
 
@@ -82,7 +81,6 @@ h1 {
     font-size: 13px;
     letter-spacing: 3px;
 }
-
 </style>
 </head>
 
@@ -94,26 +92,26 @@ h1 {
 Scan the QR code to unlock our memories.
 </p>
 
-<!-- CAMERA SCANNER -->
 <div id="reader"></div>
 
 <p id="status">Starting camera...</p>
 
-<!-- CHOOSE FROM FILE BUTTON -->
-<label class="file-btn">
-    📁 CHOOSE FROM FILE
+<!-- FILE INPUT -->
+<input
+    type="file"
+    id="qr-file"
+    accept="image/*"
+    onchange="handleFile(this)"
+>
 
-    <input
-        type="file"
-        id="qr-file"
-        accept="image/*"
-    >
+<!-- FILE BUTTON -->
+<label for="qr-file" class="file-btn">
+    📁 CHOOSE FROM FILE
 </label>
 
 <div class="footer">
 CLASS OF 2027
 </div>
-
 
 <script>
 
@@ -123,7 +121,8 @@ let cameraRunning = false;
 let processing = false;
 
 
-// VALID QR CODES
+// VERIFY QR CODE
+
 function onScanSuccess(decodedText) {
 
     if (processing) return;
@@ -138,7 +137,7 @@ function onScanSuccess(decodedText) {
         processing = true;
 
         document.getElementById("status").innerHTML =
-            "✨ QR CODE VERIFIED! OPENING YOUR JOURNEY...";
+            "✨ QR CODE VERIFIED!";
 
         setTimeout(() => {
             window.location.href = "surprise.html";
@@ -153,16 +152,17 @@ function onScanSuccess(decodedText) {
 }
 
 
-// START BACK CAMERA
+// START CAMERA
+
 async function startCamera() {
 
     try {
 
         const cameras = await Html5Qrcode.getCameras();
 
-        if (!cameras || cameras.length === 0) {
+        if (!cameras.length) {
             document.getElementById("status").innerHTML =
-                "Camera not available. Choose a QR image instead.";
+                "Camera unavailable. Choose a QR image.";
             return;
         }
 
@@ -192,70 +192,58 @@ async function startCamera() {
     } catch (error) {
 
         document.getElementById("status").innerHTML =
-            "Camera permission required. You can choose a QR image.";
+            "Camera unavailable. Use Choose From File.";
 
     }
+}
+
+
+// CHOOSE IMAGE FROM FILE
+
+async function handleFile(input) {
+
+    const file = input.files[0];
+
+    if (!file || processing) return;
+
+    document.getElementById("status").innerHTML =
+        "Reading QR image...";
+
+    try {
+
+        if (cameraRunning) {
+            await scanner.stop();
+            cameraRunning = false;
+        }
+
+        const result = await scanner.scanFile(file, true);
+
+        onScanSuccess(result);
+
+        if (!processing) {
+            document.getElementById("status").innerHTML =
+                "❌ Invalid QR Code. Try Again.";
+            await startCamera();
+        }
+
+    } catch (error) {
+
+        document.getElementById("status").innerHTML =
+            "No QR code found in this image.";
+
+        if (!cameraRunning && !processing) {
+            await startCamera();
+        }
+
+    }
+
+    input.value = "";
 
 }
 
 
-// CHOOSE QR IMAGE FROM FILE
-document.getElementById("qr-file").addEventListener(
-    "change",
-    async function() {
+// INITIALIZE
 
-        const file = this.files[0];
-
-        if (!file || processing) return;
-
-        document.getElementById("status").innerHTML =
-            "Reading QR image...";
-
-        try {
-
-            // Stop camera before scanning the image
-            if (cameraRunning) {
-
-                await scanner.stop();
-
-                cameraRunning = false;
-
-            }
-
-            // Scan QR code from selected image
-            const result = await scanner.scanFile(file, true);
-
-            onScanSuccess(result);
-
-            // Restart camera if QR code is invalid
-            if (!processing) {
-
-                document.getElementById("status").innerHTML =
-                    "Invalid QR Code. Try Again.";
-
-                await startCamera();
-
-            }
-
-        } catch (error) {
-
-            document.getElementById("status").innerHTML =
-                "No QR code found in this image.";
-
-            if (!cameraRunning && !processing) {
-                await startCamera();
-            }
-
-        }
-
-        // Allow selecting the same image again
-        this.value = "";
-
-    }
-);
-
-
-// INITIALIZE CAMERA
 startCamera();
 
 </script>
