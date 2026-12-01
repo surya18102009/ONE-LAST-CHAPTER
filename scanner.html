@@ -50,11 +50,9 @@
         font-size: 13px;
     }
 
-    /* File button */
     .file-button {
-        display: inline-block;
-        position: relative;
-        margin-top: 12px;
+        display: block;
+        margin: 12px auto 0;
         padding: 10px 20px;
         background: #d4af37;
         color: black;
@@ -64,29 +62,44 @@
         cursor: pointer;
     }
 
-    .file-button input {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        opacity: 0;
-        cursor: pointer;
+    #fileInput {
+        display: none;
     }
 
-</style></head><body><h1>UNLOCK OUR JOURNEY</h1><p>Scan your special invitation QR code.</p><div id="reader"></div><div id="status">Loading back camera...</div><!-- Choose from File --><label class="file-button">
-    Choose from File
-    <input type="file" id="fileInput" accept="image/*">
-</label><div class="note">CLASS OF 2027</div><script>
+</style></head><body><h1>UNLOCK OUR JOURNEY</h1><p>Scan your special invitation QR code.</p><div id="reader"></div><div id="status">Loading back camera...</div><button class="file-button"
+onclick="document.getElementById('fileInput').click()">
+Choose from File
+</button>
+
+<input
+type="file"
+id="fileInput"
+accept="image/*"
+capture="false"
+
+«»
+
+<div class="note">CLASS OF 2027</div><script>
 
     let alreadyScanned = false;
 
     const scanner = new Html5Qrcode("reader");
 
+    function openSurprise() {
+
+        if (alreadyScanned) return;
+
+        alreadyScanned = true;
+
+        document.getElementById("status").innerText =
+            "QR VERIFIED! Opening your surprise...";
+
+        window.location.href = "suprise.html";
+    }
+
     function onScanSuccess(decodedText) {
 
-        if (alreadyScanned) {
-            return;
-        }
+        if (alreadyScanned) return;
 
         const cleanText = decodedText
             .trim()
@@ -100,20 +113,7 @@
 
         if (validCodes.includes(cleanText)) {
 
-            alreadyScanned = true;
-
-            document.getElementById("status").innerText =
-                "QR VERIFIED! Opening your surprise...";
-
-            scanner.stop().then(function() {
-
-                window.location.href = "surprise.html";
-
-            }).catch(function() {
-
-                window.location.href = "surprise.html";
-
-            });
+            openSurprise();
 
         } else {
 
@@ -148,35 +148,55 @@
     });
 
 
-    // File QR scanning
+    // PHOTO GALLERY QR SCANNING
 
-    document.getElementById("fileInput").addEventListener("change", async function(event) {
+    document.getElementById("fileInput").addEventListener(
+        "change",
+        async function(event) {
 
-        const file = event.target.files[0];
+            const file = event.target.files[0];
 
-        if (!file || alreadyScanned) {
-            return;
-        }
-
-        document.getElementById("status").innerText =
-            "Checking your QR code...";
-
-        try {
-
-            const decodedText = await scanner.scanFile(file, true);
-
-            onScanSuccess(decodedText);
-
-        } catch (error) {
+            if (!file || alreadyScanned) return;
 
             document.getElementById("status").innerText =
-                "QR not recognised. Please select your invitation QR.";
+                "Checking your QR code...";
+
+            try {
+
+                const decodedText = await scanner.scanFile(file, true);
+
+                const cleanText = decodedText
+                    .trim()
+                    .toUpperCase()
+                    .replace(/\s+/g, "");
+
+                const validCodes = [
+                    "LASTCHAPTER2027",
+                    "HTTPS://Q.ME-QR.COM/8YI2T5DF"
+                ];
+
+                if (validCodes.includes(cleanText)) {
+
+                    openSurprise();
+
+                } else {
+
+                    document.getElementById("status").innerText =
+                        "Invalid QR code. Please select your invitation QR.";
+
+                }
+
+            } catch (error) {
+
+                document.getElementById("status").innerText =
+                    "QR not recognised. Please select your invitation QR.";
+
+            }
+
+            event.target.value = "";
 
         }
-
-        event.target.value = "";
-
-    });
+    );
 
 </script></body>
 </html>
