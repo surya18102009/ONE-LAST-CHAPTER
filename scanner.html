@@ -37,6 +37,31 @@
         margin: auto;
     }
 
+    .file-btn {
+        display: inline-block;
+        margin-top: 25px;
+        padding: 15px 30px;
+        background: linear-gradient(135deg, #d4af37, #f5df91);
+        color: #050505;
+        border: 2px solid #d4af37;
+        border-radius: 30px;
+        font-size: 14px;
+        font-weight: bold;
+        letter-spacing: 2px;
+        cursor: pointer;
+        box-shadow: 0 0 15px rgba(212,175,55,0.3);
+        transition: 0.3s;
+    }
+
+    .file-btn:active {
+        transform: scale(0.95);
+        box-shadow: 0 0 25px rgba(212,175,55,0.7);
+    }
+
+    #qr-file {
+        display: none;
+    }
+
     #status {
         color: #00ff88;
         margin-top: 25px;
@@ -49,19 +74,16 @@
         color: #888;
         font-size: 13px;
     }
-</style>
+</style></head><body><h1>UNLOCK OUR JOURNEY</h1><p>Scan your special invitation QR code.</p><div id="reader"></div><label for="qr-file" class="file-btn">
+    📁 CHOOSE FROM FILE
+</label><input
+type="file"
+id="qr-file"
+accept="image/*"
 
-</head><body><h1>UNLOCK OUR JOURNEY</h1>
+«»
 
-<p>Scan your special invitation QR code.</p>
-
-<div id="reader"></div>
-
-<div id="status">Loading back camera...</div>
-
-<div class="note">CLASS OF 2027</div>
-
-<script>
+<div id="status">Loading back camera...</div><div class="note">CLASS OF 2027</div><script>
 
     let alreadyScanned = false;
 
@@ -132,7 +154,36 @@
 
     });
 
-</script>
 
-</body>
+    // CHOOSE QR IMAGE FROM FILE
+
+    document.getElementById("qr-file").addEventListener("change", async function(event) {
+
+        const file = event.target.files[0];
+
+        if (!file || alreadyScanned) {
+            return;
+        }
+
+        document.getElementById("status").innerText =
+            "Checking your QR image...";
+
+        try {
+
+            const decodedText = await scanner.scanFile(file, true);
+
+            onScanSuccess(decodedText);
+
+        } catch (error) {
+
+            document.getElementById("status").innerText =
+                "No QR code found. Please choose another image.";
+
+        }
+
+        event.target.value = "";
+
+    });
+
+</script></body>
 </html>
