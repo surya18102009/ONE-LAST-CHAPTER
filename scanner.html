@@ -1,256 +1,195 @@
-<!DOCTYPE html>
-<html lang="en">
-
+<!DOCTYPE html><html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Unlock Our Journey</title>
-
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unlock Our Journey</title><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+    body {
+        background: #050505;
+        color: #d4af37;
+        font-family: Arial, sans-serif;
+        text-align: center;
+        min-height: 100vh;
+        padding: 30px 15px;
+    }
 
-body {
-    background: #050505;
-    color: white;
-    font-family: Georgia, serif;
-    text-align: center;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
+    h1 {
+        margin: 30px 0 20px;
+        font-size: 30px;
+        letter-spacing: 3px;
+    }
 
-.container {
-    width: 90%;
-    max-width: 400px;
-    padding: 25px;
-}
+    p {
+        color: white;
+        margin-bottom: 25px;
+    }
 
-h1 {
-    color: gold;
-    font-size: 27px;
-    margin-bottom: 15px;
-    letter-spacing: 2px;
-}
+    #reader {
+        width: 100%;
+        max-width: 400px;
+        margin: auto;
+    }
 
-p {
-    color: #ccc;
-    margin-bottom: 20px;
-    font-size: 15px;
-}
+    #status {
+        color: #00ff88;
+        margin-top: 25px;
+        font-size: 17px;
+        line-height: 1.5;
+    }
 
-#reader {
-    width: 100%;
-    margin: 20px auto;
-    border: 2px solid gold;
-    border-radius: 12px;
-    overflow: hidden;
-}
+    .note {
+        margin-top: 30px;
+        color: #888;
+        font-size: 13px;
+    }
 
-button {
-    width: 100%;
-    padding: 14px;
-    margin-top: 15px;
-    background: transparent;
-    border: 1px solid gold;
-    color: gold;
-    border-radius: 8px;
-    font-size: 16px;
-    cursor: pointer;
-}
+    .file-button {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 10px 20px;
+        background: #d4af37;
+        color: black;
+        border: none;
+        border-radius: 5px;
+        font-size: 15px;
+        cursor: pointer;
+    }
 
-button:active {
-    background: gold;
-    color: black;
-}
+    #fileInput {
+        display: none;
+    }
 
-#status {
-    margin-top: 18px;
-    color: gold;
-    font-size: 14px;
-}
+</style></head><body><h1>UNLOCK OUR JOURNEY</h1><p>Scan your special invitation QR code.</p><div id="reader"></div><div id="status">Loading back camera...</div><button type="button" class="file-button" id="chooseFile">
+    Choose from File
+</button><input
+type="file"
+id="fileInput"
+accept="image/*"
+style="display:none;"
 
-#qrFile {
-    display: none;
-}
+«»
 
-</style>
-</head>
+<div class="note">CLASS OF 2027</div><script>
 
-<body>
+    let alreadyScanned = false;
 
-<div class="container">
+    const scanner = new Html5Qrcode("reader");
 
-    <h1>UNLOCK OUR JOURNEY</h1>
+    function onScanSuccess(decodedText) {
 
-    <p>Scan the QR code to unlock your surprise.</p>
-
-    <div id="reader"></div>
-
-    <button onclick="startCamera()">
-        Loading Back Camera...
-    </button>
-
-    <button type="button" onclick="openFilePicker()">
-        Choose From File
-    </button>
-
-    <input
-        type="file"
-        id="qrFile"
-        accept="image/*"
-    >
-
-    <div id="status">Initializing scanner...</div>
-
-</div>
-
-<script>
-
-let scanner;
-let cameraRunning = false;
-
-const statusText = document.getElementById("status");
-
-
-// START BACK CAMERA
-
-async function startCamera() {
-
-    try {
-
-        if (!scanner) {
-            scanner = new Html5Qrcode("reader");
-        }
-
-        if (cameraRunning) {
+        if (alreadyScanned) {
             return;
         }
 
-        statusText.innerHTML = "Loading back camera...";
+        const cleanText = decodedText
+            .trim()
+            .toUpperCase()
+            .replace(/\s+/g, "");
 
-        await scanner.start(
-            { facingMode: "environment" },
-            {
-                fps: 10,
-                qrbox: {
-                    width: 250,
-                    height: 250
-                }
-            },
-            onScanSuccess,
-            function(error) {}
-        );
+        const validCodes = [
+            "LASTCHAPTER2027",
+            "HTTPS://Q.ME-QR.COM/8YI2T5DF"
+        ];
 
-        cameraRunning = true;
+        if (validCodes.includes(cleanText)) {
 
-        statusText.innerHTML = "Camera ready. Scan your QR code.";
+            alreadyScanned = true;
 
-    } catch (error) {
+            document.getElementById("status").innerText =
+                "QR VERIFIED! Opening your surprise...";
 
-        statusText.innerHTML = "Camera error. Please check permissions.";
+            scanner.stop().then(function() {
 
+                window.location.href = "surprise.html";
+
+            }).catch(function() {
+
+                window.location.href = "surprise.html";
+
+            });
+
+        } else {
+
+            document.getElementById("status").innerText =
+                "Invalid QR code. Please scan your invitation QR.";
+
+        }
     }
 
-}
-
-
-// QR SUCCESS
-
-function onScanSuccess(decodedText) {
-
-    checkQR(decodedText);
-
-}
-
-
-// VALIDATE QR
-
-function checkQR(decodedText) {
-
-    const qr = decodedText.trim().toUpperCase();
-
-    if (
-        qr === "LASTCHAPTER2027" ||
-        qr === "HTTPS://Q.ME-QR.COM/8YI2T5DF"
-    ) {
-
-        statusText.innerHTML = "QR Verified! Opening surprise...";
-
-        window.location.href = "surprise.html";
-
-    } else {
-
-        statusText.innerHTML = "Invalid QR Code. Try again.";
-
+    function onScanError(errorMessage) {
+        // Ignore normal scanning errors.
     }
 
-}
+    const config = {
+        fps: 10,
+        qrbox: {
+            width: 250,
+            height: 250
+        }
+    };
+
+    scanner.start(
+        { facingMode: "environment" },
+        config,
+        onScanSuccess,
+        onScanError
+    ).catch(function(error) {
+
+        document.getElementById("status").innerText =
+            "Unable to access back camera. Please allow camera permission.";
+
+    });
 
 
-// OPEN ANDROID FILE MANAGER
+    // OPEN ANDROID FILE MANAGER
 
-function openFilePicker() {
+    document.getElementById("chooseFile").addEventListener("click", function() {
 
-    document.getElementById("qrFile").click();
+        document.getElementById("fileInput").click();
 
-}
+    });
 
 
-// SCAN QR FROM SELECTED IMAGE
+    // SCAN SELECTED QR IMAGE
 
-document.getElementById("qrFile").addEventListener("change", async function(event) {
+    document.getElementById("fileInput").addEventListener("change", async function(event) {
 
-    const file = event.target.files[0];
+        const file = event.target.files[0];
 
-    if (!file) return;
-
-    statusText.innerHTML = "Reading QR image...";
-
-    try {
-
-        if (!scanner) {
-            scanner = new Html5Qrcode("reader");
+        if (!file || alreadyScanned) {
+            return;
         }
 
-        if (cameraRunning) {
+        document.getElementById("status").innerText =
+            "Checking your QR code...";
+
+        try {
+
+            // Stop camera before scanning image
 
             await scanner.stop();
 
-            cameraRunning = false;
+            const decodedText = await scanner.scanFile(file, true);
+
+            onScanSuccess(decodedText);
+
+        } catch (error) {
+
+            document.getElementById("status").innerText =
+                "QR not recognised. Please select your invitation QR.";
 
         }
 
-        const decodedText = await scanner.scanFile(file, true);
+        event.target.value = "";
 
-        checkQR(decodedText);
+    });
 
-    } catch (error) {
-
-        statusText.innerHTML = "QR not detected. Select a valid QR image.";
-
-    }
-
-    // Allow selecting the same image again
-
-    event.target.value = "";
-
-});
-
-
-// INITIALIZE CAMERA
-
-startCamera();
-
-</script>
-
-</body>
+</script></body>
 </html>
