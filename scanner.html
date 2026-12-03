@@ -51,9 +51,10 @@
     }
 
     .file-button {
-        display: inline-block;
+        display: block;
+        width: 100%;
         margin-top: 12px;
-        padding: 10px 20px;
+        padding: 10px;
         background: #d4af37;
         color: black;
         border: none;
@@ -62,18 +63,10 @@
         cursor: pointer;
     }
 
-    #fileInput {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        opacity: 0;
-    }
-
-</style></head><body><h1>UNLOCK OUR JOURNEY</h1><p>Scan your special invitation QR code.</p><div id="reader"></div><div id="status">Loading back camera...</div><label for="fileInput" class="file-button">
-    Choose from File
-</label><input
+</style></head><body><h1>UNLOCK OUR JOURNEY</h1><p>Scan your special invitation QR code.</p><div id="reader"></div><div id="status">Loading back camera...</div><!-- NATIVE ANDROID FILE PICKER --><input
 type="file"
 id="fileInput"
+class="file-button"
 accept="image/*"
 
 «»
@@ -83,6 +76,14 @@ accept="image/*"
     let alreadyScanned = false;
 
     const scanner = new Html5Qrcode("reader");
+
+    const config = {
+        fps: 10,
+        qrbox: {
+            width: 250,
+            height: 250
+        }
+    };
 
     function onScanSuccess(decodedText) {
 
@@ -129,14 +130,6 @@ accept="image/*"
         // Ignore normal scanning errors.
     }
 
-    const config = {
-        fps: 10,
-        qrbox: {
-            width: 250,
-            height: 250
-        }
-    };
-
     scanner.start(
         { facingMode: "environment" },
         config,
@@ -150,7 +143,7 @@ accept="image/*"
     });
 
 
-    // FILE IMAGE SCANNING
+    // SCAN IMAGE SELECTED FROM ANDROID FILE PICKER
 
     document.getElementById("fileInput").addEventListener("change", async function(event) {
 
@@ -176,14 +169,15 @@ accept="image/*"
             document.getElementById("status").innerText =
                 "QR not recognised. Please select your invitation QR.";
 
-            // Restart camera after an unsuccessful image scan
             try {
+
                 await scanner.start(
                     { facingMode: "environment" },
                     config,
                     onScanSuccess,
                     onScanError
                 );
+
             } catch (e) {}
 
         }
