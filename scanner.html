@@ -63,16 +63,18 @@
     }
 
     #fileInput {
-        display: none;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
     }
 
-</style></head><body><h1>UNLOCK OUR JOURNEY</h1><p>Scan your special invitation QR code.</p><div id="reader"></div><div id="status">Loading back camera...</div><button type="button" class="file-button" id="chooseFile">
+</style></head><body><h1>UNLOCK OUR JOURNEY</h1><p>Scan your special invitation QR code.</p><div id="reader"></div><div id="status">Loading back camera...</div><label for="fileInput" class="file-button">
     Choose from File
-</button><input
+</label><input
 type="file"
 id="fileInput"
 accept="image/*"
-style="display:none;"
 
 «»
 
@@ -148,16 +150,7 @@ style="display:none;"
     });
 
 
-    // OPEN ANDROID FILE MANAGER
-
-    document.getElementById("chooseFile").addEventListener("click", function() {
-
-        document.getElementById("fileInput").click();
-
-    });
-
-
-    // SCAN SELECTED QR IMAGE
+    // FILE IMAGE SCANNING
 
     document.getElementById("fileInput").addEventListener("change", async function(event) {
 
@@ -172,8 +165,6 @@ style="display:none;"
 
         try {
 
-            // Stop camera before scanning image
-
             await scanner.stop();
 
             const decodedText = await scanner.scanFile(file, true);
@@ -184,6 +175,16 @@ style="display:none;"
 
             document.getElementById("status").innerText =
                 "QR not recognised. Please select your invitation QR.";
+
+            // Restart camera after an unsuccessful image scan
+            try {
+                await scanner.start(
+                    { facingMode: "environment" },
+                    config,
+                    onScanSuccess,
+                    onScanError
+                );
+            } catch (e) {}
 
         }
 
