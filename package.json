@@ -1,0 +1,12 @@
+{
+  "name": "one-last-chapter-2027",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One Last Chapter | Class of 2027 live site and WebSocket room server",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

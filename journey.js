@@ -701,6 +701,8 @@
     /* ---------------- FIREBASE DB BRIDGE ---------------- */
     const DB = {
         ready: false,
+        failed: false,
+        failReason: "",
         mod: null,
         queue: [],
 
@@ -715,71 +717,223 @@
                     this.queue = [];
                 })
                 .catch((err) => {
-                    console.info("[Journey] Running in local-only mode:", err && err.message ? err.message : "offline");
+                    this.failed = true;
+                    this.failReason = err && err.message ? err.message : "offline";
+                    console.info("[Journey] Running in local/socket mode:", this.failReason);
+                    this.queue.forEach((fn) => {
+                        try { fn(null, this.failReason); } catch (e) {}
+                    });
+                    this.queue = [];
                 });
         },
 
         onReady(fn) {
             if (this.ready && this.mod) {
-                fn(this.mod);
+                fn(this.mod, null);
+            } else if (this.failed) {
+                fn(null, this.failReason);
             } else {
                 this.queue.push(fn);
             }
         },
 
         subscribeStats(cb) {
-            this.onReady((mod) => mod.subscribeStats(cb));
+            this.onReady((mod) => { if (mod) mod.subscribeStats(cb); });
         },
         incrementStar(name) {
-            this.onReady((mod) => mod.incrementStar(name).catch((e) => console.warn("[DB]", e)));
+            this.onReady((mod) => { if (mod) mod.incrementStar(name).catch((e) => console.warn("[DB]", e)); });
         },
         incrementReaction(photoIdx) {
-            this.onReady((mod) => mod.incrementReaction(photoIdx).catch((e) => console.warn("[DB]", e)));
+            this.onReady((mod) => { if (mod) mod.incrementReaction(photoIdx).catch((e) => console.warn("[DB]", e)); });
         },
         incrementResonance(paragraphIdx) {
-            this.onReady((mod) => mod.incrementResonance(paragraphIdx).catch((e) => console.warn("[DB]", e)));
+            this.onReady((mod) => { if (mod) mod.incrementResonance(paragraphIdx).catch((e) => console.warn("[DB]", e)); });
         },
         subscribeLanterns(cb) {
-            this.onReady((mod) => mod.subscribeLanterns(cb));
+            this.onReady((mod) => { if (mod) mod.subscribeLanterns(cb); });
         },
         addLantern(text, author) {
-            this.onReady((mod) => mod.addLantern(text, author).catch((e) => console.warn("[DB]", e)));
+            this.onReady((mod) => { if (mod) mod.addLantern(text, author).catch((e) => console.warn("[DB]", e)); });
         },
         subscribePolaroidNotes(cb) {
-            this.onReady((mod) => mod.subscribePolaroidNotes(cb));
+            this.onReady((mod) => { if (mod) mod.subscribePolaroidNotes(cb); });
         },
         addPolaroidNote(photoIdx, text, author) {
-            this.onReady((mod) => mod.addPolaroidNote(photoIdx, text, author).catch((e) => console.warn("[DB]", e)));
+            this.onReady((mod) => { if (mod) mod.addPolaroidNote(photoIdx, text, author).catch((e) => console.warn("[DB]", e)); });
         },
-        subscribeChat(cb) {
-            this.onReady((mod) => mod.subscribeChat(cb));
+        subscribeChat(cb, onErr) {
+            this.onReady((mod, err) => {
+                if (!mod) {
+                    if (typeof onErr === "function") onErr(err || "unavailable");
+                    return;
+                }
+                mod.subscribeChat(cb, onErr);
+            });
         },
-        sendChatMessage(text, author) {
+        sendChatMessage(text, author, clientMsgId) {
             return new Promise((resolve) => {
-                this.onReady((mod) => {
-                    mod.sendChatMessage(text, author)
-                        .then(() => resolve(true))
+                this.onReady((mod, err) => {
+                    if (!mod) {
+                        resolve({ ok: false, error: err || "unavailable" });
+                        return;
+                    }
+                    mod.sendChatMessage(text, author, clientMsgId)
+                        .then(() => resolve({ ok: true }))
                         .catch((e) => {
-                            console.warn("[DB]", e);
-                            resolve(false);
+                            const code = e && (e.code || e.message) ? (e.code || e.message) : "write-failed";
+                            console.warn("[DB]", code);
+                            resolve({ ok: false, error: code });
                         });
                 });
             });
         },
-        subscribeContacts(cb) {
-            this.onReady((mod) => mod.subscribeContacts(cb));
+        heartbeatPresence(clientId, name) {
+            this.onReady((mod) => { if (mod) mod.heartbeatPresence(clientId, name).catch(() => {}); });
+        },
+        subscribePresence(cb, onErr) {
+            this.onReady((mod, err) => {
+                if (!mod) {
+                    if (typeof onErr === "function") onErr(err || "unavailable");
+                    return;
+                }
+                mod.subscribePresence(cb, onErr);
+            });
+        },
+        subscribeContacts(cb, onErr) {
+            this.onReady((mod, err) => {
+                if (!mod) {
+                    if (typeof onErr === "function") onErr(err || "unavailable");
+                    return;
+                }
+                mod.subscribeContacts(cb, onErr);
+            });
         },
         saveContact(contact) {
             return new Promise((resolve) => {
-                this.onReady((mod) => {
+                this.onReady((mod, err) => {
+                    if (!mod) {
+                        resolve({ ok: false, error: err || "unavailable" });
+                        return;
+                    }
                     mod.saveContact(contact)
-                        .then(() => resolve(true))
+                        .then((r) => resolve(r || { ok: true }))
                         .catch((e) => {
-                            console.warn("[DB]", e);
-                            resolve(false);
+                            const code = e && (e.code || e.message) ? (e.code || e.message) : "write-failed";
+                            console.warn("[DB]", code);
+                            resolve({ ok: false, error: code });
                         });
                 });
             });
+        },
+        deleteContact(idOrName) {
+            return new Promise((resolve) => {
+                this.onReady((mod, err) => {
+                    if (!mod) {
+                        resolve({ ok: false, error: err || "unavailable" });
+                        return;
+                    }
+                    mod.deleteContact(idOrName)
+                        .then((r) => resolve(r || { ok: true }))
+                        .catch((e) => {
+                            const code = e && (e.code || e.message) ? (e.code || e.message) : "delete-failed";
+                            console.warn("[DB]", code);
+                            resolve({ ok: false, error: code });
+                        });
+                });
+            });
+        }
+    };
+
+    /* ---------------- LIVE ROOM SOCKET + BROADCAST ---------------- */
+    const RoomSocket = {
+        ws: null,
+        bc: null,
+        connected: false,
+        listeners: [],
+        reconnectTimer: null,
+        attempts: 0,
+
+        connect() {
+            // Instant cross-tab broadcast channel
+            if (!this.bc && typeof BroadcastChannel !== "undefined") {
+                try {
+                    this.bc = new BroadcastChannel("olc_2027_room");
+                    this.bc.onmessage = (e) => {
+                        if (e && e.data) this.emit(e.data);
+                    };
+                } catch (e) {}
+            }
+
+            if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
+                return;
+            }
+            if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
+                return;
+            }
+
+            const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+            const targetUrl = window.CHAT_SOCKET_URL || `${proto}//${window.location.host}/ws`;
+
+            try {
+                const ws = new WebSocket(targetUrl);
+                this.ws = ws;
+
+                ws.onopen = () => {
+                    this.connected = true;
+                    this.attempts = 0;
+                    this.emit({ type: "socket_status", connected: true });
+                    const me = state.selectedName || "Classmate";
+                    this.send({ type: "hello", name: me });
+                };
+
+                ws.onmessage = (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        this.emit(data);
+                    } catch (e) {}
+                };
+
+                ws.onclose = () => {
+                    const wasConnected = this.connected;
+                    this.connected = false;
+                    if (wasConnected) {
+                        this.emit({ type: "socket_status", connected: false });
+                    }
+                    // Retry gently only if previously connected or fewer than 2 initial tries
+                    if (wasConnected || this.attempts < 1) {
+                        this.attempts++;
+                        clearTimeout(this.reconnectTimer);
+                        this.reconnectTimer = setTimeout(() => this.connect(), 4000);
+                    }
+                };
+
+                ws.onerror = () => {
+                    // Handled cleanly by onclose
+                };
+            } catch (e) {}
+        },
+
+        onMessage(fn) {
+            this.listeners.push(fn);
+        },
+
+        emit(payload) {
+            this.listeners.forEach((fn) => {
+                try { fn(payload); } catch (e) {}
+            });
+        },
+
+        send(payload) {
+            if (this.bc && (payload.type === "chat" || payload.type === "contact" || payload.type === "contact_delete")) {
+                try { this.bc.postMessage(payload); } catch (e) {}
+            }
+            if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                try {
+                    this.ws.send(JSON.stringify(payload));
+                    return true;
+                } catch (e) {}
+            }
+            return false;
         }
     };
 
@@ -819,6 +973,7 @@
         sound: Sound,
         sparks: Sparks,
         db: DB,
+        socket: RoomSocket,
         fx: {
             burst: (x, y, count, palette) => CanvasFX.burst(x, y, count, palette),
             floatText,

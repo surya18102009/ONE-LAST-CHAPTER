@@ -837,6 +837,7 @@
 
                 <div class="modal-actions">
                     <button type="submit" class="pill-action emerald">SAVE TO DIRECTORY ✦</button>
+                    <button type="button" class="pill-action" id="deleteSocialBtn" style="display:none; border-color:rgba(255,100,100,0.6); color:#ff9090;">DELETE CARD</button>
                     <button type="button" class="pill-action" id="closeSocialModalBtn">CANCEL</button>
                 </div>
             </form>
@@ -928,10 +929,82 @@ document.addEventListener("DOMContentLoaded", function () {
         renderChat();
     });
 
-    /* ---------------- LIVE SINGLE-ROOM TEXT CHAT ---------------- */
-    let chatMessages = window.Journey ? (Journey.getState().chatMessages || []) : [];
-    let initialChatLoaded = false;
-    let lastKnownMsgCount = 0;
+    /* ---------------- LIVE SINGLE-ROOM TEXT CHAT (SOCKET + FIREBASE 7-DAY) ---------------- */
+    const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+    const clientSessionId = (() => {
+        let id = sessionStorage.getItem("olc_client_id");
+        if (!id) {
+            id = "u_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+            sessionStorage.setItem("olc_client_id", id);
+        }
+        return id;
+    })();
+
+    let chatMessages = (window.Journey ? (Journey.getState().chatMessages || []) : [])
+        .filter((m) => (Date.now() - (m.createdAt || 0)) <= ONE_WEEK_MS);
+    let firebaseLive = false;
+    let firebaseError = "";
+    let socketLive = false;
+    let onlineCount = 1;
+
+    function updateSyncStatus() {
+        const el = document.getElementById("chatStatusText");
+        if (!el) return;
+        const onlineLabel = onlineCount > 0 ? ` • ${onlineCount} online` : "";
+        if (socketLive && firebaseLive) {
+            el.textContent = `Live Socket + Firebase (7-day)${onlineLabel}`;
+        } else if (firebaseLive) {
+            el.textContent = `Live Firebase Sync (7-day)${onlineLabel}`;
+        } else if (socketLive) {
+            el.textContent = `Live Socket Connected${onlineLabel}`;
+        } else if (firebaseError === "permission-denied") {
+            el.textContent = `⚠ Firebase Rules Blocked • Update Firestore Rules`;
+        } else if (firebaseError) {
+            el.textContent = `Connecting / Local Fallback (${chatMessages.length} msgs)`;
+        } else {
+            el.textContent = `Single Room • Connecting Live Sync...`;
+        }
+    }
+
+    function mergeMessages(incomingList, playSoundOnNew = false) {
+        if (!Array.isArray(incomingList)) return;
+        const cutoff = Date.now() - ONE_WEEK_MS;
+        const map = new Map();
+
+        const keyOf = (m) => m.clientMsgId || m.id || `${m.author}|${m.createdAt}|${m.text}`;
+        const prevCount = chatMessages.length;
+
+        chatMessages.forEach((m) => {
+            if ((m.createdAt || Date.now()) >= cutoff) {
+                map.set(keyOf(m), m);
+            }
+        });
+
+        let addedNew = false;
+        incomingList.forEach((m) => {
+            if (!m || !m.text) return;
+            const ts = m.createdAt || Date.now();
+            if (ts < cutoff) return;
+            const k = keyOf(m);
+            if (!map.has(k)) addedNew = true;
+            map.set(k, Object.assign({}, map.get(k) || {}, m, { createdAt: ts }));
+        });
+
+        chatMessages = Array.from(map.values())
+            .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+            .slice(-150);
+
+        if (window.Journey) {
+            Journey.updateState({ chatMessages: chatMessages.slice(-80) });
+        }
+
+        renderChat();
+        updateSyncStatus();
+
+        if (playSoundOnNew && addedNew && chatMessages.length > prevCount && window.Journey) {
+            Journey.sound.play("chime");
+        }
+    }
 
     function formatTime(ms) {
         if (!ms) return "";
@@ -950,7 +1023,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!chatMessages || chatMessages.length === 0) {
             const empty = document.createElement("div");
             empty.className = "chat-empty";
-            empty.textContent = "Say hello to Class of 2027! Messages update live for everyone in this single lounge.";
+            empty.textContent = "Say hello to Class of 2027! Messages sync live for everyone in this room and are saved for 7 days.";
             box.appendChild(empty);
             return;
         }
@@ -988,17 +1061,57 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     renderChat();
+    updateSyncStatus();
 
     if (window.Journey) {
-        Journey.db.subscribeChat((items) => {
-            const hadNew = initialChatLoaded && items.length > lastKnownMsgCount;
-            chatMessages = items;
-            lastKnownMsgCount = items.length;
-            initialChatLoaded = true;
-            document.getElementById("chatStatusText").textContent = `Single Room • Live (${items.length} messages)`;
-            renderChat();
-            if (hadNew) {
-                Journey.sound.play("chime");
+        // 1. Live WebSocket + Cross-tab BroadcastChannel
+        Journey.socket.onMessage((payload) => {
+            if (payload.type === "socket_status") {
+                socketLive = !!payload.connected;
+                updateSyncStatus();
+            } else if (payload.type === "presence") {
+                onlineCount = Math.max(1, Number(payload.count) || 1);
+                updateSyncStatus();
+            } else if (payload.type === "history" && Array.isArray(payload.messages)) {
+                mergeMessages(payload.messages, false);
+            } else if (payload.type === "chat" && payload.message) {
+                mergeMessages([payload.message], true);
+            } else if (payload.type === "contact" && payload.contact) {
+                const idx = contacts.findIndex((c) => c.name.toLowerCase() === payload.contact.name.toLowerCase());
+                if (idx >= 0) contacts[idx] = Object.assign({}, contacts[idx], payload.contact);
+                else contacts.unshift(payload.contact);
+                renderContacts();
+            } else if (payload.type === "contact_delete" && payload.name) {
+                contacts = contacts.filter((c) => c.name.toLowerCase() !== payload.name.toLowerCase());
+                renderContacts();
+            }
+        });
+        Journey.socket.connect();
+
+        // 2. Live Firebase Firestore stream (7-day retention)
+        let firstSnapshot = true;
+        Journey.db.subscribeChat(
+            (items) => {
+                firebaseLive = true;
+                firebaseError = "";
+                mergeMessages(items, !firstSnapshot);
+                firstSnapshot = false;
+            },
+            (errCode) => {
+                firebaseLive = false;
+                firebaseError = errCode || "unavailable";
+                updateSyncStatus();
+            }
+        );
+
+        // 3. Firestore live room presence heartbeat
+        const beat = () => Journey.db.heartbeatPresence(clientSessionId, getSpeakerName() || "Classmate");
+        beat();
+        setInterval(beat, 25000);
+        Journey.db.subscribePresence((members) => {
+            if (!socketLive) {
+                onlineCount = Math.max(1, (members || []).length);
+                updateSyncStatus();
             }
         });
     }
@@ -1027,22 +1140,35 @@ document.addEventListener("DOMContentLoaded", function () {
 
         input.value = "";
 
-        // Optimistic local append & offline persistence
-        const localMsg = { id: "local_" + Date.now(), text, author, createdAt: Date.now() };
-        chatMessages = chatMessages.concat([localMsg]).slice(-100);
-        renderChat();
+        const clientMsgId = `${clientSessionId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const localMsg = {
+            id: clientMsgId,
+            clientMsgId,
+            text,
+            author,
+            createdAt: Date.now()
+        };
+
+        mergeMessages([localMsg], false);
 
         if (window.Journey) {
-            const localSaved = (Journey.getState().chatMessages || []).concat([localMsg]).slice(-50);
-            Journey.updateState({ chatMessages: localSaved });
             Journey.sound.play("chime");
             Journey.sparks.collect("chat_connect", "Be In Touch");
-            await Journey.db.sendChatMessage(text, author);
+            Journey.socket.send({ type: "chat", message: localMsg });
+            const res = await Journey.db.sendChatMessage(text, author, clientMsgId);
+            if (res && !res.ok && res.error === "permission-denied") {
+                firebaseError = "permission-denied";
+                updateSyncStatus();
+                Journey.toast("⚠ Firebase permission denied — update Firestore Rules to sync globally!");
+            }
         }
     });
 
     /* ---------------- SOCIALS & CONTACTS DIRECTORY ---------------- */
     let contacts = window.Journey ? (Journey.getState().contacts || []) : [];
+    let contactsLive = false;
+    let contactsError = "";
+    let editingContact = null;
 
     function sanitizeSafeUrl(raw, prefix = "") {
         let val = String(raw || "").trim();
@@ -1091,8 +1217,15 @@ document.addEventListener("DOMContentLoaded", function () {
             return hay.includes(query);
         });
 
-        document.getElementById("contactsCountMeta").textContent =
-            `${contacts.length} classmate ${contacts.length === 1 ? "card" : "cards"} shared`;
+        const cardWord = contacts.length === 1 ? "card" : "cards";
+        const metaEl = document.getElementById("contactsCountMeta");
+        if (contactsLive) {
+            metaEl.textContent = `${contacts.length} ${cardWord} • Saved permanently in Firebase`;
+        } else if (contactsError === "permission-denied") {
+            metaEl.textContent = `⚠ Firebase Rules Blocked • Update Firestore Rules`;
+        } else {
+            metaEl.textContent = `${contacts.length} ${cardWord} • Permanent storage`;
+        }
 
         if (filtered.length === 0) {
             const empty = document.createElement("div");
@@ -1183,10 +1316,20 @@ document.addEventListener("DOMContentLoaded", function () {
     renderContacts();
 
     if (window.Journey) {
-        Journey.db.subscribeContacts((items) => {
-            contacts = items || [];
-            renderContacts();
-        });
+        Journey.db.subscribeContacts(
+            (items) => {
+                contactsLive = true;
+                contactsError = "";
+                contacts = items || [];
+                Journey.updateState({ contacts });
+                renderContacts();
+            },
+            (errCode) => {
+                contactsLive = false;
+                contactsError = errCode || "unavailable";
+                renderContacts();
+            }
+        );
     }
 
     document.getElementById("dirSearchInput").addEventListener("input", renderContacts);
@@ -1228,7 +1371,9 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("addOtherLinkBtn").addEventListener("click", () => addOtherLinkRow());
 
     function openSocialModal(existing = null) {
+        editingContact = existing || null;
         const prefill = existing || {};
+        document.getElementById("deleteSocialBtn").style.display = existing ? "inline-flex" : "none";
         document.getElementById("socName").value = prefill.name || getSpeakerName() || "";
         document.getElementById("socBio").value = prefill.bio || "";
         document.getElementById("socPhone").value = prefill.phone || "";
@@ -1252,6 +1397,29 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("openSocialModalBtn").addEventListener("click", () => openSocialModal(null));
     document.getElementById("closeSocialModalBtn").addEventListener("click", () => {
         document.getElementById("socialModal").classList.remove("open");
+    });
+
+    document.getElementById("deleteSocialBtn").addEventListener("click", async () => {
+        if (!editingContact) return;
+        const targetName = editingContact.name;
+        const targetId = editingContact.id || targetName;
+        if (!window.confirm(`Permanently delete ${targetName}'s contact card from Firebase?`)) {
+            return;
+        }
+        contacts = contacts.filter((c) => c.name.toLowerCase() !== targetName.toLowerCase());
+        renderContacts();
+        document.getElementById("socialModal").classList.remove("open");
+
+        if (window.Journey) {
+            Journey.updateState({ contacts });
+            Journey.socket.send({ type: "contact_delete", name: targetName });
+            const res = await Journey.db.deleteContact(targetId);
+            if (res && !res.ok && res.error === "permission-denied") {
+                Journey.toast("⚠ Firebase delete blocked by Firestore Rules!");
+            } else {
+                Journey.toast(`Removed ${targetName}'s contact card.`);
+            }
+        }
     });
 
     document.getElementById("socialForm").addEventListener("submit", async (e) => {
@@ -1299,8 +1467,13 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             Journey.sound.play("unlock");
             Journey.sparks.collect("chat_connect", "Be In Touch");
-            Journey.toast("✦ Contact card saved to Class of 2027 directory!", "emerald");
-            await Journey.db.saveContact(contact);
+            Journey.socket.send({ type: "contact", contact });
+            const res = await Journey.db.saveContact(contact);
+            if (res && !res.ok && res.error === "permission-denied") {
+                Journey.toast("⚠ Saved locally — update Firestore Rules to sync globally!");
+            } else {
+                Journey.toast("✦ Contact card saved to Class of 2027 directory!", "emerald");
+            }
         }
     });
 });

@@ -14,9 +14,14 @@ import {
     query,
     orderBy,
     limit,
+    where,
+    deleteDoc,
+    Timestamp,
     serverTimestamp,
     increment
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 const firebaseConfig = {
     apiKey: "AIzaSyAS-llSFi3FMzJdYntT94MjO6-F_NJZySE",
@@ -43,6 +48,7 @@ const LANTERNS_COL = collection(db, "lanterns");
 const NOTES_COL = collection(db, "polaroidNotes");
 const CHAT_COL = collection(db, "chatMessages");
 const CONTACTS_COL = collection(db, "contacts");
+const PRESENCE_COL = collection(db, "roomPresence");
 
 export function subscribeStats(callback) {
     return onSnapshot(
@@ -163,46 +169,113 @@ export async function addPolaroidNote(photoIdx, text, author = "") {
     });
 }
 
-/* ---------------- SINGLE-ROOM LIVE CHAT (TEXT ONLY) ---------------- */
+/* ---------------- SINGLE-ROOM LIVE CHAT (1-WEEK RETENTION) ---------------- */
 
-export function subscribeChat(callback, maxItems = 100) {
-    const q = query(CHAT_COL, orderBy("createdAt", "desc"), limit(maxItems));
+export function subscribeChat(callback, onError = null, maxItems = 150) {
+    const weekAgo = Timestamp.fromMillis(Date.now() - ONE_WEEK_MS);
+    const q = query(
+        CHAT_COL,
+        where("createdAt", ">=", weekAgo),
+        orderBy("createdAt", "desc"),
+        limit(maxItems)
+    );
     return onSnapshot(
         q,
+        { includeMetadataChanges: true },
         (snap) => {
+            const cutoff = Date.now() - ONE_WEEK_MS;
             const items = [];
             snap.forEach((d) => {
                 const data = d.data();
+                const ts = data.createdAt
+                    ? data.createdAt.toMillis()
+                    : (Number(data.clientTs) || Date.now());
+                if (ts < cutoff) {
+                    // Best-effort cleanup of expired (>7 days) docs
+                    deleteDoc(d.ref).catch(() => {});
+                    return;
+                }
                 items.push({
                     id: d.id,
+                    clientMsgId: data.clientMsgId || "",
                     text: String(data.text || ""),
                     author: String(data.author || "Classmate"),
-                    createdAt: data.createdAt ? data.createdAt.toMillis() : Date.now()
+                    createdAt: ts,
+                    pending: d.metadata.hasPendingWrites
                 });
             });
-            items.reverse();
+            items.sort((a, b) => a.createdAt - b.createdAt);
             callback(items);
         },
         (err) => {
-            console.warn("[Firebase] Chat listener paused:", err.code || err.message);
+            console.warn("[Firebase] Chat listener error:", err.code || err.message);
+            if (typeof onError === "function") {
+                onError(err.code || err.message || "unavailable");
+            }
         }
     );
 }
 
-export async function sendChatMessage(text, author = "") {
+export async function sendChatMessage(text, author = "", clientMsgId = "") {
     const cleanText = String(text || "").trim().slice(0, 500);
     const cleanAuthor = String(author || "").trim().slice(0, 30) || "Classmate";
-    if (!cleanText) return;
+    if (!cleanText) return { ok: false, error: "empty" };
+    const now = Date.now();
     await addDoc(CHAT_COL, {
         text: cleanText,
         author: cleanAuthor,
-        createdAt: serverTimestamp()
+        clientMsgId: String(clientMsgId || "").slice(0, 48),
+        clientTs: now,
+        createdAt: serverTimestamp(),
+        expiresAt: Timestamp.fromMillis(now + ONE_WEEK_MS)
     });
+    return { ok: true };
 }
 
-/* ---------------- SOCIALS & CONTACT DIRECTORY ---------------- */
+/* ---------------- LIVE ROOM PRESENCE ---------------- */
 
-export function subscribeContacts(callback, maxItems = 80) {
+export async function heartbeatPresence(clientId, name = "") {
+    const cleanId = String(clientId || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
+    if (!cleanId) return;
+    const now = Date.now();
+    await setDoc(
+        doc(PRESENCE_COL, cleanId),
+        {
+            name: String(name || "Classmate").trim().slice(0, 30) || "Classmate",
+            lastSeen: serverTimestamp(),
+            clientTs: now,
+            expiresAt: Timestamp.fromMillis(now + ONE_WEEK_MS)
+        },
+        { merge: true }
+    );
+}
+
+export function subscribePresence(callback, onError = null) {
+    const activeCutoff = Timestamp.fromMillis(Date.now() - 45000);
+    const q = query(PRESENCE_COL, where("lastSeen", ">=", activeCutoff), limit(60));
+    return onSnapshot(
+        q,
+        (snap) => {
+            const members = [];
+            const now = Date.now();
+            snap.forEach((d) => {
+                const data = d.data();
+                const seen = data.lastSeen ? data.lastSeen.toMillis() : (Number(data.clientTs) || now);
+                if (now - seen <= 60000) {
+                    members.push({ id: d.id, name: String(data.name || "Classmate") });
+                }
+            });
+            callback(members);
+        },
+        (err) => {
+            if (typeof onError === "function") onError(err.code || err.message);
+        }
+    );
+}
+
+/* ---------------- SOCIALS & CONTACT DIRECTORY (PERMANENT) ---------------- */
+
+export function subscribeContacts(callback, onError = null, maxItems = 200) {
     const q = query(CONTACTS_COL, orderBy("updatedAt", "desc"), limit(maxItems));
     return onSnapshot(
         q,
@@ -223,24 +296,33 @@ export function subscribeContacts(callback, maxItems = 80) {
                     snapchat: String(data.snapchat || ""),
                     youtube: String(data.youtube || ""),
                     otherLinks: Array.isArray(data.otherLinks) ? data.otherLinks.slice(0, 5) : [],
+                    permanent: true,
                     updatedAt: data.updatedAt ? data.updatedAt.toMillis() : Date.now()
                 });
             });
             callback(items);
         },
         (err) => {
-            console.warn("[Firebase] Contacts listener paused:", err.code || err.message);
+            console.warn("[Firebase] Contacts listener error:", err.code || err.message);
+            if (typeof onError === "function") {
+                onError(err.code || err.message || "unavailable");
+            }
         }
     );
 }
 
-export async function saveContact(contact) {
-    const cleanName = String(contact.name || "").trim().slice(0, 35);
-    if (!cleanName) return;
-    const slug = cleanName
+function contactSlug(nameOrId) {
+    return String(nameOrId || "")
+        .trim()
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "_")
         .replace(/^_+|_+$/g, "") || "member";
+}
+
+export async function saveContact(contact) {
+    const cleanName = String(contact.name || "").trim().slice(0, 35);
+    if (!cleanName) return { ok: false, error: "empty" };
+    const slug = contact.id ? contactSlug(contact.id) : contactSlug(cleanName);
 
     const otherLinks = Array.isArray(contact.otherLinks)
         ? contact.otherLinks
@@ -266,8 +348,17 @@ export async function saveContact(contact) {
             snapchat: String(contact.snapchat || "").trim().slice(0, 100),
             youtube: String(contact.youtube || "").trim().slice(0, 120),
             otherLinks,
+            permanent: true,
             updatedAt: serverTimestamp()
         },
         { merge: true }
     );
+    return { ok: true, id: slug };
+}
+
+export async function deleteContact(idOrName) {
+    const slug = contactSlug(idOrName);
+    if (!slug) return { ok: false, error: "invalid-id" };
+    await deleteDoc(doc(CONTACTS_COL, slug));
+    return { ok: true };
 }
