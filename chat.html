@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be In Touch | Class of 2027</title>
+    <link rel="stylesheet" href="journey.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #050505;
+            color: #eaeaea;
+            font-family: Georgia, serif;
+            min-height: 100vh;
+            padding: 72px 14px 34px;
+            overflow-x: hidden;
+        }
+
+        /* DEDICATED "BE IN TOUCH" LOADER */
+        #beInTouchLoader {
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            background: radial-gradient(circle at center, #141108 0%, #050505 72%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            transition: opacity 0.65s ease, visibility 0.65s ease;
+        }
+
+        #beInTouchLoader.done {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .loader-ring {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            border: 2px solid rgba(212, 175, 55, 0.2);
+            border-top-color: #d4af37;
+            border-right-color: #00ff88;
+            animation: spinRing 1s linear infinite;
+            box-shadow: 0 0 24px rgba(212, 175, 55, 0.3);
+        }
+
+        @keyframes spinRing {
+            to { transform: rotate(360deg); }
+        }
+
+        .loader-title {
+            color: #d4af37;
+            font-size: 26px;
+            letter-spacing: 8px;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+        }
+
+        .loader-sub {
+            color: #00ff88;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            letter-spacing: 3px;
+            opacity: 0.85;
+        }
+
+        /* PAGE SHELL */
+        .touch-container {
+            position: relative;
+            z-index: 2;
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .chapter-tag {
+            color: #00ff88;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            color: #d4af37;
+            font-size: clamp(28px, 5vw, 44px);
+            letter-spacing: 5px;
+            text-shadow: 0 0 18px rgba(212, 175, 55, 0.45);
+        }
+
+        .header-sub {
+            color: #bdbdbd;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            margin-top: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        /* MOBILE TAB BAR */
+        .mobile-tabs {
+            display: none;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            max-width: 210px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            color: #d4af37;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: #d4af37;
+            color: #050505;
+            font-weight: bold;
+            box-shadow: 0 0 16px rgba(212, 175, 55, 0.45);
+        }
+
+        /* TWO-COLUMN WORKSPACE */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .panel-card {
+            background: radial-gradient(circle at top, rgba(212, 175, 55, 0.07), rgba(11, 11, 14, 0.88) 72%);
+            border: 1px solid rgba(212, 175, 55, 0.34);
+            border-radius: 18px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.72);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            height: 620px;
+        }
+
+        .panel-top {
+            padding: 15px 18px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.32);
+        }
+
+        .panel-title-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .panel-title {
+            color: #f4d36e;
+            font-size: 15px;
+            letter-spacing: 2.5px;
+        }
+
+        .panel-meta {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            color: #00ff88;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #00ff88;
+            box-shadow: 0 0 8px #00ff88;
+            animation: livePulse 1.6s infinite;
+        }
+
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.8); }
+        }
+
+        .pill-action {
+            background: rgba(212, 175, 55, 0.12);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            color: #f4d36e;
+            padding: 7px 13px;
+            border-radius: 999px;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .pill-action:hover {
+            background: #d4af37;
+            color: #050505;
+        }
+
+        .pill-action.emerald {
+            border-color: rgba(0, 255, 136, 0.5);
+            color: #00ff88;
+            background: rgba(0, 255, 136, 0.08);
+        }
+
+        .pill-action.emerald:hover {
+            background: #00ff88;
+            color: #050505;
+        }
+
+        /* CHAT STREAM */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            scroll-behavior: smooth;
+        }
+
+        .chat-empty {
+            margin: auto;
+            text-align: center;
+            color: #888;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            line-height: 1.7;
+            padding: 20px;
+        }
+
+        .msg-row {
+            display: flex;
+            flex-direction: column;
+            max-width: 82%;
+            align-self: flex-start;
+            animation: msgPop 0.24s ease;
+        }
+
+        .msg-row.mine {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        @keyframes msgPop {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .msg-sender {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            color: #00ff88;
+            margin-bottom: 3px;
+            padding: 0 4px;
+            cursor: pointer;
+        }
+
+        .msg-row.mine .msg-sender {
+            color: #f4d36e;
+        }
+
+        .msg-bubble {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px 14px 14px 4px;
+            padding: 10px 14px;
+            font-family: Arial, sans-serif;
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: #f2f2f2;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+
+        .msg-row.mine .msg-bubble {
+            background: rgba(212, 175, 55, 0.15);
+            border-color: rgba(212, 175, 55, 0.45);
+            border-radius: 14px 14px 4px 14px;
+            color: #fff8e3;
+        }
+
+        .msg-time {
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            color: #777;
+            margin-top: 3px;
+            padding: 0 4px;
+        }
+
+        /* CHAT COMPOSER (TEXT ONLY, NO IMAGES) */
+        .emoji-strip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(0, 0, 0, 0.2);
+            overflow-x: auto;
+        }
+
+        .emoji-chip {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .emoji-chip:hover {
+            transform: scale(1.12);
+            border-color: #d4af37;
+        }
+
+        .chat-composer {
+            padding: 12px 14px;
+            border-top: 1px solid rgba(212, 175, 55, 0.22);
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 999px;
+            padding: 11px 16px;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            font-size: 13.5px;
+            outline: none;
+        }
+
+        .chat-input:focus {
+            border-color: #00ff88;
+        }
+
+        .send-btn {
+            background: #d4af37;
+            color: #050505;
+            border: none;
+            border-radius: 999px;
+            padding: 11px 20px;
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .send-btn:hover {
+            background: #f4d36e;
+            box-shadow: 0 0 18px rgba(212, 175, 55, 0.55);
+        }
+
+        /* SOCIAL DIRECTORY PANEL */
+        .dir-search-bar {
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .dir-search-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            border-radius: 999px;
+            padding: 9px 14px;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            font-size: 12.5px;
+            outline: none;
+        }
+
+        .dir-search-input:focus {
+            border-color: #00ff88;
+        }
+
+        .contacts-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .contact-card {
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            border-radius: 12px;
+            padding: 13px 14px;
+            transition: border-color 0.25s ease, transform 0.25s ease;
+        }
+
+        .contact-card:hover {
+            border-color: rgba(212, 175, 55, 0.65);
+            transform: translateY(-2px);
+        }
+
+        .contact-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .contact-name {
+            color: #f4d36e;
+            font-size: 15px;
+            letter-spacing: 1px;
+        }
+
+        .contact-edit-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #aaa;
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        .contact-edit-btn:hover {
+            border-color: #d4af37;
+            color: #d4af37;
+        }
+
+        .contact-bio {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            color: #bbb;
+            margin-bottom: 10px;
+        }
+
+        .social-links-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .social-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(0, 255, 136, 0.08);
+            border: 1px solid rgba(0, 255, 136, 0.35);
+            color: #b7ffda;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .social-pill:hover {
+            background: rgba(0, 255, 136, 0.22);
+            color: #00ff88;
+            border-color: #00ff88;
+        }
+
+        .social-pill.gold {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: rgba(212, 175, 55, 0.38);
+            color: #f4d36e;
+        }
+
+        .social-pill.gold:hover {
+            background: rgba(212, 175, 55, 0.24);
+        }
+
+        /* MODALS (NAME PICKER & ADD SOCIALS FORM) */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 9700;
+            background: rgba(5, 5, 5, 0.86);
+            backdrop-filter: blur(9px);
+            -webkit-backdrop-filter: blur(9px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 540px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: linear-gradient(160deg, #141310 0%, #09090b 100%);
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            border-radius: 18px;
+            padding: 24px 20px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+        }
+
+        .modal-box h3 {
+            color: #d4af37;
+            letter-spacing: 3px;
+            font-size: 17px;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .modal-sub {
+            color: #00ff88;
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .form-field.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-field label {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            letter-spacing: 1px;
+            color: #d4af37;
+        }
+
+        .form-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 9px;
+            padding: 9px 12px;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: #00ff88;
+        }
+
+        .other-link-row {
+            display: grid;
+            grid-template-columns: 0.9fr 1.4fr auto;
+            gap: 7px;
+            margin-top: 6px;
+            align-items: center;
+        }
+
+        .remove-row-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 100, 100, 0.4);
+            color: #ff8e8e;
+            border-radius: 8px;
+            padding: 8px 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .quick-names {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .qname-chip {
+            background: rgba(212, 175, 55, 0.08);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: #f4d36e;
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .qname-chip:hover,
+        .qname-chip.active {
+            background: #d4af37;
+            color: #050505;
+        }
+
+        footer {
+            text-align: center;
+            color: #777;
+            margin-top: 26px;
+            font-size: 11px;
+            letter-spacing: 3px;
+        }
+
+        @media (max-width: 860px) {
+            .mobile-tabs {
+                display: flex;
+            }
+
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel-card {
+                height: 540px;
+                display: none;
+            }
+
+            .panel-card.mobile-active {
+                display: flex;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .other-link-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BE IN TOUCH LOADER -->
+    <div id="beInTouchLoader">
+        <div class="loader-ring"></div>
+        <div class="loader-title">BE IN TOUCH</div>
+        <div class="loader-sub">CLASS OF 2027 • CHAPTER VI</div>
+    </div>
+
+    <div class="touch-container">
+        <div class="page-header">
+            <div class="chapter-tag">CHAPTER VI • CLASS OF 2027</div>
+            <h1>BE IN TOUCH</h1>
+            <p class="header-sub">One shared lounge for our batch &amp; a permanent place for everyone's socials.</p>
+        </div>
+
+        <div class="mobile-tabs">
+            <button type="button" class="tab-btn active" data-tab="chatPanel">💬 LIVE GROUP CHAT</button>
+            <button type="button" class="tab-btn" data-tab="socialsPanel">🔗 SOCIALS &amp; NUMBERS</button>
+        </div>
+
+        <div class="workspace-grid">
+            <!-- SINGLE ROOM LIVE CHAT (NO EXTRA ROOMS, NO IMAGES) -->
+            <section class="panel-card mobile-active" id="chatPanel" aria-label="Class of 2027 Group Chat">
+                <div class="panel-top">
+                    <div class="panel-title-wrap">
+                        <div class="panel-title">CLASS OF 2027 LOUNGE</div>
+                        <div class="panel-meta">
+                            <span class="live-dot"></span>
+                            <span id="chatStatusText">Single Room • Text Only Live Chat</span>
+                        </div>
+                    </div>
+                    <button type="button" class="pill-action" id="changeNameBtn">✦ <span id="currentSpeakerLabel">SET NAME</span></button>
+                </div>
+
+                <div class="chat-messages" id="chatMessages">
+                    <div class="chat-empty">
+                        Say hello to Class of 2027!<br>
+                        Messages update live for everyone here.
+                    </div>
+                </div>
+
+                <div class="emoji-strip" aria-label="Quick emojis">
+                    <button type="button" class="emoji-chip" data-emoji="❤️">❤️</button>
+                    <button type="button" class="emoji-chip" data-emoji="✨">✨</button>
+                    <button type="button" class="emoji-chip" data-emoji="🎓">🎓</button>
+                    <button type="button" class="emoji-chip" data-emoji="🥹">🥹</button>
+                    <button type="button" class="emoji-chip" data-emoji="🔥">🔥</button>
+                    <button type="button" class="emoji-chip" data-emoji="😂">😂</button>
+                    <button type="button" class="emoji-chip" data-emoji="Forever 2027!">Forever 2027!</button>
+                </div>
+
+                <form class="chat-composer" id="chatForm">
+                    <input type="text" class="chat-input" id="chatInput" maxlength="500" placeholder="Write a message to Class of 2027..." autocomplete="off">
+                    <button type="submit" class="send-btn">SEND →</button>
+                </form>
+            </section>
+
+            <!-- SOCIALS & CONTACT DIRECTORY -->
+            <section class="panel-card" id="socialsPanel" aria-label="Contact and Social Links Directory">
+                <div class="panel-top">
+                    <div class="panel-title-wrap">
+                        <div class="panel-title">SOCIALS &amp; CONTACTS</div>
+                        <div class="panel-meta" id="contactsCountMeta">0 classmate cards shared</div>
+                    </div>
+                    <button type="button" class="pill-action emerald" id="openSocialModalBtn">+ ADD / EDIT SOCIALS</button>
+                </div>
+
+                <div class="dir-search-bar">
+                    <input type="text" class="dir-search-input" id="dirSearchInput" placeholder="Search by name, Instagram, GitHub, email...">
+                </div>
+
+                <div class="contacts-list" id="contactsList">
+                    <div class="chat-empty">
+                        No social cards added yet.<br>
+                        Tap <strong>+ ADD / EDIT SOCIALS</strong> to share your number, email, Insta, GitHub &amp; more!
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            ONE LAST CHAPTER • BE IN TOUCH • FOREVER 2027
+        </footer>
+    </div>
+
+    <!-- SET CHAT NAME MODAL -->
+    <div class="modal-backdrop" id="nameModal">
+        <div class="modal-box">
+            <h3>CHOOSE YOUR NAME</h3>
+            <p class="modal-sub">Tap your name or type a display name for live chat</p>
+            <div class="quick-names" id="quickNamesWrap"></div>
+            <div class="form-field full">
+                <label for="customNameInput">OR TYPE YOUR NAME</label>
+                <input type="text" class="form-input" id="customNameInput" maxlength="30" placeholder="Enter your name...">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="pill-action emerald" id="saveNameBtn">SAVE NAME ✦</button>
+                <button type="button" class="pill-action" id="closeNameModalBtn">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD / UPDATE SOCIALS MODAL -->
+    <div class="modal-backdrop" id="socialModal">
+        <div class="modal-box">
+            <h3>ADD YOUR SOCIALS &amp; CONTACT</h3>
+            <p class="modal-sub">Share your ways to stay in touch after 2027</p>
+
+            <form id="socialForm">
+                <div class="form-grid">
+                    <div class="form-field full">
+                        <label for="socName">YOUR NAME *</label>
+                        <input type="text" class="form-input" id="socName" maxlength="35" required placeholder="e.g. Sanjay">
+                    </div>
+                    <div class="form-field full">
+                        <label for="socBio">SHORT LINE / STATUS</label>
+                        <input type="text" class="form-input" id="socBio" maxlength="100" placeholder="e.g. Always here for a catch-up!">
+                    </div>
+                    <div class="form-field">
+                        <label for="socPhone">PHONE / WHATSAPP</label>
+                        <input type="tel" class="form-input" id="socPhone" maxlength="25" placeholder="+91 98765 43210">
+                    </div>
+                    <div class="form-field">
+                        <label for="socEmail">EMAIL</label>
+                        <input type="email" class="form-input" id="socEmail" maxlength="80" placeholder="you@example.com">
+                    </div>
+                    <div class="form-field">
+                        <label for="socInsta">INSTAGRAM</label>
+                        <input type="text" class="form-input" id="socInsta" maxlength="100" placeholder="@username or URL">
+                    </div>
+                    <div class="form-field">
+                        <label for="socGithub">GITHUB</label>
+                        <input type="text" class="form-input" id="socGithub" maxlength="100" placeholder="username or URL">
+                    </div>
+                    <div class="form-field">
+                        <label for="socLinkedin">LINKEDIN</label>
+                        <input type="text" class="form-input" id="socLinkedin" maxlength="120" placeholder="username or URL">
+                    </div>
+                    <div class="form-field">
+                        <label for="socTwitter">X / TWITTER</label>
+                        <input type="text" class="form-input" id="socTwitter" maxlength="100" placeholder="@handle or URL">
+                    </div>
+                    <div class="form-field">
+                        <label for="socSnap">SNAPCHAT</label>
+                        <input type="text" class="form-input" id="socSnap" maxlength="100" placeholder="username or URL">
+                    </div>
+                    <div class="form-field">
+                        <label for="socYoutube">YOUTUBE</label>
+                        <input type="text" class="form-input" id="socYoutube" maxlength="120" placeholder="@channel or URL">
+                    </div>
+
+                    <div class="form-field full" style="margin-top:6px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <label>OTHER SOCIAL MEDIA / PORTFOLIO LINKS</label>
+                            <button type="button" class="pill-action" id="addOtherLinkBtn" style="padding:4px 10px; font-size:10px;">+ ADD LINK</button>
+                        </div>
+                        <div id="otherLinksContainer"></div>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="pill-action emerald">SAVE TO DIRECTORY ✦</button>
+                    <button type="button" class="pill-action" id="closeSocialModalBtn">CANCEL</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+<script src="journey.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const CLASSMATES = [
+        "Abinethra", "Anulekha", "Anusuya", "Jerlinvarshitha",
+        "Kaniga", "Lakshana", "Mithunya", "Rakshitha",
+        "Roshini", "Shreesubiksha", "T.swetha", "A.swetha",
+        "Gokul", "Kavin", "Manojkumar", "Mohit",
+        "Nishwan", "Sanjay", "Surya", "Vijin", "Dharnish"
+    ];
+
+    if (window.Journey) {
+        Journey.init({
+            page: "chat",
+            canvasMode: "constellation",
+            loaderText: "BE IN TOUCH • 2027"
+        });
+    }
+
+    // Dismiss dedicated "BE IN TOUCH" loader cleanly
+    setTimeout(() => {
+        const loader = document.getElementById("beInTouchLoader");
+        if (loader) loader.classList.add("done");
+    }, 950);
+
+    // Mobile Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            const target = btn.getAttribute("data-tab");
+            document.querySelectorAll(".panel-card").forEach((p) => {
+                p.classList.toggle("mobile-active", p.id === target);
+            });
+            if (window.Journey) Journey.sound.play("hover");
+        });
+    });
+
+    /* ---------------- SPEAKER IDENTITY ---------------- */
+    function getSpeakerName() {
+        return window.Journey ? (Journey.getState().selectedName || "") : "";
+    }
+
+    function updateSpeakerUI() {
+        const name = getSpeakerName();
+        document.getElementById("currentSpeakerLabel").textContent = name ? name.toUpperCase() : "SET NAME";
+    }
+    updateSpeakerUI();
+
+    const quickWrap = document.getElementById("quickNamesWrap");
+    CLASSMATES.forEach((n) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "qname-chip";
+        chip.textContent = n;
+        chip.addEventListener("click", () => {
+            document.getElementById("customNameInput").value = n;
+            document.querySelectorAll(".qname-chip").forEach((c) => c.classList.remove("active"));
+            chip.classList.add("active");
+        });
+        quickWrap.appendChild(chip);
+    });
+
+    function openNameModal() {
+        document.getElementById("customNameInput").value = getSpeakerName();
+        document.getElementById("nameModal").classList.add("open");
+    }
+
+    document.getElementById("changeNameBtn").addEventListener("click", openNameModal);
+    document.getElementById("closeNameModalBtn").addEventListener("click", () => {
+        document.getElementById("nameModal").classList.remove("open");
+    });
+
+    document.getElementById("saveNameBtn").addEventListener("click", () => {
+        const val = document.getElementById("customNameInput").value.trim().slice(0, 30);
+        if (!val) return;
+        if (window.Journey) {
+            Journey.updateState({ selectedName: val });
+            Journey.sound.play("chime");
+        }
+        updateSpeakerUI();
+        document.getElementById("nameModal").classList.remove("open");
+        renderChat();
+    });
+
+    /* ---------------- LIVE SINGLE-ROOM TEXT CHAT ---------------- */
+    let chatMessages = window.Journey ? (Journey.getState().chatMessages || []) : [];
+    let initialChatLoaded = false;
+    let lastKnownMsgCount = 0;
+
+    function formatTime(ms) {
+        if (!ms) return "";
+        try {
+            return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        } catch (e) {
+            return "";
+        }
+    }
+
+    function renderChat() {
+        const box = document.getElementById("chatMessages");
+        const me = getSpeakerName().toLowerCase();
+        box.innerHTML = "";
+
+        if (!chatMessages || chatMessages.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "chat-empty";
+            empty.textContent = "Say hello to Class of 2027! Messages update live for everyone in this single lounge.";
+            box.appendChild(empty);
+            return;
+        }
+
+        chatMessages.forEach((msg) => {
+            const isMine = me && msg.author.toLowerCase() === me;
+            const row = document.createElement("div");
+            row.className = "msg-row" + (isMine ? " mine" : "");
+
+            const sender = document.createElement("div");
+            sender.className = "msg-sender";
+            sender.textContent = msg.author;
+            sender.title = "Tap to mention";
+            sender.addEventListener("click", () => {
+                const inp = document.getElementById("chatInput");
+                inp.value = `@${msg.author} ` + inp.value;
+                inp.focus();
+            });
+
+            const bubble = document.createElement("div");
+            bubble.className = "msg-bubble";
+            bubble.textContent = msg.text;
+
+            const time = document.createElement("div");
+            time.className = "msg-time";
+            time.textContent = formatTime(msg.createdAt);
+
+            row.appendChild(sender);
+            row.appendChild(bubble);
+            row.appendChild(time);
+            box.appendChild(row);
+        });
+
+        box.scrollTop = box.scrollHeight;
+    }
+
+    renderChat();
+
+    if (window.Journey) {
+        Journey.db.subscribeChat((items) => {
+            const hadNew = initialChatLoaded && items.length > lastKnownMsgCount;
+            chatMessages = items;
+            lastKnownMsgCount = items.length;
+            initialChatLoaded = true;
+            document.getElementById("chatStatusText").textContent = `Single Room • Live (${items.length} messages)`;
+            renderChat();
+            if (hadNew) {
+                Journey.sound.play("chime");
+            }
+        });
+    }
+
+    document.querySelectorAll(".emoji-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+            const inp = document.getElementById("chatInput");
+            const val = chip.getAttribute("data-emoji");
+            inp.value = (inp.value ? inp.value + " " : "") + val;
+            inp.focus();
+        });
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = document.getElementById("chatInput");
+        const text = input.value.trim();
+        if (!text) return;
+
+        let author = getSpeakerName();
+        if (!author) {
+            openNameModal();
+            if (window.Journey) Journey.toast("Pick your name first to send a message!");
+            return;
+        }
+
+        input.value = "";
+
+        // Optimistic local append & offline persistence
+        const localMsg = { id: "local_" + Date.now(), text, author, createdAt: Date.now() };
+        chatMessages = chatMessages.concat([localMsg]).slice(-100);
+        renderChat();
+
+        if (window.Journey) {
+            const localSaved = (Journey.getState().chatMessages || []).concat([localMsg]).slice(-50);
+            Journey.updateState({ chatMessages: localSaved });
+            Journey.sound.play("chime");
+            Journey.sparks.collect("chat_connect", "Be In Touch");
+            await Journey.db.sendChatMessage(text, author);
+        }
+    });
+
+    /* ---------------- SOCIALS & CONTACTS DIRECTORY ---------------- */
+    let contacts = window.Journey ? (Journey.getState().contacts || []) : [];
+
+    function sanitizeSafeUrl(raw, prefix = "") {
+        let val = String(raw || "").trim();
+        if (!val) return "";
+        if (prefix && !/^https?:\/\//i.test(val)) {
+            val = val.replace(/^@/, "");
+            val = prefix + val;
+        } else if (!prefix && !/^(https?:\/\/|mailto:|tel:)/i.test(val)) {
+            val = "https://" + val;
+        }
+        try {
+            const parsed = new URL(val);
+            if (["http:", "https:", "mailto:", "tel:"].includes(parsed.protocol)) {
+                return parsed.href;
+            }
+        } catch (e) {
+            return "";
+        }
+        return "";
+    }
+
+    function createSocialLinkPill(label, href, extraClass = "") {
+        const a = document.createElement("a");
+        a.className = "social-pill " + extraClass;
+        a.href = href;
+        if (href.startsWith("http")) {
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+        }
+        a.textContent = label;
+        return a;
+    }
+
+    function renderContacts() {
+        const listEl = document.getElementById("contactsList");
+        const query = document.getElementById("dirSearchInput").value.trim().toLowerCase();
+        listEl.innerHTML = "";
+
+        const filtered = (contacts || []).filter((c) => {
+            if (!query) return true;
+            const hay = [
+                c.name, c.bio, c.phone, c.email, c.instagram,
+                c.github, c.linkedin, c.twitter, c.snapchat, c.youtube,
+                ...(c.otherLinks || []).map((l) => `${l.label} ${l.url}`)
+            ].join(" ").toLowerCase();
+            return hay.includes(query);
+        });
+
+        document.getElementById("contactsCountMeta").textContent =
+            `${contacts.length} classmate ${contacts.length === 1 ? "card" : "cards"} shared`;
+
+        if (filtered.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "chat-empty";
+            empty.textContent = contacts.length === 0
+                ? "No social cards added yet. Tap '+ ADD / EDIT SOCIALS' to share your number, email, Insta, GitHub & more!"
+                : "No matching classmates found.";
+            listEl.appendChild(empty);
+            return;
+        }
+
+        filtered.forEach((c) => {
+            const card = document.createElement("div");
+            card.className = "contact-card";
+
+            const head = document.createElement("div");
+            head.className = "contact-head";
+
+            const nameEl = document.createElement("div");
+            nameEl.className = "contact-name";
+            nameEl.textContent = `✦ ${c.name}`;
+
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "contact-edit-btn";
+            editBtn.textContent = "Edit";
+            editBtn.addEventListener("click", () => openSocialModal(c));
+
+            head.appendChild(nameEl);
+            head.appendChild(editBtn);
+            card.appendChild(head);
+
+            if (c.bio) {
+                const bioEl = document.createElement("div");
+                bioEl.className = "contact-bio";
+                bioEl.textContent = c.bio;
+                card.appendChild(bioEl);
+            }
+
+            const linksWrap = document.createElement("div");
+            linksWrap.className = "social-links-wrap";
+
+            if (c.phone) {
+                const telHref = `tel:${c.phone.replace(/[^\d+]/g, "")}`;
+                const phonePill = createSocialLinkPill(`📞 ${c.phone}`, telHref, "gold");
+                linksWrap.appendChild(phonePill);
+            }
+            if (c.email) {
+                linksWrap.appendChild(createSocialLinkPill(`✉ ${c.email}`, `mailto:${c.email}`, "gold"));
+            }
+            if (c.instagram) {
+                const url = sanitizeSafeUrl(c.instagram, "https://instagram.com/");
+                if (url) linksWrap.appendChild(createSocialLinkPill("Instagram", url));
+            }
+            if (c.github) {
+                const url = sanitizeSafeUrl(c.github, "https://github.com/");
+                if (url) linksWrap.appendChild(createSocialLinkPill("GitHub", url));
+            }
+            if (c.linkedin) {
+                const url = sanitizeSafeUrl(c.linkedin, "https://linkedin.com/in/");
+                if (url) linksWrap.appendChild(createSocialLinkPill("LinkedIn", url));
+            }
+            if (c.twitter) {
+                const url = sanitizeSafeUrl(c.twitter, "https://x.com/");
+                if (url) linksWrap.appendChild(createSocialLinkPill("X / Twitter", url));
+            }
+            if (c.snapchat) {
+                const url = sanitizeSafeUrl(c.snapchat, "https://snapchat.com/add/");
+                if (url) linksWrap.appendChild(createSocialLinkPill("Snapchat", url));
+            }
+            if (c.youtube) {
+                const handle = c.youtube.startsWith("http") ? c.youtube : ("@" + c.youtube.replace(/^@/, ""));
+                const url = sanitizeSafeUrl(handle, "https://youtube.com/");
+                if (url) linksWrap.appendChild(createSocialLinkPill("YouTube", url));
+            }
+            (c.otherLinks || []).forEach((item) => {
+                const url = sanitizeSafeUrl(item.url);
+                if (url && item.label) {
+                    linksWrap.appendChild(createSocialLinkPill(item.label, url));
+                }
+            });
+
+            card.appendChild(linksWrap);
+            listEl.appendChild(card);
+        });
+    }
+
+    renderContacts();
+
+    if (window.Journey) {
+        Journey.db.subscribeContacts((items) => {
+            contacts = items || [];
+            renderContacts();
+        });
+    }
+
+    document.getElementById("dirSearchInput").addEventListener("input", renderContacts);
+
+    /* ---------------- ADD / EDIT SOCIALS FORM ---------------- */
+    const otherLinksContainer = document.getElementById("otherLinksContainer");
+
+    function addOtherLinkRow(label = "", url = "") {
+        if (otherLinksContainer.children.length >= 5) return;
+        const row = document.createElement("div");
+        row.className = "other-link-row";
+
+        const lblInp = document.createElement("input");
+        lblInp.type = "text";
+        lblInp.className = "form-input other-lbl";
+        lblInp.maxLength = 24;
+        lblInp.placeholder = "Platform (e.g. Threads)";
+        lblInp.value = label;
+
+        const urlInp = document.createElement("input");
+        urlInp.type = "text";
+        urlInp.className = "form-input other-url";
+        urlInp.maxLength = 160;
+        urlInp.placeholder = "https://...";
+        urlInp.value = url;
+
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "remove-row-btn";
+        rmBtn.textContent = "✕";
+        rmBtn.addEventListener("click", () => row.remove());
+
+        row.appendChild(lblInp);
+        row.appendChild(urlInp);
+        row.appendChild(rmBtn);
+        otherLinksContainer.appendChild(row);
+    }
+
+    document.getElementById("addOtherLinkBtn").addEventListener("click", () => addOtherLinkRow());
+
+    function openSocialModal(existing = null) {
+        const prefill = existing || {};
+        document.getElementById("socName").value = prefill.name || getSpeakerName() || "";
+        document.getElementById("socBio").value = prefill.bio || "";
+        document.getElementById("socPhone").value = prefill.phone || "";
+        document.getElementById("socEmail").value = prefill.email || "";
+        document.getElementById("socInsta").value = prefill.instagram || "";
+        document.getElementById("socGithub").value = prefill.github || "";
+        document.getElementById("socLinkedin").value = prefill.linkedin || "";
+        document.getElementById("socTwitter").value = prefill.twitter || "";
+        document.getElementById("socSnap").value = prefill.snapchat || "";
+        document.getElementById("socYoutube").value = prefill.youtube || "";
+
+        otherLinksContainer.innerHTML = "";
+        (prefill.otherLinks || []).forEach((l) => addOtherLinkRow(l.label, l.url));
+        if (!prefill.otherLinks || prefill.otherLinks.length === 0) {
+            addOtherLinkRow();
+        }
+
+        document.getElementById("socialModal").classList.add("open");
+    }
+
+    document.getElementById("openSocialModalBtn").addEventListener("click", () => openSocialModal(null));
+    document.getElementById("closeSocialModalBtn").addEventListener("click", () => {
+        document.getElementById("socialModal").classList.remove("open");
+    });
+
+    document.getElementById("socialForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const otherLinks = [];
+        otherLinksContainer.querySelectorAll(".other-link-row").forEach((row) => {
+            const label = row.querySelector(".other-lbl").value.trim();
+            const url = row.querySelector(".other-url").value.trim();
+            if (label && url) otherLinks.push({ label, url });
+        });
+
+        const contact = {
+            name: document.getElementById("socName").value.trim(),
+            bio: document.getElementById("socBio").value.trim(),
+            phone: document.getElementById("socPhone").value.trim(),
+            email: document.getElementById("socEmail").value.trim(),
+            instagram: document.getElementById("socInsta").value.trim(),
+            github: document.getElementById("socGithub").value.trim(),
+            linkedin: document.getElementById("socLinkedin").value.trim(),
+            twitter: document.getElementById("socTwitter").value.trim(),
+            snapchat: document.getElementById("socSnap").value.trim(),
+            youtube: document.getElementById("socYoutube").value.trim(),
+            otherLinks
+        };
+
+        if (!contact.name) return;
+
+        // Optimistic update & local fallback
+        const idx = contacts.findIndex((c) => c.name.toLowerCase() === contact.name.toLowerCase());
+        if (idx >= 0) {
+            contacts[idx] = Object.assign({}, contacts[idx], contact);
+        } else {
+            contacts.unshift(contact);
+        }
+        renderContacts();
+
+        document.getElementById("socialModal").classList.remove("open");
+
+        if (window.Journey) {
+            if (!getSpeakerName()) {
+                Journey.updateState({ selectedName: contact.name, contacts });
+                updateSpeakerUI();
+            } else {
+                Journey.updateState({ contacts });
+            }
+            Journey.sound.play("unlock");
+            Journey.sparks.collect("chat_connect", "Be In Touch");
+            Journey.toast("✦ Contact card saved to Class of 2027 directory!", "emerald");
+            await Journey.db.saveContact(contact);
+        }
+    });
+});
+</script>
+</body>
+</html>

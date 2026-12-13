@@ -6,100 +6,352 @@
     <title>Unlock Our Journey</title>
 
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <link rel="stylesheet" href="journey.css">
 
-<style>
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-    }
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    body {
-        background: #050505;
-        color: #d4af37;
-        font-family: Arial, sans-serif;
-        text-align: center;
-        min-height: 100vh;
-        padding: 30px 15px;
-    }
+        body {
+            background: #050505;
+            color: #d4af37;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            min-height: 100vh;
+            padding: 76px 15px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
 
-    h1 {
-        margin: 30px 0 20px;
-        font-size: 30px;
-        letter-spacing: 3px;
-    }
+        .gate-shell {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 470px;
+            padding: 30px 22px 28px;
+            border-radius: 20px;
+            background: radial-gradient(circle at top, rgba(212, 175, 55, 0.08), rgba(10, 10, 12, 0.82) 70%);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: transform 0.25s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+        }
 
-    p {
-        color: white;
-        margin-bottom: 25px;
-    }
+        .gate-shell.drag-over {
+            border-color: #00ff88;
+            box-shadow: 0 0 36px rgba(0, 255, 136, 0.35);
+            transform: scale(1.015);
+        }
 
-    #reader {
-        width: 100%;
-        max-width: 400px;
-        margin: auto;
-    }
+        .gate-shell.unlocked {
+            border-color: #00ff88;
+            box-shadow: 0 0 55px rgba(0, 255, 136, 0.45), 0 0 25px rgba(212, 175, 55, 0.4);
+        }
 
-    #status {
-        color: #00ff88;
-        margin-top: 25px;
-        font-size: 17px;
-        line-height: 1.5;
-    }
+        .gate-shell.shake {
+            animation: gateShake 0.42s ease;
+        }
 
-    .note {
-        margin-top: 30px;
-        color: #888;
-        font-size: 13px;
-    }
+        @keyframes gateShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
 
-    /* ONLY ADDED BUTTON STYLE */
-    .file-button {
-        display: inline-block;
-        margin-top: 12px;
-        padding: 10px 20px;
-        background: #d4af37;
-        color: black;
-        border: none;
-        border-radius: 5px;
-        font-size: 15px;
-        cursor: pointer;
-    }
+        .telemetry {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 10px;
+            letter-spacing: 2.5px;
+            color: #00ff88;
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            background: rgba(0, 255, 136, 0.07);
+            margin-bottom: 14px;
+        }
 
-    #fileInput {
-        display: none;
-    }
+        .telemetry-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #00ff88;
+            box-shadow: 0 0 8px #00ff88;
+            animation: blink 1.4s infinite;
+        }
 
-</style>
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        h1 {
+            margin: 6px 0 10px;
+            font-size: 28px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 14px rgba(212, 175, 55, 0.45);
+        }
+
+        .lead {
+            color: #dcdcdc;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* SCANNER VIEWPORT */
+
+        .scanner-viewport {
+            position: relative;
+            width: 100%;
+            max-width: 360px;
+            min-height: 250px;
+            margin: 0 auto;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            background: #08080a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #reader {
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ANIMATED RETICLE & LASER */
+
+        .reticle-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .reticle-corner {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-color: #d4af37;
+            border-style: solid;
+            transition: border-color 0.3s ease;
+        }
+
+        .reticle-corner.tl { top: 12px; left: 12px; border-width: 2.5px 0 0 2.5px; border-top-left-radius: 6px; }
+        .reticle-corner.tr { top: 12px; right: 12px; border-width: 2.5px 2.5px 0 0; border-top-right-radius: 6px; }
+        .reticle-corner.bl { bottom: 12px; left: 12px; border-width: 0 0 2.5px 2.5px; border-bottom-left-radius: 6px; }
+        .reticle-corner.br { bottom: 12px; right: 12px; border-width: 0 2.5px 2.5px 0; border-bottom-right-radius: 6px; }
+
+        .scan-laser {
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ff88, #f4d36e, #00ff88, transparent);
+            box-shadow: 0 0 12px #00ff88;
+            animation: laserSweep 2.6s ease-in-out infinite;
+        }
+
+        @keyframes laserSweep {
+            0% { top: 16px; opacity: 0.3; }
+            50% { top: calc(100% - 18px); opacity: 1; }
+            100% { top: 16px; opacity: 0.3; }
+        }
+
+        /* INTERACTIVE SONAR CORE */
+
+        .sonar-trigger {
+            margin: 16px auto 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(212, 175, 55, 0.08);
+            border: 1px dashed rgba(212, 175, 55, 0.45);
+            color: #d4af37;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .sonar-trigger:hover {
+            background: rgba(212, 175, 55, 0.18);
+            border-style: solid;
+            box-shadow: 0 0 16px rgba(212, 175, 55, 0.3);
+        }
+
+        #status {
+            color: #00ff88;
+            margin-top: 18px;
+            font-size: 15px;
+            line-height: 1.5;
+            min-height: 24px;
+        }
+
+        .actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .file-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 22px;
+            background: #d4af37;
+            color: #050505;
+            border: 1px solid #d4af37;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.28s ease;
+        }
+
+        .file-button:hover {
+            background: #f4d36e;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.55);
+            transform: translateY(-2px);
+        }
+
+        .retry-button {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 12px 18px;
+            background: transparent;
+            color: #00ff88;
+            border: 1px solid rgba(0, 255, 136, 0.55);
+            border-radius: 8px;
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.28s ease;
+        }
+
+        .retry-button.visible {
+            display: inline-flex;
+        }
+
+        .retry-button:hover {
+            background: rgba(0, 255, 136, 0.12);
+            box-shadow: 0 0 16px rgba(0, 255, 136, 0.3);
+        }
+
+        .drop-hint {
+            margin-top: 14px;
+            font-size: 11px;
+            color: #888;
+            letter-spacing: 1px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .note {
+            margin-top: 20px;
+            color: #777;
+            font-size: 12px;
+            letter-spacing: 3px;
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 23px;
+            }
+            .gate-shell {
+                padding: 24px 16px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<h1>UNLOCK OUR JOURNEY</h1>
+<div class="gate-shell" id="gateShell">
+    <div class="telemetry">
+        <span class="telemetry-dot"></span>
+        <span id="telemetryText">GATEWAY INITIALIZING</span>
+    </div>
 
-<p>Scan your special invitation QR code.</p>
+    <h1>UNLOCK OUR JOURNEY</h1>
 
-<div id="reader"></div>
+    <p class="lead">Scan your special invitation QR code or drop an invitation image below.</p>
 
-<div id="status">Loading back camera...</div>
+    <div class="scanner-viewport" id="scannerViewport">
+        <div id="reader"></div>
+        <div class="reticle-overlay">
+            <span class="reticle-corner tl"></span>
+            <span class="reticle-corner tr"></span>
+            <span class="reticle-corner bl"></span>
+            <span class="reticle-corner br"></span>
+            <div class="scan-laser"></div>
+        </div>
+    </div>
 
-<!-- ONLY ADDED BUTTON -->
-<button class="file-button" onclick="document.getElementById('fileInput').click()">
-    Choose from File
-</button>
+    <button type="button" class="sonar-trigger" id="sonarBtn">
+        ◎ PULSE SONAR RETICLE
+    </button>
 
-<input type="file" id="fileInput" accept="image/*">
+    <div id="status">Loading back camera...</div>
 
-<div class="note">CLASS OF 2027</div>
+    <div class="actions-row">
+        <button type="button" class="file-button magnetic-btn" onclick="document.getElementById('fileInput').click()">
+            Choose from File
+        </button>
+        <button type="button" class="retry-button" id="retryCamBtn">
+            ↻ Retry Camera
+        </button>
+    </div>
 
+    <p class="drop-hint">Tip: You can also drag &amp; drop a QR image anywhere inside this card.</p>
+
+    <input type="file" id="fileInput" accept="image/*">
+
+    <div class="note">CLASS OF 2027</div>
+</div>
+
+<script src="journey.js"></script>
 <script>
-
     let alreadyScanned = false;
+    let cameraActive = false;
 
+    const gateShell = document.getElementById("gateShell");
+    const statusEl = document.getElementById("status");
+    const telemetryEl = document.getElementById("telemetryText");
+    const retryBtn = document.getElementById("retryCamBtn");
+    const sonarBtn = document.getElementById("sonarBtn");
     const scanner = new Html5Qrcode("reader");
 
-    function onScanSuccess(decodedText) {
+    if (window.Journey) {
+        Journey.init({ page: "scanner", canvasMode: "scanner" });
+    }
 
+    function setTelemetry(text) {
+        if (telemetryEl) telemetryEl.textContent = text;
+    }
+
+    function onScanSuccess(decodedText) {
         if (alreadyScanned) {
             return;
         }
@@ -115,32 +367,48 @@
         ];
 
         if (validCodes.includes(cleanText)) {
-
             alreadyScanned = true;
+            setTelemetry("KEY VERIFIED • UNLOCKING");
+            statusEl.innerText = "QR VERIFIED! Opening your surprise...";
+            gateShell.classList.add("unlocked");
 
-            document.getElementById("status").innerText =
-                "QR VERIFIED! Opening your surprise...";
+            if (window.Journey) {
+                Journey.sound.play("unlock");
+                Journey.fx.burst(window.innerWidth / 2, window.innerHeight / 2, 36, "mixed");
+                Journey.fx.floatText(window.innerWidth / 2, window.innerHeight / 2 - 40, "✦ UNLOCKED", "#00ff88");
+            }
 
-            scanner.stop().then(function() {
+            const proceed = () => {
+                if (window.Journey) {
+                    Journey.navigate("surprise.html", 700);
+                } else {
+                    window.location.href = "surprise.html";
+                }
+            };
 
-                window.location.href = "surprise.html";
-
-            }).catch(function() {
-
-                window.location.href = "surprise.html";
-
-            });
-
+            if (cameraActive) {
+                scanner.stop().then(() => {
+                    cameraActive = false;
+                    proceed();
+                }).catch(() => {
+                    cameraActive = false;
+                    proceed();
+                });
+            } else {
+                proceed();
+            }
         } else {
-
-            document.getElementById("status").innerText =
-                "Invalid QR code. Please scan your invitation QR.";
-
+            setTelemetry("INVALID SIGNATURE");
+            statusEl.innerText = "Invalid QR code. Please scan your invitation QR.";
+            gateShell.classList.remove("shake");
+            void gateShell.offsetWidth;
+            gateShell.classList.add("shake");
+            if (window.Journey) Journey.sound.play("error");
         }
     }
 
-    function onScanError(errorMessage) {
-        // Ignore normal scanning errors.
+    function onScanError() {
+        // Ignore normal scanning frame errors.
     }
 
     const config = {
@@ -151,51 +419,107 @@
         }
     };
 
-    scanner.start(
-        { facingMode: "environment" },
-        config,
-        onScanSuccess,
-        onScanError
-    ).catch(function(error) {
+    function startCamera() {
+        setTelemetry("REQUESTING CAMERA");
+        statusEl.innerText = "Loading back camera...";
+        retryBtn.classList.remove("visible");
 
-        document.getElementById("status").innerText =
-            "Unable to access back camera. Please allow camera permission.";
+        scanner.start(
+            { facingMode: "environment" },
+            config,
+            onScanSuccess,
+            onScanError
+        ).then(function () {
+            cameraActive = true;
+            setTelemetry("SCANNER ARMED • LIVE");
+            statusEl.innerText = "Point your camera at the invitation QR code.";
+        }).catch(function () {
+            cameraActive = false;
+            setTelemetry("FILE MODE READY");
+            statusEl.innerText = "Camera unavailable — upload or drop your invitation QR image below.";
+            retryBtn.classList.add("visible");
+        });
+    }
 
+    startCamera();
+
+    retryBtn.addEventListener("click", function () {
+        if (window.Journey) Journey.sound.play("chime");
+        startCamera();
     });
 
-
-    // ONLY ADDED FILE SCANNING FUNCTION
-
-    document.getElementById("fileInput").addEventListener("change", async function(event) {
-
-        const file = event.target.files[0];
-
+    async function scanImageFile(file) {
         if (!file || alreadyScanned) {
             return;
         }
 
-        document.getElementById("status").innerText =
-            "Checking your QR code...";
+        setTelemetry("ANALYZING IMAGE");
+        statusEl.innerText = "Checking your QR code...";
 
         try {
-
-            await scanner.stop();
+            if (cameraActive) {
+                await scanner.stop().catch(() => {});
+                cameraActive = false;
+            }
 
             const decodedText = await scanner.scanFile(file, true);
-
             onScanSuccess(decodedText);
-
         } catch (error) {
-
-            document.getElementById("status").innerText =
-                "QR not recognised. Please select your invitation QR.";
-
+            setTelemetry("QR NOT RECOGNIZED");
+            statusEl.innerText = "QR not recognised. Please select your invitation QR.";
+            gateShell.classList.remove("shake");
+            void gateShell.offsetWidth;
+            gateShell.classList.add("shake");
+            if (window.Journey) Journey.sound.play("error");
         }
+    }
 
+    document.getElementById("fileInput").addEventListener("change", async function (event) {
+        const file = event.target.files[0];
+        await scanImageFile(file);
         event.target.value = "";
-
     });
 
+    // Drag & Drop support
+    ["dragenter", "dragover"].forEach((evt) => {
+        gateShell.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            gateShell.classList.add("drag-over");
+        });
+    });
+
+    ["dragleave", "drop"].forEach((evt) => {
+        gateShell.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            gateShell.classList.remove("drag-over");
+        });
+    });
+
+    gateShell.addEventListener("drop", async (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) {
+            await scanImageFile(file);
+        }
+    });
+
+    // Interactive Sonar Reticle Ping (Spark II)
+    sonarBtn.addEventListener("click", function () {
+        const vp = document.getElementById("scannerViewport").getBoundingClientRect();
+        const cx = vp.left + vp.width / 2;
+        const cy = vp.top + vp.height / 2;
+        if (window.Journey) {
+            Journey.sound.play("sonar");
+            Journey.fx.burst(cx, cy, 20, "emerald");
+            Journey.fx.floatText(cx, cy, "◎ PING", "#00ff88");
+            Journey.sparks.collect("gate_ping", "Sonar Echo");
+        }
+        document.querySelectorAll(".reticle-corner").forEach((c) => {
+            c.style.borderColor = "#00ff88";
+            setTimeout(() => { c.style.borderColor = "#d4af37"; }, 650);
+        });
+    });
 </script>
 
 </body>

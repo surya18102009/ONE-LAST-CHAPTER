@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>THE FINAL VALLEY | CLASS OF 2027</title>
+    <link rel="stylesheet" href="journey.css">
 
     <style>
         * {
@@ -17,12 +18,28 @@
             background: #050505;
             color: #d5d5d5;
             font-family: Georgia, serif;
+            overflow-x: hidden;
+        }
+
+        /* READING PROGRESS BAR */
+        #readProgress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            z-index: 950;
+            background: linear-gradient(90deg, #d4af37, #00ff88, #f4d36e);
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.8);
+            transition: width 0.1s linear;
         }
 
         .container {
-            max-width: 950px;
+            position: relative;
+            z-index: 2;
+            max-width: 920px;
             margin: auto;
-            padding: 60px 25px;
+            padding: 86px 25px 60px;
         }
 
         .top-title {
@@ -30,7 +47,7 @@
             color: #d4af37;
             letter-spacing: 5px;
             font-size: 13px;
-            margin-bottom: 25px;
+            margin-bottom: 18px;
         }
 
         h1 {
@@ -38,26 +55,113 @@
             color: #d4af37;
             font-size: clamp(35px, 7vw, 65px);
             letter-spacing: 4px;
-            text-shadow: 0 0 20px rgba(212,175,55,0.5);
+            text-shadow: 0 0 22px rgba(212,175,55,0.55);
         }
 
         .class {
             text-align: center;
             color: #39ff88;
             letter-spacing: 8px;
-            margin-top: 18px;
-            margin-bottom: 55px;
+            margin-top: 16px;
+            margin-bottom: 24px;
         }
 
+        /* READING CONTROLS BAR */
+        .valley-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 42px;
+        }
+
+        .ctrl-btn {
+            background: rgba(212, 175, 55, 0.08);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            color: #f4d36e;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .ctrl-btn:hover,
+        .ctrl-btn.active {
+            background: #d4af37;
+            color: #050505;
+            box-shadow: 0 0 16px rgba(212, 175, 55, 0.5);
+        }
+
+        .ctrl-hint {
+            width: 100%;
+            text-align: center;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            color: rgba(255, 255, 255, 0.45);
+            margin-top: 4px;
+        }
+
+        /* PASSAGE PARAGRAPHS */
         .passage {
             font-size: 17px;
             line-height: 2;
             text-align: justify;
-            animation: fadeIn 2.5s ease;
         }
 
         .passage p {
-            margin-bottom: 28px;
+            position: relative;
+            margin-bottom: 26px;
+            padding: 14px 18px;
+            border-left: 2px solid rgba(212, 175, 55, 0.14);
+            border-radius: 0 10px 10px 0;
+            background: rgba(255, 255, 255, 0.01);
+            opacity: 0.45;
+            transform: translateY(14px);
+            transition: opacity 0.65s ease, transform 0.65s ease, border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .passage p.in-view {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .passage p:hover {
+            border-left-color: rgba(212, 175, 55, 0.65);
+            background: rgba(212, 175, 55, 0.04);
+        }
+
+        .passage p.resonated {
+            border-left-color: #00ff88;
+            background: linear-gradient(90deg, rgba(0, 255, 136, 0.07), rgba(212, 175, 55, 0.03));
+            box-shadow: 0 4px 20px rgba(0, 255, 136, 0.07);
+        }
+
+        .passage p.resonated::after {
+            content: "✦ RESONATED" attr(data-res-badge);
+            display: block;
+            margin-top: 8px;
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: #00ff88;
+            text-align: right;
+        }
+
+        .passage p[data-res-badge]:not(.resonated)::after {
+            content: "✦" attr(data-res-badge);
+            display: block;
+            margin-top: 8px;
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: rgba(212, 175, 55, 0.7);
+            text-align: right;
         }
 
         .green {
@@ -68,10 +172,123 @@
             color: #d4af37;
         }
 
+        /* SKY LANTERN LAUNCHER CARD */
+        .lantern-station {
+            margin: 54px auto 15px;
+            padding: 28px 22px;
+            border-radius: 18px;
+            background: radial-gradient(circle at top, rgba(212, 175, 55, 0.12), rgba(12, 12, 14, 0.85) 75%);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7), 0 0 28px rgba(212, 175, 55, 0.12);
+            text-align: center;
+        }
+
+        .lantern-station h3 {
+            color: #f4d36e;
+            letter-spacing: 3px;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .lantern-station p {
+            color: #ccc;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .preset-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .preset-chip {
+            background: rgba(0, 255, 136, 0.07);
+            border: 1px solid rgba(0, 255, 136, 0.35);
+            color: #9effcc;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .preset-chip:hover {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+        }
+
+        .lantern-form {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .lantern-input {
+            width: min(100%, 340px);
+            padding: 11px 16px;
+            border-radius: 999px;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            background: rgba(0, 0, 0, 0.55);
+            color: #fff8e6;
+            font-family: Georgia, serif;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .lantern-input:focus {
+            border-color: #00ff88;
+        }
+
+        .lantern-launch-btn {
+            background: #d4af37;
+            color: #050505;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 999px;
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .lantern-launch-btn:hover {
+            background: #f4d36e;
+            box-shadow: 0 0 22px rgba(212, 175, 55, 0.7);
+            transform: translateY(-2px);
+        }
+
+        .released-list {
+            margin-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .released-tag {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            color: #f4d36e;
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        /* FINAL MESSAGE & KEEPSAKE */
         .final-message {
             text-align: center;
-            margin-top: 65px;
-            padding: 35px 15px;
+            margin-top: 56px;
+            padding: 38px 18px;
             border-top: 1px solid #d4af37;
             border-bottom: 1px solid #d4af37;
         }
@@ -94,39 +311,98 @@
             letter-spacing: 4px;
         }
 
+        .keepsake-box {
+            margin: 34px auto 0;
+            padding: 22px 18px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            text-align: center;
+        }
+
+        .keepsake-stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 14px 0 18px;
+        }
+
+        .stat-pill {
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: rgba(212, 175, 55, 0.08);
+            border: 1px solid rgba(212, 175, 55, 0.32);
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            color: #f4d36e;
+        }
+
+        .finale-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .finale-btn {
+            background: transparent;
+            border: 1px solid #d4af37;
+            color: #d4af37;
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .finale-btn:hover {
+            background: #d4af37;
+            color: #050505;
+            box-shadow: 0 0 22px rgba(212, 175, 55, 0.6);
+        }
+
+        .finale-btn.emerald {
+            border-color: #00ff88;
+            color: #00ff88;
+        }
+
+        .finale-btn.emerald:hover {
+            background: #00ff88;
+            color: #050505;
+            box-shadow: 0 0 22px rgba(0, 255, 136, 0.6);
+        }
+
         footer {
             text-align: center;
             color: #777;
-            margin-top: 65px;
+            margin-top: 52px;
             font-size: 12px;
             letter-spacing: 3px;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
         }
 
         @media (max-width: 600px) {
             .passage {
                 font-size: 15px;
                 line-height: 1.9;
+                text-align: left;
+            }
+
+            .passage p {
+                padding: 12px 13px;
             }
 
             .container {
-                padding: 45px 20px;
+                padding: 78px 16px 45px;
             }
         }
     </style>
 </head>
 
 <body>
+    <div id="readProgress"></div>
 
     <div class="container">
 
@@ -134,9 +410,15 @@
 
         <h1>THE FINAL VALLEY</h1>
 
-        <div class="class">CLASS OF 2027</div>
+        <div class="class" id="valleyClassTitle">CLASS OF 2027</div>
 
-        <div class="passage">
+        <div class="valley-controls">
+            <button type="button" class="ctrl-btn" id="autoScrollBtn">▶ AUTO-SCROLL CREDITS</button>
+            <button type="button" class="ctrl-btn" id="jumpLanternBtn">🏮 LIGHT A SKY LANTERN</button>
+            <div class="ctrl-hint">Tap any passage to leave a golden resonance • Scroll to illuminate</div>
+        </div>
+
+        <div class="passage" id="passageList">
 
             <p>
                 Every journey has a beginning, every story has its chapters,
@@ -261,7 +543,27 @@
 
         </div>
 
-        <div class="final-message">
+        <!-- INTERACTIVE SKY LANTERN STATION -->
+        <div class="lantern-station" id="lanternStation">
+            <h3>🏮 LIGHT A SKY LANTERN FOR 2027</h3>
+            <p>Send a glowing wish floating into the Final Valley sky. Your lanterns drift softly in the stars above.</p>
+
+            <div class="preset-row">
+                <button type="button" class="preset-chip" data-wish="Forever Grateful">✦ Forever Grateful</button>
+                <button type="button" class="preset-chip" data-wish="See You At The Top">✦ See You At The Top</button>
+                <button type="button" class="preset-chip" data-wish="Never Forget Us">✦ Never Forget Us</button>
+                <button type="button" class="preset-chip" data-wish="Class of 2027 Forever">✦ Class of 2027 Forever</button>
+            </div>
+
+            <div class="lantern-form">
+                <input type="text" class="lantern-input" id="lanternInput" maxlength="36" placeholder="Write a short wish (max 36 chars)...">
+                <button type="button" class="lantern-launch-btn" id="launchLanternBtn">RELEASE LANTERN ✦</button>
+            </div>
+
+            <div class="released-list" id="releasedList"></div>
+        </div>
+
+        <div class="final-message" id="finalMessage">
 
             <h2>
                 Some chapters end.<br>
@@ -273,6 +575,16 @@
 
             <p>CLASS OF 2027</p>
 
+            <div class="keepsake-box">
+                <div style="color:#d4af37; letter-spacing:3px; font-size:13px;" id="keepsakeHeader">YOUR 2027 JOURNEY KEEPSAKE</div>
+                <div class="keepsake-stats" id="keepsakeStats"></div>
+                <div class="finale-actions">
+                    <button type="button" class="finale-btn emerald magnetic-btn" onclick="Journey.navigate('chat.html', 450, 'BE IN TOUCH • 2027')">💬 BE IN TOUCH — CHAPTER VI →</button>
+                    <button type="button" class="finale-btn" id="celebrateBtn">✨ CELEBRATE 2027 FINALE</button>
+                    <button type="button" class="finale-btn" onclick="Journey.navigate('index.html')">↻ REPLAY FROM CHAPTER I</button>
+                </div>
+            </div>
+
         </div>
 
         <footer>
@@ -281,5 +593,222 @@
 
     </div>
 
+<script src="journey.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    if (!window.Journey) return;
+
+    Journey.init({ page: "finalvalley", canvasMode: "lanterns" });
+
+    const state = Journey.getState();
+    if (state.selectedName) {
+        document.getElementById("valleyClassTitle").textContent = `CLASS OF 2027 • ${state.selectedName.toUpperCase()}`;
+        document.getElementById("keepsakeHeader").textContent = `${state.selectedName.toUpperCase()}'S 2027 JOURNEY KEEPSAKE`;
+    }
+
+    // Reading Progress Bar
+    const progressEl = document.getElementById("readProgress");
+    window.addEventListener("scroll", function () {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = maxScroll > 0 ? Math.min(100, (scrollTop / maxScroll) * 100) : 0;
+        progressEl.style.width = pct.toFixed(1) + "%";
+    });
+
+    // Scroll Reveal & Paragraph Resonance
+    const paragraphs = document.querySelectorAll("#passageList p");
+    const resonatedSet = new Set(state.resonatedParagraphs || []);
+    let remoteLanterns = [];
+    let remoteStats = { stars: {}, reactions: {}, resonances: {} };
+
+    function applyResonanceBadges() {
+        const res = remoteStats.resonances || {};
+        paragraphs.forEach((p, idx) => {
+            const count = res[String(idx)] || 0;
+            if (count > 0) {
+                p.setAttribute("data-res-badge", ` • ${count} ${count === 1 ? "SOUL" : "SOULS"}`);
+            } else {
+                p.removeAttribute("data-res-badge");
+            }
+        });
+    }
+
+    Journey.db.subscribeStats((stats) => {
+        remoteStats = stats || { stars: {}, reactions: {}, resonances: {} };
+        applyResonanceBadges();
+        renderKeepsakeStats();
+    });
+
+    Journey.db.subscribeLanterns((items) => {
+        remoteLanterns = items || [];
+        Journey.fx.syncLanterns(remoteLanterns);
+        renderReleasedTags();
+        renderKeepsakeStats();
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("in-view");
+            }
+        });
+    }, { threshold: 0.15 });
+
+    paragraphs.forEach((p, idx) => {
+        observer.observe(p);
+        if (resonatedSet.has(idx)) {
+            p.classList.add("resonated");
+        }
+        p.addEventListener("click", (e) => {
+            if (resonatedSet.has(idx)) {
+                resonatedSet.delete(idx);
+                p.classList.remove("resonated");
+            } else {
+                resonatedSet.add(idx);
+                p.classList.add("resonated");
+                Journey.db.incrementResonance(idx);
+                Journey.sound.play("chime");
+                Journey.fx.burst(e.clientX, e.clientY, 14, "emerald");
+                Journey.fx.floatText(e.clientX, e.clientY - 12, "✦", "#00ff88");
+            }
+            Journey.updateState({ resonatedParagraphs: Array.from(resonatedSet) });
+            renderKeepsakeStats();
+        });
+    });
+
+    // Auto-scroll Credits Mode
+    const autoScrollBtn = document.getElementById("autoScrollBtn");
+    let autoScrolling = false;
+    let scrollRaf = null;
+
+    function stopAutoScroll() {
+        autoScrolling = false;
+        if (scrollRaf) cancelAnimationFrame(scrollRaf);
+        autoScrollBtn.classList.remove("active");
+        autoScrollBtn.textContent = "▶ AUTO-SCROLL CREDITS";
+    }
+
+    function stepScroll() {
+        if (!autoScrolling) return;
+        window.scrollBy(0, 0.75);
+        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+        if (atBottom) {
+            stopAutoScroll();
+            return;
+        }
+        scrollRaf = requestAnimationFrame(stepScroll);
+    }
+
+    autoScrollBtn.addEventListener("click", () => {
+        if (autoScrolling) {
+            stopAutoScroll();
+        } else {
+            autoScrolling = true;
+            autoScrollBtn.classList.add("active");
+            autoScrollBtn.textContent = "⏸ PAUSE CREDITS";
+            Journey.sound.play("chime");
+            scrollRaf = requestAnimationFrame(stepScroll);
+        }
+    });
+
+    // Pause auto-scroll gracefully if user scrolls manually
+    window.addEventListener("wheel", () => { if (autoScrolling) stopAutoScroll(); }, { passive: true });
+    window.addEventListener("touchstart", () => { if (autoScrolling) stopAutoScroll(); }, { passive: true });
+
+    document.getElementById("jumpLanternBtn").addEventListener("click", () => {
+        stopAutoScroll();
+        document.getElementById("lanternStation").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    // Sky Lantern Launcher
+    const lanternInput = document.getElementById("lanternInput");
+    const releasedList = document.getElementById("releasedList");
+
+    function renderReleasedTags() {
+        const list = remoteLanterns.length > 0 ? remoteLanterns : (Journey.getState().lanterns || []).slice().reverse();
+        releasedList.innerHTML = "";
+        list.slice(0, 10).forEach((item) => {
+            const tag = document.createElement("span");
+            tag.className = "released-tag";
+            const authorSuffix = item.author ? ` — ${item.author}` : "";
+            tag.textContent = `🏮 ${item.text}${authorSuffix}`;
+            releasedList.appendChild(tag);
+        });
+    }
+
+    function releaseWish(rawText) {
+        const clean = (rawText || "").trim() || "Forever 2027";
+        const current = Journey.getState();
+        const author = current.selectedName || "";
+        const lanterns = (current.lanterns || []).concat([{ text: clean, author, time: Date.now() }]);
+        Journey.updateState({ lanterns });
+        Journey.db.addLantern(clean, author);
+
+        Journey.fx.launchLantern(author ? `${clean} — ${author}` : clean);
+        Journey.sound.play("lantern");
+        Journey.sparks.collect("valley_lantern", "Sky Lantern");
+        Journey.toast(`🏮 Lantern released: "${clean}"`, "emerald");
+
+        renderReleasedTags();
+        renderKeepsakeStats();
+    }
+
+    document.querySelectorAll(".preset-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+            const wish = chip.getAttribute("data-wish");
+            lanternInput.value = wish;
+            releaseWish(wish);
+        });
+    });
+
+    document.getElementById("launchLanternBtn").addEventListener("click", () => {
+        releaseWish(lanternInput.value);
+        lanternInput.value = "";
+    });
+
+    lanternInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            releaseWish(lanternInput.value);
+            lanternInput.value = "";
+        }
+    });
+
+    renderReleasedTags();
+
+    // Keepsake Stats & Finale Celebration
+    function renderKeepsakeStats() {
+        const s = Journey.getState();
+        const localReacts = Object.values(s.photoReactions || {}).reduce((a, b) => a + b, 0);
+        const remoteReacts = Object.values(remoteStats.reactions || {}).reduce((a, b) => a + b, 0);
+        const totalReacts = Math.max(localReacts, remoteReacts);
+        const remoteStarTotal = Object.values(remoteStats.stars || {}).reduce((a, b) => a + b, 0);
+        const totalLanterns = remoteLanterns.length > 0 ? remoteLanterns.length : (s.lanterns || []).length;
+
+        const statsEl = document.getElementById("keepsakeStats");
+        statsEl.innerHTML = `
+            <div class="stat-pill">✦ Sparks: <strong>${(s.sparks || []).length}/6</strong></div>
+            <div class="stat-pill">★ Class Stars: <strong>${Math.max((s.starredNames || []).length, remoteStarTotal)}</strong></div>
+            <div class="stat-pill">♥ Photo Reactions: <strong>${totalReacts}</strong></div>
+            <div class="stat-pill">📖 Resonated: <strong>${(s.resonatedParagraphs || []).length}/13</strong></div>
+            <div class="stat-pill">🏮 Sky Lanterns: <strong>${totalLanterns}</strong></div>
+        `;
+    }
+
+    renderKeepsakeStats();
+
+    document.getElementById("celebrateBtn").addEventListener("click", () => {
+        Journey.sound.play("unlock");
+        for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+                const rx = window.innerWidth * (0.15 + Math.random() * 0.7);
+                const ry = window.innerHeight * (0.2 + Math.random() * 0.55);
+                Journey.fx.burst(rx, ry, 28, "mixed");
+                if (i % 2 === 0) Journey.fx.launchLantern("Class of 2027 ✦", rx);
+            }, i * 180);
+        }
+        Journey.toast("✦ Forever 2027 — One Last Chapter! ✦", "gold");
+    });
+});
+</script>
 </body>
 </html>

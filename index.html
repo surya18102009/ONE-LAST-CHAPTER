@@ -7,12 +7,17 @@
 
     <title>Our School Journey | 2027</title>
 
+    <link rel="stylesheet" href="journey.css">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <div class="welcome">
+    <div class="welcome" id="welcomeCard">
+        <span class="corner tl"></span>
+        <span class="corner tr"></span>
+        <span class="corner bl"></span>
+        <span class="corner br"></span>
 
         <p class="small-title">
             A JOURNEY TO REMEMBER
@@ -23,16 +28,23 @@
             JOURNEY
         </h1>
 
-        <h2>
+        <h2 class="crest-btn" id="crestBtn" title="Tap to awaken the 2027 crest">
             CLASS OF 2027
         </h2>
+        <div class="crest-hint">Tap crest to echo a memory</div>
 
         <p class="description">
-            <strong> Entered as strangers.<br>
+            <strong>Entered as strangers.<br>
             We leave with unforgettable memories.</strong>
         </p>
 
-        <button onclick="enterWebsite()">
+        <div class="capsule-row">
+            <button type="button" class="capsule-chip" data-lore="21 classmates — 12 girls, 9 boys, one forever family.">✦ 21 SOULS</button>
+            <button type="button" class="capsule-chip" data-lore="Your special invitation QR unlocks the golden envelope.">✦ SECRET GATE</button>
+            <button type="button" class="capsule-chip" data-lore="At the end awaits The Final Valley & sky lanterns.">✦ FINAL VALLEY</button>
+        </div>
+
+        <button class="cta-btn magnetic-btn" onclick="enterWebsite()">
             EXPLORE OUR JOURNEY →
         </button>
 
@@ -40,6 +52,7 @@
 
     </div>
 
+    <script src="journey.js"></script>
     <script src="script.js"></script>
 
 </body>
