@@ -707,7 +707,7 @@
         queue: [],
 
         init() {
-            import("./firebase-db.js")
+            import("./firebase-db.js?v=202703")
                 .then((mod) => {
                     this.mod = mod;
                     this.ready = true;
@@ -865,6 +865,11 @@
             }
 
             if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
+                return;
+            }
+            const host = window.location.hostname || "";
+            const isLocal = host === "localhost" || host === "127.0.0.1";
+            if (!window.CHAT_SOCKET_URL && !isLocal) {
                 return;
             }
             if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
