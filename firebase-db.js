@@ -4,12 +4,14 @@
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import { getAnalytics, isSupported as isAnalyticsSupported } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
+
 import {
     getFirestore,
     collection,
     doc,
     addDoc,
     setDoc,
+    getDoc,
     onSnapshot,
     query,
     orderBy,
@@ -50,6 +52,8 @@ const CHAT_COL = collection(db, "chatMessages");
 const CONTACTS_COL = collection(db, "contacts");
 const PRESENCE_COL = collection(db, "roomPresence");
 
+/* ---------------- STATS ---------------- */
+
 export function subscribeStats(callback) {
     return onSnapshot(
         STATS_DOC_REF,
@@ -70,6 +74,7 @@ export function subscribeStats(callback) {
 export async function incrementStar(name) {
     const cleanName = String(name || "").trim().slice(0, 40);
     if (!cleanName) return;
+
     await setDoc(
         STATS_DOC_REF,
         { stars: { [cleanName]: increment(1) } },
@@ -79,6 +84,7 @@ export async function incrementStar(name) {
 
 export async function incrementReaction(photoIdx) {
     const key = String(photoIdx);
+
     await setDoc(
         STATS_DOC_REF,
         { reactions: { [key]: increment(1) } },
@@ -88,6 +94,7 @@ export async function incrementReaction(photoIdx) {
 
 export async function incrementResonance(paragraphIdx) {
     const key = String(paragraphIdx);
+
     await setDoc(
         STATS_DOC_REF,
         { resonances: { [key]: increment(1) } },
@@ -95,21 +102,33 @@ export async function incrementResonance(paragraphIdx) {
     );
 }
 
+/* ---------------- LANTERNS ---------------- */
+
 export function subscribeLanterns(callback, maxItems = 40) {
-    const q = query(LANTERNS_COL, orderBy("createdAt", "desc"), limit(maxItems));
+    const q = query(
+        LANTERNS_COL,
+        orderBy("createdAt", "desc"),
+        limit(maxItems)
+    );
+
     return onSnapshot(
         q,
         (snap) => {
             const items = [];
+
             snap.forEach((d) => {
                 const data = d.data();
+
                 items.push({
                     id: d.id,
                     text: data.text || "",
                     author: data.author || "",
-                    createdAt: data.createdAt ? data.createdAt.toMillis() : Date.now()
+                    createdAt: data.createdAt
+                        ? data.createdAt.toMillis()
+                        : Date.now()
                 });
             });
+
             callback(items);
         },
         (err) => {
@@ -121,7 +140,9 @@ export function subscribeLanterns(callback, maxItems = 40) {
 export async function addLantern(text, author = "") {
     const cleanText = String(text || "").trim().slice(0, 40);
     const cleanAuthor = String(author || "").trim().slice(0, 30);
+
     if (!cleanText) return;
+
     await addDoc(LANTERNS_COL, {
         text: cleanText,
         author: cleanAuthor,
@@ -129,26 +150,35 @@ export async function addLantern(text, author = "") {
     });
 }
 
+/* ---------------- POLAROID NOTES ---------------- */
+
 export function subscribePolaroidNotes(callback, maxItems = 60) {
     const q = query(
         NOTES_COL,
         orderBy("createdAt", "desc"),
         limit(maxItems)
     );
+
     return onSnapshot(
         q,
         (snap) => {
             const items = [];
+
             snap.forEach((d) => {
                 const data = d.data();
+
                 items.push({
                     id: d.id,
                     photoIdx: Number(data.photoIdx),
                     text: data.text || "",
                     author: data.author || "Class of 2027",
-                    createdAt: data.createdAt ? data.createdAt.toMillis() : Date.now()
+                    ownerId: data.ownerId || "",
+                    createdAt: data.createdAt
+                        ? data.createdAt.toMillis()
+                        : Date.now()
                 });
             });
+
             callback(items);
         },
         (err) => {
@@ -157,44 +187,95 @@ export function subscribePolaroidNotes(callback, maxItems = 60) {
     );
 }
 
-export async function addPolaroidNote(photoIdx, text, author = "") {
+export async function addPolaroidNote(
+    photoIdx,
+    text,
+    author = "",
+    ownerId = ""
+) {
     const cleanText = String(text || "").trim().slice(0, 240);
     const cleanAuthor = String(author || "").trim().slice(0, 30) || "Class of 2027";
-    if (!cleanText) return;
+    const cleanOwnerId = String(ownerId || "").trim();
+
+    if (!cleanText || !cleanOwnerId) return;
+
     await addDoc(NOTES_COL, {
         photoIdx: Number(photoIdx),
         text: cleanText,
         author: cleanAuthor,
+        ownerId: cleanOwnerId,
         createdAt: serverTimestamp()
     });
+}
+
+export async function deletePolaroidNote(noteId, ownerId) {
+    const cleanId = String(noteId || "").trim();
+    const cleanOwnerId = String(ownerId || "").trim();
+
+    if (!cleanId || !cleanOwnerId) {
+        return {
+            ok: false,
+            error: "invalid-data"
+        };
+    }
+
+    const noteRef = doc(db, "polaroidNotes", cleanId);
+    const noteSnap = await getDoc(noteRef);
+
+    if (!noteSnap.exists()) {
+        return {
+            ok: false,
+            error: "not-found"
+        };
+    }
+
+    const noteData = noteSnap.data();
+
+    if (noteData.ownerId !== cleanOwnerId) {
+        return {
+            ok: false,
+            error: "not-owner"
+        };
+    }
+
+    await deleteDoc(noteRef);
+
+    return {
+        ok: true
+    };
 }
 
 /* ---------------- SINGLE-ROOM LIVE CHAT (1-WEEK RETENTION) ---------------- */
 
 export function subscribeChat(callback, onError = null, maxItems = 150) {
     const weekAgo = Timestamp.fromMillis(Date.now() - ONE_WEEK_MS);
+
     const q = query(
         CHAT_COL,
         where("createdAt", ">=", weekAgo),
         orderBy("createdAt", "desc"),
         limit(maxItems)
     );
+
     return onSnapshot(
         q,
         { includeMetadataChanges: true },
         (snap) => {
             const cutoff = Date.now() - ONE_WEEK_MS;
             const items = [];
+
             snap.forEach((d) => {
                 const data = d.data();
+
                 const ts = data.createdAt
                     ? data.createdAt.toMillis()
                     : (Number(data.clientTs) || Date.now());
+
                 if (ts < cutoff) {
-                    // Best-effort cleanup of expired (>7 days) docs
                     deleteDoc(d.ref).catch(() => {});
                     return;
                 }
+
                 items.push({
                     id: d.id,
                     clientMsgId: data.clientMsgId || "",
@@ -204,11 +285,13 @@ export function subscribeChat(callback, onError = null, maxItems = 150) {
                     pending: d.metadata.hasPendingWrites
                 });
             });
+
             items.sort((a, b) => a.createdAt - b.createdAt);
             callback(items);
         },
         (err) => {
             console.warn("[Firebase] Chat listener error:", err.code || err.message);
+
             if (typeof onError === "function") {
                 onError(err.code || err.message || "unavailable");
             }
@@ -219,8 +302,16 @@ export function subscribeChat(callback, onError = null, maxItems = 150) {
 export async function sendChatMessage(text, author = "", clientMsgId = "") {
     const cleanText = String(text || "").trim().slice(0, 500);
     const cleanAuthor = String(author || "").trim().slice(0, 30) || "Classmate";
-    if (!cleanText) return { ok: false, error: "empty" };
+
+    if (!cleanText) {
+        return {
+            ok: false,
+            error: "empty"
+        };
+    }
+
     const now = Date.now();
+
     await addDoc(CHAT_COL, {
         text: cleanText,
         author: cleanAuthor,
@@ -229,15 +320,23 @@ export async function sendChatMessage(text, author = "", clientMsgId = "") {
         createdAt: serverTimestamp(),
         expiresAt: Timestamp.fromMillis(now + ONE_WEEK_MS)
     });
-    return { ok: true };
+
+    return {
+        ok: true
+    };
 }
 
 /* ---------------- LIVE ROOM PRESENCE ---------------- */
 
 export async function heartbeatPresence(clientId, name = "") {
-    const cleanId = String(clientId || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
+    const cleanId = String(clientId || "")
+        .replace(/[^a-zA-Z0-9_-]/g, "")
+        .slice(0, 48);
+
     if (!cleanId) return;
+
     const now = Date.now();
+
     await setDoc(
         doc(PRESENCE_COL, cleanId),
         {
@@ -252,23 +351,40 @@ export async function heartbeatPresence(clientId, name = "") {
 
 export function subscribePresence(callback, onError = null) {
     const activeCutoff = Timestamp.fromMillis(Date.now() - 45000);
-    const q = query(PRESENCE_COL, where("lastSeen", ">=", activeCutoff), limit(60));
+
+    const q = query(
+        PRESENCE_COL,
+        where("lastSeen", ">=", activeCutoff),
+        limit(60)
+    );
+
     return onSnapshot(
         q,
         (snap) => {
             const members = [];
             const now = Date.now();
+
             snap.forEach((d) => {
                 const data = d.data();
-                const seen = data.lastSeen ? data.lastSeen.toMillis() : (Number(data.clientTs) || now);
+
+                const seen = data.lastSeen
+                    ? data.lastSeen.toMillis()
+                    : (Number(data.clientTs) || now);
+
                 if (now - seen <= 60000) {
-                    members.push({ id: d.id, name: String(data.name || "Classmate") });
+                    members.push({
+                        id: d.id,
+                        name: String(data.name || "Classmate")
+                    });
                 }
             });
+
             callback(members);
         },
         (err) => {
-            if (typeof onError === "function") onError(err.code || err.message);
+            if (typeof onError === "function") {
+                onError(err.code || err.message);
+            }
         }
     );
 }
@@ -276,13 +392,20 @@ export function subscribePresence(callback, onError = null) {
 /* ---------------- SOCIALS & CONTACT DIRECTORY (PERMANENT) ---------------- */
 
 export function subscribeContacts(callback, onError = null, maxItems = 200) {
-    const q = query(CONTACTS_COL, orderBy("updatedAt", "desc"), limit(maxItems));
+    const q = query(
+        CONTACTS_COL,
+        orderBy("updatedAt", "desc"),
+        limit(maxItems)
+    );
+
     return onSnapshot(
         q,
         (snap) => {
             const items = [];
+
             snap.forEach((d) => {
                 const data = d.data();
+
                 items.push({
                     id: d.id,
                     name: String(data.name || ""),
@@ -295,15 +418,21 @@ export function subscribeContacts(callback, onError = null, maxItems = 200) {
                     twitter: String(data.twitter || ""),
                     snapchat: String(data.snapchat || ""),
                     youtube: String(data.youtube || ""),
-                    otherLinks: Array.isArray(data.otherLinks) ? data.otherLinks.slice(0, 5) : [],
+                    otherLinks: Array.isArray(data.otherLinks)
+                        ? data.otherLinks.slice(0, 5)
+                        : [],
                     permanent: true,
-                    updatedAt: data.updatedAt ? data.updatedAt.toMillis() : Date.now()
+                    updatedAt: data.updatedAt
+                        ? data.updatedAt.toMillis()
+                        : Date.now()
                 });
             });
+
             callback(items);
         },
         (err) => {
             console.warn("[Firebase] Contacts listener error:", err.code || err.message);
+
             if (typeof onError === "function") {
                 onError(err.code || err.message || "unavailable");
             }
@@ -321,8 +450,17 @@ function contactSlug(nameOrId) {
 
 export async function saveContact(contact) {
     const cleanName = String(contact.name || "").trim().slice(0, 35);
-    if (!cleanName) return { ok: false, error: "empty" };
-    const slug = contact.id ? contactSlug(contact.id) : contactSlug(cleanName);
+
+    if (!cleanName) {
+        return {
+            ok: false,
+            error: "empty"
+        };
+    }
+
+    const slug = contact.id
+        ? contactSlug(contact.id)
+        : contactSlug(cleanName);
 
     const otherLinks = Array.isArray(contact.otherLinks)
         ? contact.otherLinks
@@ -353,12 +491,26 @@ export async function saveContact(contact) {
         },
         { merge: true }
     );
-    return { ok: true, id: slug };
+
+    return {
+        ok: true,
+        id: slug
+    };
 }
 
 export async function deleteContact(idOrName) {
     const slug = contactSlug(idOrName);
-    if (!slug) return { ok: false, error: "invalid-id" };
+
+    if (!slug) {
+        return {
+            ok: false,
+            error: "invalid-id"
+        };
+    }
+
     await deleteDoc(doc(CONTACTS_COL, slug));
-    return { ok: true };
+
+    return {
+        ok: true
+    };
 }
