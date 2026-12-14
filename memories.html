@@ -794,6 +794,22 @@
             canvasMode: "memories"
         });
 
+        /* CLEAR OLD LOCAL SAVED NOTES ONLY ONCE */
+
+        const clearOldNotesFlag =
+            "olc_2027_old_photo_notes_cleared_v1";
+
+        if (!localStorage.getItem(clearOldNotesFlag)) {
+
+            Journey.updateState({
+                photoNotes: {}
+            });
+
+            localStorage.setItem(clearOldNotesFlag, "done");
+
+            console.log("Old local saved notes cleared successfully.");
+        }
+
         const me = Journey.getState().selectedName;
 
         if (me) {
