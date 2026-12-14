@@ -7,6 +7,28 @@
 
     const STORAGE_KEY = "olc_2027_state_v1";
 
+    /* ---------------- POLAROID NOTE OWNER ---------------- */
+
+    const POLAROID_OWNER_KEY = "olc_polaroid_owner_id";
+
+    function getPolaroidOwnerId() {
+        try {
+            let ownerId = localStorage.getItem(POLAROID_OWNER_KEY);
+
+            if (!ownerId) {
+                ownerId = window.crypto && crypto.randomUUID
+                    ? crypto.randomUUID()
+                    : "olc-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+
+                localStorage.setItem(POLAROID_OWNER_KEY, ownerId);
+            }
+
+            return ownerId;
+        } catch (e) {
+            return "";
+        }
+    }
+
     const CHAPTERS = [
         { key: "index", num: "I", title: "Threshold", url: "index.html" },
         { key: "scanner", num: "II", title: "The Gate", url: "scanner.html" },
@@ -63,6 +85,7 @@
     let state = loadState();
 
     /* ---------------- WEB AUDIO SYNTHESIZER ---------------- */
+
     const Sound = {
         ctx: null,
         ambientRunning: false,
@@ -71,14 +94,17 @@
 
         ensureCtx() {
             if (!state.soundOn) return null;
+
             if (!this.ctx) {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return null;
                 this.ctx = new AudioCtx();
             }
+
             if (this.ctx.state === "suspended") {
                 this.ctx.resume().catch(() => {});
             }
+
             return this.ctx;
         },
 
@@ -106,65 +132,81 @@
 
         play(kind) {
             if (!state.soundOn) return;
+
             const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
 
             switch (kind) {
                 case "hover":
                     this.playTone(pentatonic[Math.floor(Math.random() * pentatonic.length)], 0.14, "sine", 0.025);
                     break;
+
                 case "chime": {
                     const note = pentatonic[Math.floor(Math.random() * pentatonic.length)];
                     this.playTone(note, 0.55, "triangle", 0.06);
                     this.playTone(note * 1.5, 0.45, "sine", 0.03, 0.06);
                     break;
                 }
+
                 case "spark":
                     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
                         this.playTone(f, 0.45, "triangle", 0.065, i * 0.06);
                     });
                     break;
+
                 case "unlock":
                     [392.0, 493.88, 587.33, 783.99, 987.77].forEach((f, i) => {
                         this.playTone(f, 0.65, "triangle", 0.075, i * 0.075);
                     });
                     break;
+
                 case "paper":
                     this.playTone(329.63, 0.4, "sine", 0.045);
                     this.playTone(440.0, 0.55, "triangle", 0.05, 0.09);
                     this.playTone(659.25, 0.65, "sine", 0.04, 0.18);
                     break;
+
                 case "sonar":
                     this.playTone(880, 0.35, "sine", 0.055);
                     this.playTone(1318.5, 0.5, "sine", 0.03, 0.08);
                     break;
+
                 case "lantern":
                     this.playTone(440, 0.7, "sine", 0.05);
                     this.playTone(554.37, 0.8, "triangle", 0.045, 0.09);
                     this.playTone(659.25, 1.0, "sine", 0.04, 0.18);
                     break;
+
                 case "shutter": {
                     const ctx = this.ensureCtx();
                     if (!ctx) return;
+
                     const bufferSize = ctx.sampleRate * 0.06;
                     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
                     const data = buffer.getChannelData(0);
+
                     for (let i = 0; i < bufferSize; i++) {
                         data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
                     }
+
                     const noise = ctx.createBufferSource();
                     noise.buffer = buffer;
+
                     const gain = ctx.createGain();
                     gain.gain.value = 0.12;
+
                     noise.connect(gain);
                     gain.connect(ctx.destination);
                     noise.start();
+
                     this.playTone(1200, 0.08, "square", 0.03, 0.02);
                     break;
                 }
+
                 case "error":
                     this.playTone(220, 0.2, "sawtooth", 0.04);
                     this.playTone(185, 0.25, "sawtooth", 0.035, 0.1);
                     break;
+
                 default:
                     this.playTone(659.25, 0.25, "sine", 0.045);
             }
@@ -173,12 +215,16 @@
         toggle() {
             state.soundOn = !state.soundOn;
             saveState(state);
+
             const btn = document.getElementById("hud-sound-btn");
+
             if (btn) {
                 btn.classList.toggle("playing", state.soundOn);
+
                 const label = btn.querySelector(".sound-label");
                 if (label) label.textContent = state.soundOn ? "SOUND ON" : "MUTED";
             }
+
             if (state.soundOn) {
                 this.play("chime");
                 showToast("♪ Nostalgia chimes enabled", "emerald");
@@ -189,13 +235,16 @@
     };
 
     /* ---------------- TOAST & FLOATING EMOTES ---------------- */
+
     function showToast(message, variant = "gold") {
         let container = document.getElementById("journey-toast-container");
+
         if (!container) {
             container = document.createElement("div");
             container.id = "journey-toast-container";
             document.body.appendChild(container);
         }
+
         const toast = document.createElement("div");
         toast.className = "journey-toast" + (variant === "emerald" ? " emerald" : "");
         toast.textContent = message;
@@ -219,6 +268,7 @@
     }
 
     /* ---------------- CANVAS PARTICLE ENGINE ---------------- */
+
     const CanvasFX = {
         canvas: null,
         ctx: null,
@@ -232,11 +282,13 @@
         init(mode) {
             this.mode = mode || "constellation";
             this.canvas = document.getElementById("journey-canvas");
+
             if (!this.canvas) {
                 this.canvas = document.createElement("canvas");
                 this.canvas.id = "journey-canvas";
                 document.body.prepend(this.canvas);
             }
+
             this.ctx = this.canvas.getContext("2d");
             this.resize();
             this.seedParticles();
@@ -260,7 +312,9 @@
                 this.seedAmbientLanterns();
             }
 
-            const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const reduceMotion = window.matchMedia &&
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
             if (!reduceMotion) {
                 this.loop();
             }
@@ -268,18 +322,27 @@
 
         resize() {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
             this.w = window.innerWidth;
             this.h = window.innerHeight;
+
             this.canvas.width = this.w * dpr;
             this.canvas.height = this.h * dpr;
+
             this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         },
 
         seedParticles() {
-            const count = Math.min(68, Math.max(26, Math.floor((this.w * this.h) / 22000)));
+            const count = Math.min(
+                68,
+                Math.max(26, Math.floor((this.w * this.h) / 22000))
+            );
+
             this.particles = [];
+
             for (let i = 0; i < count; i++) {
                 const isEmerald = Math.random() < 0.28;
+
                 this.particles.push({
                     x: Math.random() * this.w,
                     y: Math.random() * this.h,
@@ -297,14 +360,18 @@
 
         seedAmbientLanterns() {
             const saved = state.lanterns || [];
+
             for (let i = 0; i < 7; i++) {
                 const text = saved[i] ? saved[i].text : "";
-                this.lanterns.push(this.createLantern(
-                    Math.random() * this.w,
-                    this.h * (0.25 + Math.random() * 0.85),
-                    text,
-                    false
-                ));
+
+                this.lanterns.push(
+                    this.createLantern(
+                        Math.random() * this.w,
+                        this.h * (0.25 + Math.random() * 0.85),
+                        text,
+                        false
+                    )
+                );
             }
         },
 
@@ -323,38 +390,51 @@
         },
 
         launchLantern(text = "", x = null) {
-            const lx = x !== null ? x : (this.w * (0.18 + Math.random() * 0.64));
+            const lx = x !== null
+                ? x
+                : (this.w * (0.18 + Math.random() * 0.64));
+
             const ly = this.h - 40;
+
             this.lanterns.push(this.createLantern(lx, ly, text, true));
             this.burst(lx, ly, 16, "gold");
         },
 
         syncLanterns(items) {
             if (!Array.isArray(items) || items.length === 0) return;
+
             const capped = items.slice(0, 14);
-            // Update existing ambient slots or append up to 14 lanterns
+
             for (let i = 0; i < capped.length; i++) {
                 const label = capped[i].author
                     ? `${capped[i].text} — ${capped[i].author}`
                     : capped[i].text;
+
                 if (this.lanterns[i]) {
                     this.lanterns[i].text = label;
                 } else {
-                    this.lanterns.push(this.createLantern(
-                        this.w * (0.12 + Math.random() * 0.76),
-                        this.h * (0.15 + Math.random() * 0.8),
-                        label,
-                        false
-                    ));
+                    this.lanterns.push(
+                        this.createLantern(
+                            this.w * (0.12 + Math.random() * 0.76),
+                            this.h * (0.15 + Math.random() * 0.8),
+                            label,
+                            false
+                        )
+                    );
                 }
             }
         },
 
         burst(x, y, count = 14, palette = "mixed") {
             for (let i = 0; i < count; i++) {
-                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const angle = (Math.PI * 2 * i) / count +
+                    (Math.random() - 0.5) * 0.4;
+
                 const speed = 1.4 + Math.random() * 3.8;
-                const isEmerald = palette === "emerald" || (palette === "mixed" && Math.random() < 0.35);
+
+                const isEmerald = palette === "emerald" ||
+                    (palette === "mixed" && Math.random() < 0.35);
+
                 this.bursts.push({
                     x,
                     y,
@@ -372,7 +452,6 @@
             const ctx = this.ctx;
             ctx.clearRect(0, 0, this.w, this.h);
 
-            // Update & draw ambient particles
             for (let i = 0; i < this.particles.length; i++) {
                 const p = this.particles[i];
                 p.twinkle += 0.03;
@@ -381,6 +460,7 @@
                     const dx = this.pointer.x - p.x;
                     const dy = this.pointer.y - p.y;
                     const dist = Math.hypot(dx, dy);
+
                     if (dist < 140 && dist > 4) {
                         const pull = (1 - dist / 140) * 0.03;
                         p.vx += (dx / dist) * pull;
@@ -388,8 +468,8 @@
                     }
                 }
 
-                // Gentle velocity damping
                 p.vx *= 0.992;
+
                 if (this.mode === "embers" || this.mode === "lanterns") {
                     p.vy = p.vy * 0.99 - 0.004;
                 } else {
@@ -405,32 +485,44 @@
                 if (p.y > this.h + 10) p.y = -10;
 
                 const a = p.alpha * (0.65 + 0.35 * Math.sin(p.twinkle));
+
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
                 ctx.fillStyle = `rgba(${p.color}, ${a.toFixed(2)})`;
                 ctx.fill();
 
-                // Constellation lines on index & memories
                 if (this.mode === "constellation" || this.mode === "memories") {
                     for (let j = i + 1; j < this.particles.length; j++) {
                         const q = this.particles[j];
                         const d = Math.hypot(p.x - q.x, p.y - q.y);
+
                         if (d < 95) {
                             ctx.beginPath();
                             ctx.moveTo(p.x, p.y);
                             ctx.lineTo(q.x, q.y);
-                            ctx.strokeStyle = `rgba(212, 175, 55, ${(0.11 * (1 - d / 95)).toFixed(3)})`;
+
+                            ctx.strokeStyle =
+                                `rgba(212, 175, 55, ${(0.11 * (1 - d / 95)).toFixed(3)})`;
+
                             ctx.lineWidth = 0.6;
                             ctx.stroke();
                         }
                     }
+
                     if (this.pointer.active) {
-                        const dp = Math.hypot(p.x - this.pointer.x, p.y - this.pointer.y);
+                        const dp = Math.hypot(
+                            p.x - this.pointer.x,
+                            p.y - this.pointer.y
+                        );
+
                         if (dp < 130) {
                             ctx.beginPath();
                             ctx.moveTo(p.x, p.y);
                             ctx.lineTo(this.pointer.x, this.pointer.y);
-                            ctx.strokeStyle = `rgba(0, 255, 136, ${(0.18 * (1 - dp / 130)).toFixed(3)})`;
+
+                            ctx.strokeStyle =
+                                `rgba(0, 255, 136, ${(0.18 * (1 - dp / 130)).toFixed(3)})`;
+
                             ctx.lineWidth = 0.7;
                             ctx.stroke();
                         }
@@ -438,9 +530,9 @@
                 }
             }
 
-            // Draw sky lanterns (finalvalley mode)
             for (let i = this.lanterns.length - 1; i >= 0; i--) {
                 const l = this.lanterns[i];
+
                 l.wobble += 0.025;
                 l.x += l.vx + Math.sin(l.wobble) * 0.25;
                 l.y += l.vy;
@@ -455,23 +547,34 @@
                     }
                 }
 
-                // Glow aura
-                const grad = ctx.createRadialGradient(l.x, l.y, 1, l.x, l.y, l.size * 2.6);
+                const grad = ctx.createRadialGradient(
+                    l.x, l.y, 1,
+                    l.x, l.y, l.size * 2.6
+                );
+
                 grad.addColorStop(0, `rgba(255, 220, 120, ${0.42 * l.alpha})`);
                 grad.addColorStop(0.5, `rgba(212, 175, 55, ${0.14 * l.alpha})`);
                 grad.addColorStop(1, "rgba(212, 175, 55, 0)");
+
                 ctx.fillStyle = grad;
                 ctx.beginPath();
                 ctx.arc(l.x, l.y, l.size * 2.6, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Lantern body
-                ctx.fillStyle = l.highlight ? "rgba(244, 211, 110, 0.85)" : "rgba(212, 175, 55, 0.65)";
+                ctx.fillStyle = l.highlight
+                    ? "rgba(244, 211, 110, 0.85)"
+                    : "rgba(212, 175, 55, 0.65)";
+
                 ctx.beginPath();
-                ctx.roundRect(l.x - l.size * 0.45, l.y - l.size * 0.65, l.size * 0.9, l.size * 1.15, 3);
+                ctx.roundRect(
+                    l.x - l.size * 0.45,
+                    l.y - l.size * 0.65,
+                    l.size * 0.9,
+                    l.size * 1.15,
+                    3
+                );
                 ctx.fill();
 
-                // Inner flame core
                 ctx.fillStyle = "#fff6cc";
                 ctx.beginPath();
                 ctx.arc(l.x, l.y + l.size * 0.25, l.size * 0.16, 0, Math.PI * 2);
@@ -485,18 +588,20 @@
                 }
             }
 
-            // Burst particles
             for (let i = this.bursts.length - 1; i >= 0; i--) {
                 const b = this.bursts[i];
+
                 b.x += b.vx;
                 b.y += b.vy;
                 b.vx *= 0.96;
                 b.vy *= 0.96;
                 b.life -= b.decay;
+
                 if (b.life <= 0) {
                     this.bursts.splice(i, 1);
                     continue;
                 }
+
                 ctx.beginPath();
                 ctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
                 ctx.fillStyle = `rgba(${b.color}, ${b.life.toFixed(2)})`;
@@ -508,40 +613,56 @@
     };
 
     /* ---------------- SPARKS SYSTEM ---------------- */
+
     const Sparks = {
         collect(id, label) {
             if (!state.sparks.includes(id)) {
                 state.sparks.push(id);
                 saveState(state);
                 Sound.play("spark");
-                showToast(`✦ Memory Spark Unlocked: ${label} (${state.sparks.length}/${ALL_SPARKS.length})`, "emerald");
+
+                showToast(
+                    `✦ Memory Spark Unlocked: ${label} (${state.sparks.length}/${ALL_SPARKS.length})`,
+                    "emerald"
+                );
+
                 this.updateBadge();
                 return true;
             }
+
             return false;
         },
 
         updateBadge() {
             const countEl = document.getElementById("hud-sparks-count");
+
             if (countEl) {
-                countEl.textContent = `${state.sparks.length}/${ALL_SPARKS.length}`;
+                countEl.textContent =
+                    `${state.sparks.length}/${ALL_SPARKS.length}`;
             }
         },
 
         openModal() {
             Sound.play("chime");
+
             let modal = document.getElementById("sparks-modal");
+
             if (!modal) {
                 modal = document.createElement("div");
                 modal.id = "sparks-modal";
+
                 modal.addEventListener("click", (e) => {
-                    if (e.target === modal) modal.classList.remove("open");
+                    if (e.target === modal) {
+                        modal.classList.remove("open");
+                    }
                 });
+
                 document.body.appendChild(modal);
             }
 
             const itemsHtml = ALL_SPARKS.map((sp) => {
                 const found = state.sparks.includes(sp.id);
+
                 return `
                     <div class="spark-item ${found ? "found" : ""}">
                         <div>
@@ -569,7 +690,9 @@
                     <button class="sparks-close" id="sparks-close-btn">CLOSE</button>
                 </div>
             `;
+
             modal.classList.add("open");
+
             document.getElementById("sparks-close-btn").onclick = () => {
                 modal.classList.remove("open");
             };
@@ -577,12 +700,16 @@
     };
 
     /* ---------------- HUD & TRANSITION CURTAIN ---------------- */
+
     function injectCurtain(crestText = "ONE LAST CHAPTER • 2027") {
         if (document.getElementById("journey-curtain")) return;
+
         const curtain = document.createElement("div");
         curtain.id = "journey-curtain";
         curtain.innerHTML = `<div class="curtain-crest">${crestText}</div>`;
+
         document.body.appendChild(curtain);
+
         requestAnimationFrame(() => {
             setTimeout(() => curtain.classList.add("revealed"), 40);
         });
@@ -602,12 +729,23 @@
         const stepsHtml = CHAPTERS.map((ch) => {
             const isCurrent = ch.key === currentPage;
             const isUnlocked = state.unlocked.includes(ch.key);
-            const cls = isCurrent ? "current" : (isUnlocked ? "unlocked" : "locked");
+
+            const cls = isCurrent
+                ? "current"
+                : (isUnlocked ? "unlocked" : "locked");
+
             const href = isUnlocked && !isCurrent ? ch.url : "#";
+
             const clickAttr = isUnlocked && !isCurrent
                 ? `onclick="event.preventDefault(); Journey.navigate('${ch.url}')"`
                 : `onclick="event.preventDefault()"`;
-            return `<a class="chapter-step ${cls}" href="${href}" title="Chapter ${ch.num}: ${ch.title}" ${clickAttr}>${ch.num}</a>`;
+
+            return `
+                <a class="chapter-step ${cls}"
+                   href="${href}"
+                   title="Chapter ${ch.num}: ${ch.title}"
+                   ${clickAttr}>${ch.num}</a>
+            `;
         }).join("");
 
         hud.innerHTML = `
@@ -615,13 +753,17 @@
                 <div class="chapter-trail" aria-label="Journey chapters">
                     ${stepsHtml}
                 </div>
-                ${state.selectedName ? `<span id="hud-name-badge" class="hud-pill" title="Your selected Class of 2027 name">✦ ${state.selectedName.toUpperCase()}</span>` : ""}
+                ${state.selectedName
+                    ? `<span id="hud-name-badge" class="hud-pill" title="Your selected Class of 2027 name">✦ ${state.selectedName.toUpperCase()}</span>`
+                    : ""}
             </div>
+
             <div class="hud-group">
                 <button type="button" class="hud-pill emerald" id="hud-sparks-btn" title="View collected Memory Sparks">
                     <span class="hud-dot"></span>
                     <span>SPARKS <strong id="hud-sparks-count">${state.sparks.length}/${ALL_SPARKS.length}</strong></span>
                 </button>
+
                 <button type="button" class="hud-pill ${state.soundOn ? "playing" : ""}" id="hud-sound-btn" title="Toggle interactive chimes">
                     <span class="sound-bars"><span></span><span></span><span></span></span>
                     <span class="sound-label">${state.soundOn ? "SOUND ON" : "MUTED"}</span>
@@ -652,30 +794,38 @@
                 halo.style.left = e.clientX + "px";
                 halo.style.top = e.clientY + "px";
                 halo.classList.add("active");
-                const target = e.target.closest("button, a, .interactive-card");
+
+                const target = e.target.closest(
+                    "button, a, .interactive-card"
+                );
+
                 halo.classList.toggle("hovering", !!target);
             }
         });
 
-        // Subtle click/tap ripple everywhere
         document.addEventListener("pointerdown", (e) => {
             if (e.target.closest(".journey-hud, #sparks-modal")) return;
+
             const ripple = document.createElement("div");
             ripple.className = "click-ripple";
             ripple.style.left = e.clientX + "px";
             ripple.style.top = e.clientY + "px";
+
             document.body.appendChild(ripple);
             setTimeout(() => ripple.remove(), 720);
         });
 
-        // Magnetic pull for buttons marked .magnetic-btn
         document.querySelectorAll(".magnetic-btn").forEach((btn) => {
             btn.addEventListener("mousemove", (e) => {
                 const rect = btn.getBoundingClientRect();
+
                 const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.22;
                 const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
-                btn.style.transform = `translate(${dx}px, ${dy}px) scale(1.04)`;
+
+                btn.style.transform =
+                    `translate(${dx}px, ${dy}px) scale(1.04)`;
             });
+
             btn.addEventListener("mouseleave", () => {
                 btn.style.transform = "";
             });
@@ -684,21 +834,30 @@
 
     function navigate(url, delayMs = 380, loaderText = null) {
         const curtain = document.getElementById("journey-curtain");
+
         Sound.play("chime");
+
         if (curtain) {
             const crest = curtain.querySelector(".curtain-crest");
+
             if (crest) {
-                crest.textContent = loaderText || (url.includes("chat.html") ? "BE IN TOUCH • 2027" : "ONE LAST CHAPTER • 2027");
+                crest.textContent = loaderText ||
+                    (url.includes("chat.html")
+                        ? "BE IN TOUCH • 2027"
+                        : "ONE LAST CHAPTER • 2027");
             }
+
             curtain.classList.remove("revealed");
             curtain.classList.add("leaving");
         }
+
         setTimeout(() => {
             window.location.href = url;
         }, delayMs);
     }
 
     /* ---------------- FIREBASE DB BRIDGE ---------------- */
+
     const DB = {
         ready: false,
         failed: false,
@@ -711,18 +870,32 @@
                 .then((mod) => {
                     this.mod = mod;
                     this.ready = true;
+
                     this.queue.forEach((fn) => {
-                        try { fn(mod); } catch (e) {}
+                        try {
+                            fn(mod);
+                        } catch (e) {}
                     });
+
                     this.queue = [];
                 })
                 .catch((err) => {
                     this.failed = true;
-                    this.failReason = err && err.message ? err.message : "offline";
-                    console.info("[Journey] Running in local/socket mode:", this.failReason);
+                    this.failReason = err && err.message
+                        ? err.message
+                        : "offline";
+
+                    console.info(
+                        "[Journey] Running in local/socket mode:",
+                        this.failReason
+                    );
+
                     this.queue.forEach((fn) => {
-                        try { fn(null, this.failReason); } catch (e) {}
+                        try {
+                            fn(null, this.failReason);
+                        } catch (e) {}
                     });
+
                     this.queue = [];
                 });
         },
@@ -738,106 +911,225 @@
         },
 
         subscribeStats(cb) {
-            this.onReady((mod) => { if (mod) mod.subscribeStats(cb); });
+            this.onReady((mod) => {
+                if (mod) mod.subscribeStats(cb);
+            });
         },
+
         incrementStar(name) {
-            this.onReady((mod) => { if (mod) mod.incrementStar(name).catch((e) => console.warn("[DB]", e)); });
+            this.onReady((mod) => {
+                if (mod) {
+                    mod.incrementStar(name).catch((e) => console.warn("[DB]", e));
+                }
+            });
         },
+
         incrementReaction(photoIdx) {
-            this.onReady((mod) => { if (mod) mod.incrementReaction(photoIdx).catch((e) => console.warn("[DB]", e)); });
+            this.onReady((mod) => {
+                if (mod) {
+                    mod.incrementReaction(photoIdx).catch((e) => console.warn("[DB]", e));
+                }
+            });
         },
+
         incrementResonance(paragraphIdx) {
-            this.onReady((mod) => { if (mod) mod.incrementResonance(paragraphIdx).catch((e) => console.warn("[DB]", e)); });
+            this.onReady((mod) => {
+                if (mod) {
+                    mod.incrementResonance(paragraphIdx).catch((e) => console.warn("[DB]", e));
+                }
+            });
         },
+
         subscribeLanterns(cb) {
-            this.onReady((mod) => { if (mod) mod.subscribeLanterns(cb); });
+            this.onReady((mod) => {
+                if (mod) mod.subscribeLanterns(cb);
+            });
         },
+
         addLantern(text, author) {
-            this.onReady((mod) => { if (mod) mod.addLantern(text, author).catch((e) => console.warn("[DB]", e)); });
+            this.onReady((mod) => {
+                if (mod) {
+                    mod.addLantern(text, author).catch((e) => console.warn("[DB]", e));
+                }
+            });
         },
+
         subscribePolaroidNotes(cb) {
-            this.onReady((mod) => { if (mod) mod.subscribePolaroidNotes(cb); });
+            this.onReady((mod) => {
+                if (mod) mod.subscribePolaroidNotes(cb);
+            });
         },
+
         addPolaroidNote(photoIdx, text, author) {
-            this.onReady((mod) => { if (mod) mod.addPolaroidNote(photoIdx, text, author).catch((e) => console.warn("[DB]", e)); });
+            this.onReady((mod) => {
+                if (mod) {
+                    mod.addPolaroidNote(
+                        photoIdx,
+                        text,
+                        author,
+                        getPolaroidOwnerId()
+                    ).catch((e) => console.warn("[DB]", e));
+                }
+            });
         },
+
+        deletePolaroidNote(noteId) {
+            return new Promise((resolve) => {
+                this.onReady((mod, err) => {
+                    if (!mod) {
+                        resolve({
+                            ok: false,
+                            error: err || "unavailable"
+                        });
+                        return;
+                    }
+
+                    mod.deletePolaroidNote(
+                        noteId,
+                        getPolaroidOwnerId()
+                    )
+                    .then((result) => resolve(result))
+                    .catch((e) => {
+                        console.warn("[DB] Note delete failed:", e);
+
+                        resolve({
+                            ok: false,
+                            error: e.code || e.message || "delete-failed"
+                        });
+                    });
+                });
+            });
+        },
+
         subscribeChat(cb, onErr) {
             this.onReady((mod, err) => {
                 if (!mod) {
-                    if (typeof onErr === "function") onErr(err || "unavailable");
+                    if (typeof onErr === "function") {
+                        onErr(err || "unavailable");
+                    }
                     return;
                 }
+
                 mod.subscribeChat(cb, onErr);
             });
         },
+
         sendChatMessage(text, author, clientMsgId) {
             return new Promise((resolve) => {
                 this.onReady((mod, err) => {
                     if (!mod) {
-                        resolve({ ok: false, error: err || "unavailable" });
+                        resolve({
+                            ok: false,
+                            error: err || "unavailable"
+                        });
                         return;
                     }
+
                     mod.sendChatMessage(text, author, clientMsgId)
                         .then(() => resolve({ ok: true }))
                         .catch((e) => {
-                            const code = e && (e.code || e.message) ? (e.code || e.message) : "write-failed";
+                            const code = e && (e.code || e.message)
+                                ? (e.code || e.message)
+                                : "write-failed";
+
                             console.warn("[DB]", code);
-                            resolve({ ok: false, error: code });
+
+                            resolve({
+                                ok: false,
+                                error: code
+                            });
                         });
                 });
             });
         },
+
         heartbeatPresence(clientId, name) {
-            this.onReady((mod) => { if (mod) mod.heartbeatPresence(clientId, name).catch(() => {}); });
+            this.onReady((mod) => {
+                if (mod) {
+                    mod.heartbeatPresence(clientId, name).catch(() => {});
+                }
+            });
         },
+
         subscribePresence(cb, onErr) {
             this.onReady((mod, err) => {
                 if (!mod) {
-                    if (typeof onErr === "function") onErr(err || "unavailable");
+                    if (typeof onErr === "function") {
+                        onErr(err || "unavailable");
+                    }
                     return;
                 }
+
                 mod.subscribePresence(cb, onErr);
             });
         },
+
         subscribeContacts(cb, onErr) {
             this.onReady((mod, err) => {
                 if (!mod) {
-                    if (typeof onErr === "function") onErr(err || "unavailable");
+                    if (typeof onErr === "function") {
+                        onErr(err || "unavailable");
+                    }
                     return;
                 }
+
                 mod.subscribeContacts(cb, onErr);
             });
         },
+
         saveContact(contact) {
             return new Promise((resolve) => {
                 this.onReady((mod, err) => {
                     if (!mod) {
-                        resolve({ ok: false, error: err || "unavailable" });
+                        resolve({
+                            ok: false,
+                            error: err || "unavailable"
+                        });
                         return;
                     }
+
                     mod.saveContact(contact)
                         .then((r) => resolve(r || { ok: true }))
                         .catch((e) => {
-                            const code = e && (e.code || e.message) ? (e.code || e.message) : "write-failed";
+                            const code = e && (e.code || e.message)
+                                ? (e.code || e.message)
+                                : "write-failed";
+
                             console.warn("[DB]", code);
-                            resolve({ ok: false, error: code });
+
+                            resolve({
+                                ok: false,
+                                error: code
+                            });
                         });
                 });
             });
         },
+
         deleteContact(idOrName) {
             return new Promise((resolve) => {
                 this.onReady((mod, err) => {
                     if (!mod) {
-                        resolve({ ok: false, error: err || "unavailable" });
+                        resolve({
+                            ok: false,
+                            error: err || "unavailable"
+                        });
                         return;
                     }
+
                     mod.deleteContact(idOrName)
                         .then((r) => resolve(r || { ok: true }))
                         .catch((e) => {
-                            const code = e && (e.code || e.message) ? (e.code || e.message) : "delete-failed";
+                            const code = e && (e.code || e.message)
+                                ? (e.code || e.message)
+                                : "delete-failed";
+
                             console.warn("[DB]", code);
-                            resolve({ ok: false, error: code });
+
+                            resolve({
+                                ok: false,
+                                error: code
+                            });
                         });
                 });
             });
@@ -845,6 +1137,7 @@
     };
 
     /* ---------------- LIVE ROOM SOCKET + BROADCAST ---------------- */
+
     const RoomSocket = {
         ws: null,
         bc: null,
@@ -854,30 +1147,46 @@
         attempts: 0,
 
         connect() {
-            // Instant cross-tab broadcast channel
             if (!this.bc && typeof BroadcastChannel !== "undefined") {
                 try {
                     this.bc = new BroadcastChannel("olc_2027_room");
+
                     this.bc.onmessage = (e) => {
                         if (e && e.data) this.emit(e.data);
                     };
                 } catch (e) {}
             }
 
-            if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
-                return;
-            }
-            const host = window.location.hostname || "";
-            const isLocal = host === "localhost" || host === "127.0.0.1";
-            if (!window.CHAT_SOCKET_URL && !isLocal) {
-                return;
-            }
-            if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
+            if (
+                window.location.protocol !== "http:" &&
+                window.location.protocol !== "https:"
+            ) {
                 return;
             }
 
-            const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-            const targetUrl = window.CHAT_SOCKET_URL || `${proto}//${window.location.host}/ws`;
+            const host = window.location.hostname || "";
+            const isLocal = host === "localhost" || host === "127.0.0.1";
+
+            if (!window.CHAT_SOCKET_URL && !isLocal) {
+                return;
+            }
+
+            if (
+                this.ws &&
+                (
+                    this.ws.readyState === WebSocket.OPEN ||
+                    this.ws.readyState === WebSocket.CONNECTING
+                )
+            ) {
+                return;
+            }
+
+            const proto = window.location.protocol === "https:"
+                ? "wss:"
+                : "ws:";
+
+            const targetUrl = window.CHAT_SOCKET_URL ||
+                `${proto}//${window.location.host}/ws`;
 
             try {
                 const ws = new WebSocket(targetUrl);
@@ -886,9 +1195,18 @@
                 ws.onopen = () => {
                     this.connected = true;
                     this.attempts = 0;
-                    this.emit({ type: "socket_status", connected: true });
+
+                    this.emit({
+                        type: "socket_status",
+                        connected: true
+                    });
+
                     const me = state.selectedName || "Classmate";
-                    this.send({ type: "hello", name: me });
+
+                    this.send({
+                        type: "hello",
+                        name: me
+                    });
                 };
 
                 ws.onmessage = (event) => {
@@ -901,20 +1219,26 @@
                 ws.onclose = () => {
                     const wasConnected = this.connected;
                     this.connected = false;
+
                     if (wasConnected) {
-                        this.emit({ type: "socket_status", connected: false });
+                        this.emit({
+                            type: "socket_status",
+                            connected: false
+                        });
                     }
-                    // Retry gently only if previously connected or fewer than 2 initial tries
+
                     if (wasConnected || this.attempts < 1) {
                         this.attempts++;
                         clearTimeout(this.reconnectTimer);
-                        this.reconnectTimer = setTimeout(() => this.connect(), 4000);
+
+                        this.reconnectTimer = setTimeout(
+                            () => this.connect(),
+                            4000
+                        );
                     }
                 };
 
-                ws.onerror = () => {
-                    // Handled cleanly by onclose
-                };
+                ws.onerror = () => {};
             } catch (e) {}
         },
 
@@ -924,44 +1248,68 @@
 
         emit(payload) {
             this.listeners.forEach((fn) => {
-                try { fn(payload); } catch (e) {}
+                try {
+                    fn(payload);
+                } catch (e) {}
             });
         },
 
         send(payload) {
-            if (this.bc && (payload.type === "chat" || payload.type === "contact" || payload.type === "contact_delete")) {
-                try { this.bc.postMessage(payload); } catch (e) {}
+            if (
+                this.bc &&
+                (
+                    payload.type === "chat" ||
+                    payload.type === "contact" ||
+                    payload.type === "contact_delete"
+                )
+            ) {
+                try {
+                    this.bc.postMessage(payload);
+                } catch (e) {}
             }
+
             if (this.ws && this.ws.readyState === WebSocket.OPEN) {
                 try {
                     this.ws.send(JSON.stringify(payload));
                     return true;
                 } catch (e) {}
             }
+
             return false;
         }
     };
 
     /* ---------------- PUBLIC API ---------------- */
+
     window.Journey = {
         init(options = {}) {
             const page = options.page || "index";
             const canvasMode = options.canvasMode || "constellation";
 
-            injectCurtain(options.loaderText || (page === "chat" ? "BE IN TOUCH • 2027" : "ONE LAST CHAPTER • 2027"));
+            injectCurtain(
+                options.loaderText ||
+                (page === "chat"
+                    ? "BE IN TOUCH • 2027"
+                    : "ONE LAST CHAPTER • 2027")
+            );
+
             CanvasFX.init(canvasMode);
             injectHUD(page);
             setupPointerEffects();
             DB.init();
 
-            // Expose live HUD name update
             this.refreshHUDName();
         },
 
         refreshHUDName() {
-            const group = document.querySelector(".journey-hud .hud-group");
+            const group = document.querySelector(
+                ".journey-hud .hud-group"
+            );
+
             if (!group) return;
+
             let badge = document.getElementById("hud-name-badge");
+
             if (state.selectedName) {
                 if (!badge) {
                     badge = document.createElement("span");
@@ -969,6 +1317,7 @@
                     badge.className = "hud-pill";
                     group.appendChild(badge);
                 }
+
                 badge.textContent = `✦ ${state.selectedName.toUpperCase()}`;
             } else if (badge) {
                 badge.remove();
@@ -979,17 +1328,31 @@
         sparks: Sparks,
         db: DB,
         socket: RoomSocket,
+
         fx: {
-            burst: (x, y, count, palette) => CanvasFX.burst(x, y, count, palette),
+            burst: (x, y, count, palette) =>
+                CanvasFX.burst(x, y, count, palette),
+
             floatText,
-            launchLantern: (text, x) => CanvasFX.launchLantern(text, x),
-            syncLanterns: (items) => CanvasFX.syncLanterns(items)
+
+            launchLantern: (text, x) =>
+                CanvasFX.launchLantern(text, x),
+
+            syncLanterns: (items) =>
+                CanvasFX.syncLanterns(items)
         },
+
         toast: showToast,
         navigate,
+
+        getPolaroidOwnerId() {
+            return getPolaroidOwnerId();
+        },
+
         getState() {
             return state;
         },
+
         updateState(patch) {
             state = Object.assign({}, state, patch);
             saveState(state);
