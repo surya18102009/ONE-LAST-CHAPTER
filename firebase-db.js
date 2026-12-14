@@ -26,7 +26,7 @@ import {
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 const firebaseConfig = {
-    apiKey: "AIzaSyAS-llSFi3FMzJdYntT94MjO6-F_NJZySE",
+    apiKey: "AIzaSyAS-llSFi3FMzJdYntT94MjO6-F_NZJySE",
     authDomain: "my-first-app-8a953.firebaseapp.com",
     projectId: "my-first-app-8a953",
     storageBucket: "my-first-app-8a953.firebasestorage.app",
@@ -38,7 +38,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// Optional Analytics (safe under ad-blockers)
+// Optional Analytics
 isAnalyticsSupported()
     .then((yes) => {
         if (yes) getAnalytics(app);
@@ -208,6 +208,8 @@ export async function addPolaroidNote(
     });
 }
 
+/* ---------------- DELETE POLAROID NOTE ---------------- */
+
 export async function deletePolaroidNote(noteId, ownerId) {
     const cleanId = String(noteId || "").trim();
     const cleanOwnerId = String(ownerId || "").trim();
@@ -219,30 +221,51 @@ export async function deletePolaroidNote(noteId, ownerId) {
         };
     }
 
-    const noteRef = doc(db, "polaroidNotes", cleanId);
-    const noteSnap = await getDoc(noteRef);
+    try {
+        const noteRef = doc(db, "polaroidNotes", cleanId);
 
-    if (!noteSnap.exists()) {
+        const noteSnap = await getDoc(noteRef);
+
+        if (!noteSnap.exists()) {
+            return {
+                ok: false,
+                error: "not-found"
+            };
+        }
+
+        const noteData = noteSnap.data();
+
+        if (noteData.ownerId !== cleanOwnerId) {
+            return {
+                ok: false,
+                error: "not-owner"
+            };
+        }
+
+        await deleteDoc(noteRef);
+
+        // Verify deletion
+        const verifySnap = await getDoc(noteRef);
+
+        if (verifySnap.exists()) {
+            return {
+                ok: false,
+                error: "delete-not-confirmed"
+            };
+        }
+
+        return {
+            ok: true
+        };
+
+    } catch (error) {
+        console.error("[Firebase] Delete note failed:", error);
+
         return {
             ok: false,
-            error: "not-found"
+            error: error.code || error.message || "delete-failed"
         };
     }
-
-    const noteData = noteSnap.data();
-
-    if (noteData.ownerId !== cleanOwnerId) {
-        return {
-            ok: false,
-            error: "not-owner"
-        };
-    }
-
-    await deleteDoc(noteRef);
-
-    return {
-        ok: true
-    };
 }
 
 /* ---------------- SINGLE-ROOM LIVE CHAT (1-WEEK RETENTION) ---------------- */
