@@ -153,8 +153,8 @@ export async function addLantern(text, author = "") {
 
 /* ---------------- POLAROID NOTES ---------------- */
 
-// Subscribe only to active notes.
-// Deleted notes stay in Firebase but are not sent to the UI.
+// Subscribe to notes.
+// Old soft-deleted notes are hidden from the UI.
 
 export function subscribePolaroidNotes(callback, maxItems = 60) {
     const q = query(
@@ -171,7 +171,6 @@ export function subscribePolaroidNotes(callback, maxItems = 60) {
             snap.forEach((d) => {
                 const data = d.data();
 
-                // Hide soft-deleted notes
                 if (
                     data.deleted === true ||
                     data.status === "deleted"
@@ -211,20 +210,40 @@ export async function addPolaroidNote(
     const cleanAuthor = String(author || "").trim().slice(0, 30) || "Class of 2027";
     const cleanOwnerId = String(ownerId || "").trim();
 
-    if (!cleanText || !cleanOwnerId) return;
+    if (!cleanText || !cleanOwnerId) {
+        return {
+            ok: false,
+            error: "invalid-data"
+        };
+    }
 
-    await addDoc(NOTES_COL, {
-        photoIdx: Number(photoIdx),
-        text: cleanText,
-        author: cleanAuthor,
-        ownerId: cleanOwnerId,
-        deleted: false,
-        status: "active",
-        createdAt: serverTimestamp()
-    });
+    try {
+        const noteRef = await addDoc(NOTES_COL, {
+            photoIdx: Number(photoIdx),
+            text: cleanText,
+            author: cleanAuthor,
+            ownerId: cleanOwnerId,
+            deleted: false,
+            status: "active",
+            createdAt: serverTimestamp()
+        });
+
+        return {
+            ok: true,
+            id: noteRef.id
+        };
+
+    } catch (error) {
+        console.error("[Firebase] Add note failed:", error);
+
+        return {
+            ok: false,
+            error: error.code || error.message || "save-failed"
+        };
+    }
 }
 
-// Soft delete an existing memory note
+// PERMANENTLY DELETE a memory note from Firestore
 
 export async function deletePolaroidNote(noteId, ownerId) {
     const cleanId = String(noteId || "").trim();
@@ -250,6 +269,7 @@ export async function deletePolaroidNote(noteId, ownerId) {
 
         const noteData = noteSnap.data();
 
+        // Verify original owner
         if (noteData.ownerId !== cleanOwnerId) {
             return {
                 ok: false,
@@ -257,32 +277,18 @@ export async function deletePolaroidNote(noteId, ownerId) {
             };
         }
 
-        if (
-            noteData.deleted === true ||
-            noteData.status === "deleted"
-        ) {
-            return {
-                ok: true,
-                alreadyDeleted: true
-            };
-        }
+        // PERMANENT DELETION
+        await deleteDoc(noteRef);
 
-        await setDoc(
-            noteRef,
-            {
-                deleted: true,
-                status: "deleted",
-                deletedAt: serverTimestamp()
-            },
-            { merge: true }
-        );
+        console.log("[Firebase] Memory permanently deleted:", cleanId);
 
         return {
-            ok: true
+            ok: true,
+            permanentlyDeleted: true
         };
 
     } catch (error) {
-        console.error("[Firebase] Soft delete failed:", error);
+        console.error("[Firebase] Permanent deletion failed:", error);
 
         return {
             ok: false,
