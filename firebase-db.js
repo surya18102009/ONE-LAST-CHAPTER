@@ -38,7 +38,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// Optional Analytics
 isAnalyticsSupported()
     .then((yes) => {
         if (yes) getAnalytics(app);
@@ -153,9 +152,6 @@ export async function addLantern(text, author = "") {
 
 /* ---------------- POLAROID NOTES ---------------- */
 
-// Subscribe to notes.
-// Old soft-deleted notes are hidden from the UI.
-
 export function subscribePolaroidNotes(callback, maxItems = 60) {
     const q = query(
         NOTES_COL,
@@ -198,7 +194,7 @@ export function subscribePolaroidNotes(callback, maxItems = 60) {
     );
 }
 
-// Add a new memory note
+/* ADD NEW MEMORY NOTE */
 
 export async function addPolaroidNote(
     photoIdx,
@@ -243,11 +239,16 @@ export async function addPolaroidNote(
     }
 }
 
-// PERMANENTLY DELETE a memory note from Firestore
+/* DELETE NEW AND LEGACY MEMORY NOTES */
 
-export async function deletePolaroidNote(noteId, ownerId) {
+export async function deletePolaroidNote(
+    noteId,
+    ownerId,
+    legacyAuthor = ""
+) {
     const cleanId = String(noteId || "").trim();
     const cleanOwnerId = String(ownerId || "").trim();
+    const cleanAuthor = String(legacyAuthor || "").trim();
 
     if (!cleanId || !cleanOwnerId) {
         return {
@@ -269,15 +270,22 @@ export async function deletePolaroidNote(noteId, ownerId) {
 
         const noteData = noteSnap.data();
 
-        // Verify original owner
-        if (noteData.ownerId !== cleanOwnerId) {
+        const isOriginalOwner =
+            Boolean(noteData.ownerId) &&
+            noteData.ownerId === cleanOwnerId;
+
+        const isLegacyNote =
+            !noteData.ownerId &&
+            cleanAuthor &&
+            String(noteData.author || "").trim() === cleanAuthor;
+
+        if (!isOriginalOwner && !isLegacyNote) {
             return {
                 ok: false,
                 error: "not-owner"
             };
         }
 
-        // PERMANENT DELETION
         await deleteDoc(noteRef);
 
         console.log("[Firebase] Memory permanently deleted:", cleanId);
@@ -297,7 +305,7 @@ export async function deletePolaroidNote(noteId, ownerId) {
     }
 }
 
-/* ---------------- SINGLE-ROOM LIVE CHAT (1-WEEK RETENTION) ---------------- */
+/* ---------------- SINGLE-ROOM LIVE CHAT ---------------- */
 
 export function subscribeChat(callback, onError = null, maxItems = 150) {
     const weekAgo = Timestamp.fromMillis(Date.now() - ONE_WEEK_MS);
@@ -441,7 +449,7 @@ export function subscribePresence(callback, onError = null) {
     );
 }
 
-/* ---------------- SOCIALS & CONTACT DIRECTORY (PERMANENT) ---------------- */
+/* ---------------- CONTACT DIRECTORY ---------------- */
 
 export function subscribeContacts(callback, onError = null, maxItems = 200) {
     const q = query(
