@@ -3,7 +3,17 @@
    ============================================================ */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-import { getAnalytics, isSupported as isAnalyticsSupported } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
+
+import {
+    getAnalytics,
+    isSupported as isAnalyticsSupported
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
+
+import {
+    getAuth,
+    onAuthStateChanged,
+    signInAnonymously
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
 import {
     getFirestore,
@@ -18,12 +28,17 @@ import {
     limit,
     where,
     deleteDoc,
+    updateDoc,
     Timestamp,
     serverTimestamp,
     increment
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
+
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+
+/* ---------------- FIREBASE CONFIG ---------------- */
 
 const firebaseConfig = {
     apiKey: "AIzaSyAS-llSFi3FMzJdYntT94MjO6-F_NZySE",
@@ -37,6 +52,10 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const auth = getAuth(app);
+
+
+/* ---------------- ANALYTICS ---------------- */
 
 isAnalyticsSupported()
     .then((yes) => {
@@ -44,67 +63,153 @@ isAnalyticsSupported()
     })
     .catch(() => {});
 
+
+/* ---------------- ANONYMOUS AUTHENTICATION ---------------- */
+
+const authReady = new Promise((resolve, reject) => {
+
+    const unsubscribe = onAuthStateChanged(
+        auth,
+
+        async (user) => {
+            unsubscribe();
+
+            if (user) {
+                resolve(user);
+                return;
+            }
+
+            try {
+                const credential = await signInAnonymously(auth);
+                resolve(credential.user);
+
+            } catch (error) {
+                console.error(
+                    "[Firebase] Anonymous authentication failed:",
+                    error
+                );
+
+                reject(error);
+            }
+        },
+
+        (error) => {
+            unsubscribe();
+            reject(error);
+        }
+    );
+
+});
+
+
+export async function getChatOwnerId() {
+    const user = await authReady;
+    return user.uid;
+}
+
+
+/* ---------------- COLLECTIONS ---------------- */
+
 const STATS_DOC_REF = doc(db, "stats", "class2027");
+
 const LANTERNS_COL = collection(db, "lanterns");
 const NOTES_COL = collection(db, "polaroidNotes");
 const CHAT_COL = collection(db, "chatMessages");
 const CONTACTS_COL = collection(db, "contacts");
 const PRESENCE_COL = collection(db, "roomPresence");
 
-/* ---------------- STATS ---------------- */
+
+/* ============================================================
+   STATS
+   ============================================================ */
 
 export function subscribeStats(callback) {
+
     return onSnapshot(
         STATS_DOC_REF,
+
         (snap) => {
-            const data = snap.exists() ? snap.data() : {};
+
+            const data = snap.exists()
+                ? snap.data()
+                : {};
 
             callback({
                 stars: data.stars || {},
                 reactions: data.reactions || {},
                 resonances: data.resonances || {}
             });
+
         },
+
         (err) => {
-            console.warn("[Firebase] Stats listener paused:", err.code || err.message);
+            console.warn(
+                "[Firebase] Stats listener paused:",
+                err.code || err.message
+            );
         }
     );
 }
 
+
 export async function incrementStar(name) {
-    const cleanName = String(name || "").trim().slice(0, 40);
+
+    const cleanName = String(name || "")
+        .trim()
+        .slice(0, 40);
+
     if (!cleanName) return;
 
     await setDoc(
         STATS_DOC_REF,
-        { stars: { [cleanName]: increment(1) } },
+        {
+            stars: {
+                [cleanName]: increment(1)
+            }
+        },
         { merge: true }
     );
 }
 
+
 export async function incrementReaction(photoIdx) {
+
     const key = String(photoIdx);
 
     await setDoc(
         STATS_DOC_REF,
-        { reactions: { [key]: increment(1) } },
+        {
+            reactions: {
+                [key]: increment(1)
+            }
+        },
         { merge: true }
     );
 }
 
+
 export async function incrementResonance(paragraphIdx) {
+
     const key = String(paragraphIdx);
 
     await setDoc(
         STATS_DOC_REF,
-        { resonances: { [key]: increment(1) } },
+        {
+            resonances: {
+                [key]: increment(1)
+            }
+        },
         { merge: true }
     );
 }
 
-/* ---------------- LANTERNS ---------------- */
+
+/* ============================================================
+   LANTERNS
+   ============================================================ */
 
 export function subscribeLanterns(callback, maxItems = 40) {
+
     const q = query(
         LANTERNS_COL,
         orderBy("createdAt", "desc"),
@@ -113,10 +218,13 @@ export function subscribeLanterns(callback, maxItems = 40) {
 
     return onSnapshot(
         q,
+
         (snap) => {
+
             const items = [];
 
             snap.forEach((d) => {
+
                 const data = d.data();
 
                 items.push({
@@ -127,19 +235,32 @@ export function subscribeLanterns(callback, maxItems = 40) {
                         ? data.createdAt.toMillis()
                         : Date.now()
                 });
+
             });
 
             callback(items);
+
         },
+
         (err) => {
-            console.warn("[Firebase] Lanterns listener paused:", err.code || err.message);
+            console.warn(
+                "[Firebase] Lanterns listener paused:",
+                err.code || err.message
+            );
         }
     );
 }
 
+
 export async function addLantern(text, author = "") {
-    const cleanText = String(text || "").trim().slice(0, 40);
-    const cleanAuthor = String(author || "").trim().slice(0, 30);
+
+    const cleanText = String(text || "")
+        .trim()
+        .slice(0, 40);
+
+    const cleanAuthor = String(author || "")
+        .trim()
+        .slice(0, 30);
 
     if (!cleanText) return;
 
@@ -150,9 +271,13 @@ export async function addLantern(text, author = "") {
     });
 }
 
-/* ---------------- POLAROID NOTES ---------------- */
+
+/* ============================================================
+   POLAROID NOTES
+   ============================================================ */
 
 export function subscribePolaroidNotes(callback, maxItems = 60) {
+
     const q = query(
         NOTES_COL,
         orderBy("createdAt", "desc"),
@@ -161,10 +286,13 @@ export function subscribePolaroidNotes(callback, maxItems = 60) {
 
     return onSnapshot(
         q,
+
         (snap) => {
+
             const items = [];
 
             snap.forEach((d) => {
+
                 const data = d.data();
 
                 if (
@@ -184,15 +312,22 @@ export function subscribePolaroidNotes(callback, maxItems = 60) {
                         ? data.createdAt.toMillis()
                         : Date.now()
                 });
+
             });
 
             callback(items);
+
         },
+
         (err) => {
-            console.warn("[Firebase] Notes listener paused:", err.code || err.message);
+            console.warn(
+                "[Firebase] Notes listener paused:",
+                err.code || err.message
+            );
         }
     );
 }
+
 
 /* ADD NEW MEMORY NOTE */
 
@@ -202,8 +337,15 @@ export async function addPolaroidNote(
     author = "",
     ownerId = ""
 ) {
-    const cleanText = String(text || "").trim().slice(0, 240);
-    const cleanAuthor = String(author || "").trim().slice(0, 30) || "Class of 2027";
+
+    const cleanText = String(text || "")
+        .trim()
+        .slice(0, 240);
+
+    const cleanAuthor = String(author || "")
+        .trim()
+        .slice(0, 30) || "Class of 2027";
+
     const cleanOwnerId = String(ownerId || "").trim();
 
     if (!cleanText || !cleanOwnerId) {
@@ -214,6 +356,7 @@ export async function addPolaroidNote(
     }
 
     try {
+
         const noteRef = await addDoc(NOTES_COL, {
             photoIdx: Number(photoIdx),
             text: cleanText,
@@ -230,7 +373,11 @@ export async function addPolaroidNote(
         };
 
     } catch (error) {
-        console.error("[Firebase] Add note failed:", error);
+
+        console.error(
+            "[Firebase] Add note failed:",
+            error
+        );
 
         return {
             ok: false,
@@ -239,13 +386,15 @@ export async function addPolaroidNote(
     }
 }
 
-/* DELETE NEW AND LEGACY MEMORY NOTES */
+
+/* DELETE MEMORY NOTES */
 
 export async function deletePolaroidNote(
     noteId,
     ownerId,
     legacyAuthor = ""
 ) {
+
     const cleanId = String(noteId || "").trim();
     const cleanOwnerId = String(ownerId || "").trim();
     const cleanAuthor = String(legacyAuthor || "").trim();
@@ -258,6 +407,7 @@ export async function deletePolaroidNote(
     }
 
     try {
+
         const noteRef = doc(db, "polaroidNotes", cleanId);
         const noteSnap = await getDoc(noteRef);
 
@@ -288,7 +438,10 @@ export async function deletePolaroidNote(
 
         await deleteDoc(noteRef);
 
-        console.log("[Firebase] Memory permanently deleted:", cleanId);
+        console.log(
+            "[Firebase] Memory permanently deleted:",
+            cleanId
+        );
 
         return {
             ok: true,
@@ -296,7 +449,11 @@ export async function deletePolaroidNote(
         };
 
     } catch (error) {
-        console.error("[Firebase] Permanent deletion failed:", error);
+
+        console.error(
+            "[Firebase] Permanent deletion failed:",
+            error
+        );
 
         return {
             ok: false,
@@ -305,10 +462,20 @@ export async function deletePolaroidNote(
     }
 }
 
-/* ---------------- SINGLE-ROOM LIVE CHAT ---------------- */
 
-export function subscribeChat(callback, onError = null, maxItems = 150) {
-    const weekAgo = Timestamp.fromMillis(Date.now() - ONE_WEEK_MS);
+/* ============================================================
+   SINGLE-ROOM LIVE CHAT
+   ============================================================ */
+
+export function subscribeChat(
+    callback,
+    onError = null,
+    maxItems = 150
+) {
+
+    const weekAgo = Timestamp.fromMillis(
+        Date.now() - ONE_WEEK_MS
+    );
 
     const q = query(
         CHAT_COL,
@@ -320,11 +487,14 @@ export function subscribeChat(callback, onError = null, maxItems = 150) {
     return onSnapshot(
         q,
         { includeMetadataChanges: true },
+
         (snap) => {
+
             const cutoff = Date.now() - ONE_WEEK_MS;
             const items = [];
 
             snap.forEach((d) => {
+
                 const data = d.data();
 
                 const ts = data.createdAt
@@ -337,31 +507,64 @@ export function subscribeChat(callback, onError = null, maxItems = 150) {
                 }
 
                 items.push({
+
                     id: d.id,
+
                     clientMsgId: data.clientMsgId || "",
+
                     text: String(data.text || ""),
+
                     author: String(data.author || "Classmate"),
+
+                    ownerId: String(data.ownerId || ""),
+
+                    edited: data.edited === true,
+
                     createdAt: ts,
+
                     pending: d.metadata.hasPendingWrites
+
                 });
+
             });
 
             items.sort((a, b) => a.createdAt - b.createdAt);
+
             callback(items);
+
         },
+
         (err) => {
-            console.warn("[Firebase] Chat listener error:", err.code || err.message);
+
+            console.warn(
+                "[Firebase] Chat listener error:",
+                err.code || err.message
+            );
 
             if (typeof onError === "function") {
                 onError(err.code || err.message || "unavailable");
             }
+
         }
     );
 }
 
-export async function sendChatMessage(text, author = "", clientMsgId = "") {
-    const cleanText = String(text || "").trim().slice(0, 500);
-    const cleanAuthor = String(author || "").trim().slice(0, 30) || "Classmate";
+
+/* SEND CHAT MESSAGE */
+
+export async function sendChatMessage(
+    text,
+    author = "",
+    clientMsgId = ""
+) {
+
+    const cleanText = String(text || "")
+        .trim()
+        .slice(0, 500);
+
+    const cleanAuthor = String(author || "")
+        .trim()
+        .slice(0, 30) || "Classmate";
 
     if (!cleanText) {
         return {
@@ -370,25 +573,204 @@ export async function sendChatMessage(text, author = "", clientMsgId = "") {
         };
     }
 
-    const now = Date.now();
+    try {
 
-    await addDoc(CHAT_COL, {
-        text: cleanText,
-        author: cleanAuthor,
-        clientMsgId: String(clientMsgId || "").slice(0, 48),
-        clientTs: now,
-        createdAt: serverTimestamp(),
-        expiresAt: Timestamp.fromMillis(now + ONE_WEEK_MS)
-    });
+        const user = await authReady;
 
-    return {
-        ok: true
-    };
+        const now = Date.now();
+
+        await addDoc(CHAT_COL, {
+
+            text: cleanText,
+
+            author: cleanAuthor,
+
+            ownerId: user.uid,
+
+            clientMsgId: String(clientMsgId || "").slice(0, 48),
+
+            clientTs: now,
+
+            createdAt: serverTimestamp(),
+
+            expiresAt: Timestamp.fromMillis(
+                now + ONE_WEEK_MS
+            ),
+
+            edited: false
+
+        });
+
+        return {
+            ok: true
+        };
+
+    } catch (error) {
+
+        console.error(
+            "[Firebase] Send message failed:",
+            error
+        );
+
+        return {
+            ok: false,
+            error: error.code || error.message || "send-failed"
+        };
+    }
 }
 
-/* ---------------- LIVE ROOM PRESENCE ---------------- */
+
+/* EDIT OWN CHAT MESSAGE */
+
+export async function editChatMessage(
+    messageId,
+    newText
+) {
+
+    const cleanId = String(messageId || "").trim();
+
+    const cleanText = String(newText || "")
+        .trim()
+        .slice(0, 500);
+
+    if (!cleanId || !cleanText) {
+        return {
+            ok: false,
+            error: "invalid-data"
+        };
+    }
+
+    try {
+
+        const user = await authReady;
+
+        const messageRef = doc(
+            db,
+            "chatMessages",
+            cleanId
+        );
+
+        const messageSnap = await getDoc(messageRef);
+
+        if (!messageSnap.exists()) {
+            return {
+                ok: false,
+                error: "not-found"
+            };
+        }
+
+        const data = messageSnap.data();
+
+        if (data.ownerId !== user.uid) {
+            return {
+                ok: false,
+                error: "not-owner"
+            };
+        }
+
+        await updateDoc(messageRef, {
+
+            text: cleanText,
+
+            edited: true,
+
+            updatedAt: serverTimestamp()
+
+        });
+
+        return {
+            ok: true
+        };
+
+    } catch (error) {
+
+        console.error(
+            "[Firebase] Edit message failed:",
+            error
+        );
+
+        return {
+            ok: false,
+            error: error.code || error.message || "edit-failed"
+        };
+    }
+}
+
+
+/* PERMANENTLY UNSEND OWN CHAT MESSAGE */
+
+export async function deleteChatMessage(messageId) {
+
+    const cleanId = String(messageId || "").trim();
+
+    if (!cleanId) {
+        return {
+            ok: false,
+            error: "invalid-id"
+        };
+    }
+
+    try {
+
+        const user = await authReady;
+
+        const messageRef = doc(
+            db,
+            "chatMessages",
+            cleanId
+        );
+
+        const messageSnap = await getDoc(messageRef);
+
+        if (!messageSnap.exists()) {
+            return {
+                ok: false,
+                error: "not-found"
+            };
+        }
+
+        const data = messageSnap.data();
+
+        if (data.ownerId !== user.uid) {
+            return {
+                ok: false,
+                error: "not-owner"
+            };
+        }
+
+        await deleteDoc(messageRef);
+
+        console.log(
+            "[Firebase] Chat message permanently unsent:",
+            cleanId
+        );
+
+        return {
+            ok: true,
+            permanentlyDeleted: true
+        };
+
+    } catch (error) {
+
+        console.error(
+            "[Firebase] Unsend message failed:",
+            error
+        );
+
+        return {
+            ok: false,
+            error: error.code || error.message || "delete-failed"
+        };
+    }
+}
+
+
+/* ============================================================
+   LIVE ROOM PRESENCE
+   ============================================================ */
 
 export async function heartbeatPresence(clientId, name = "") {
+
     const cleanId = String(clientId || "")
         .replace(/[^a-zA-Z0-9_-]/g, "")
         .slice(0, 48);
@@ -400,17 +782,28 @@ export async function heartbeatPresence(clientId, name = "") {
     await setDoc(
         doc(PRESENCE_COL, cleanId),
         {
-            name: String(name || "Classmate").trim().slice(0, 30) || "Classmate",
+            name: String(name || "Classmate")
+                .trim()
+                .slice(0, 30) || "Classmate",
+
             lastSeen: serverTimestamp(),
+
             clientTs: now,
-            expiresAt: Timestamp.fromMillis(now + ONE_WEEK_MS)
+
+            expiresAt: Timestamp.fromMillis(
+                now + ONE_WEEK_MS
+            )
         },
         { merge: true }
     );
 }
 
+
 export function subscribePresence(callback, onError = null) {
-    const activeCutoff = Timestamp.fromMillis(Date.now() - 45000);
+
+    const activeCutoff = Timestamp.fromMillis(
+        Date.now() - 45000
+    );
 
     const q = query(
         PRESENCE_COL,
@@ -420,11 +813,14 @@ export function subscribePresence(callback, onError = null) {
 
     return onSnapshot(
         q,
+
         (snap) => {
+
             const members = [];
             const now = Date.now();
 
             snap.forEach((d) => {
+
                 const data = d.data();
 
                 const seen = data.lastSeen
@@ -432,26 +828,41 @@ export function subscribePresence(callback, onError = null) {
                     : (Number(data.clientTs) || now);
 
                 if (now - seen <= 60000) {
+
                     members.push({
                         id: d.id,
                         name: String(data.name || "Classmate")
                     });
+
                 }
+
             });
 
             callback(members);
+
         },
+
         (err) => {
+
             if (typeof onError === "function") {
                 onError(err.code || err.message);
             }
+
         }
     );
 }
 
-/* ---------------- CONTACT DIRECTORY ---------------- */
 
-export function subscribeContacts(callback, onError = null, maxItems = 200) {
+/* ============================================================
+   CONTACT DIRECTORY
+   ============================================================ */
+
+export function subscribeContacts(
+    callback,
+    onError = null,
+    maxItems = 200
+) {
+
     const q = query(
         CONTACTS_COL,
         orderBy("updatedAt", "desc"),
@@ -460,47 +871,75 @@ export function subscribeContacts(callback, onError = null, maxItems = 200) {
 
     return onSnapshot(
         q,
+
         (snap) => {
+
             const items = [];
 
             snap.forEach((d) => {
+
                 const data = d.data();
 
                 items.push({
+
                     id: d.id,
+
                     name: String(data.name || ""),
+
                     bio: String(data.bio || ""),
+
                     phone: String(data.phone || ""),
+
                     email: String(data.email || ""),
+
                     instagram: String(data.instagram || ""),
+
                     github: String(data.github || ""),
+
                     linkedin: String(data.linkedin || ""),
+
                     twitter: String(data.twitter || ""),
+
                     snapchat: String(data.snapchat || ""),
+
                     youtube: String(data.youtube || ""),
+
                     otherLinks: Array.isArray(data.otherLinks)
                         ? data.otherLinks.slice(0, 5)
                         : [],
+
                     permanent: true,
+
                     updatedAt: data.updatedAt
                         ? data.updatedAt.toMillis()
                         : Date.now()
+
                 });
+
             });
 
             callback(items);
+
         },
+
         (err) => {
-            console.warn("[Firebase] Contacts listener error:", err.code || err.message);
+
+            console.warn(
+                "[Firebase] Contacts listener error:",
+                err.code || err.message
+            );
 
             if (typeof onError === "function") {
                 onError(err.code || err.message || "unavailable");
             }
+
         }
     );
 }
 
+
 function contactSlug(nameOrId) {
+
     return String(nameOrId || "")
         .trim()
         .toLowerCase()
@@ -508,8 +947,12 @@ function contactSlug(nameOrId) {
         .replace(/^_+|_+$/g, "") || "member";
 }
 
+
 export async function saveContact(contact) {
-    const cleanName = String(contact.name || "").trim().slice(0, 35);
+
+    const cleanName = String(contact.name || "")
+        .trim()
+        .slice(0, 35);
 
     if (!cleanName) {
         return {
@@ -535,19 +978,51 @@ export async function saveContact(contact) {
     await setDoc(
         doc(CONTACTS_COL, slug),
         {
+
             name: cleanName,
-            bio: String(contact.bio || "").trim().slice(0, 100),
-            phone: String(contact.phone || "").trim().slice(0, 25),
-            email: String(contact.email || "").trim().slice(0, 80),
-            instagram: String(contact.instagram || "").trim().slice(0, 100),
-            github: String(contact.github || "").trim().slice(0, 100),
-            linkedin: String(contact.linkedin || "").trim().slice(0, 120),
-            twitter: String(contact.twitter || "").trim().slice(0, 100),
-            snapchat: String(contact.snapchat || "").trim().slice(0, 100),
-            youtube: String(contact.youtube || "").trim().slice(0, 120),
+
+            bio: String(contact.bio || "")
+                .trim()
+                .slice(0, 100),
+
+            phone: String(contact.phone || "")
+                .trim()
+                .slice(0, 25),
+
+            email: String(contact.email || "")
+                .trim()
+                .slice(0, 80),
+
+            instagram: String(contact.instagram || "")
+                .trim()
+                .slice(0, 100),
+
+            github: String(contact.github || "")
+                .trim()
+                .slice(0, 100),
+
+            linkedin: String(contact.linkedin || "")
+                .trim()
+                .slice(0, 120),
+
+            twitter: String(contact.twitter || "")
+                .trim()
+                .slice(0, 100),
+
+            snapchat: String(contact.snapchat || "")
+                .trim()
+                .slice(0, 100),
+
+            youtube: String(contact.youtube || "")
+                .trim()
+                .slice(0, 120),
+
             otherLinks,
+
             permanent: true,
+
             updatedAt: serverTimestamp()
+
         },
         { merge: true }
     );
@@ -558,7 +1033,9 @@ export async function saveContact(contact) {
     };
 }
 
+
 export async function deleteContact(idOrName) {
+
     const slug = contactSlug(idOrName);
 
     if (!slug) {
@@ -568,7 +1045,9 @@ export async function deleteContact(idOrName) {
         };
     }
 
-    await deleteDoc(doc(CONTACTS_COL, slug));
+    await deleteDoc(
+        doc(CONTACTS_COL, slug)
+    );
 
     return {
         ok: true
