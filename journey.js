@@ -77,9 +77,7 @@
     function saveState(state) {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-            // Ignore storage errors in private mode
-        }
+        } catch (e) {}
     }
 
     let state = loadState();
@@ -1037,6 +1035,114 @@
                             resolve({
                                 ok: false,
                                 error: code
+                            });
+                        });
+                });
+            });
+        },
+
+        /* -------- CHAT OWNER ID -------- */
+
+        getChatOwnerId() {
+            return new Promise((resolve) => {
+                this.onReady((mod, err) => {
+                    if (!mod) {
+                        resolve({
+                            ok: false,
+                            error: err || "unavailable"
+                        });
+                        return;
+                    }
+
+                    if (typeof mod.getChatOwnerId !== "function") {
+                        resolve({
+                            ok: false,
+                            error: "getChatOwnerId-not-found"
+                        });
+                        return;
+                    }
+
+                    mod.getChatOwnerId()
+                        .then((ownerId) => {
+                            resolve({
+                                ok: true,
+                                ownerId
+                            });
+                        })
+                        .catch((e) => {
+                            resolve({
+                                ok: false,
+                                error: e.code || e.message || "auth-failed"
+                            });
+                        });
+                });
+            });
+        },
+
+        /* -------- EDIT CHAT MESSAGE -------- */
+
+        editChatMessage(messageId, newText) {
+            return new Promise((resolve) => {
+                this.onReady((mod, err) => {
+                    if (!mod) {
+                        resolve({
+                            ok: false,
+                            error: err || "unavailable"
+                        });
+                        return;
+                    }
+
+                    if (typeof mod.editChatMessage !== "function") {
+                        resolve({
+                            ok: false,
+                            error: "editChatMessage-not-found"
+                        });
+                        return;
+                    }
+
+                    mod.editChatMessage(messageId, newText)
+                        .then((result) => {
+                            resolve(result || { ok: true });
+                        })
+                        .catch((e) => {
+                            resolve({
+                                ok: false,
+                                error: e.code || e.message || "edit-failed"
+                            });
+                        });
+                });
+            });
+        },
+
+        /* -------- DELETE CHAT MESSAGE -------- */
+
+        deleteChatMessage(messageId) {
+            return new Promise((resolve) => {
+                this.onReady((mod, err) => {
+                    if (!mod) {
+                        resolve({
+                            ok: false,
+                            error: err || "unavailable"
+                        });
+                        return;
+                    }
+
+                    if (typeof mod.deleteChatMessage !== "function") {
+                        resolve({
+                            ok: false,
+                            error: "deleteChatMessage-not-found"
+                        });
+                        return;
+                    }
+
+                    mod.deleteChatMessage(messageId)
+                        .then((result) => {
+                            resolve(result || { ok: true });
+                        })
+                        .catch((e) => {
+                            resolve({
+                                ok: false,
+                                error: e.code || e.message || "delete-failed"
                             });
                         });
                 });
