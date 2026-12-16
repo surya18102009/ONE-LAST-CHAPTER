@@ -1012,6 +1012,8 @@
             });
         },
 
+        /* -------- FIXED CHAT MESSAGE SAVE -------- */
+
         sendChatMessage(text, author, clientMsgId) {
             return new Promise((resolve) => {
                 this.onReady((mod, err) => {
@@ -1024,17 +1026,20 @@
                     }
 
                     mod.sendChatMessage(text, author, clientMsgId)
-                        .then(() => resolve({ ok: true }))
-                        .catch((e) => {
-                            const code = e && (e.code || e.message)
-                                ? (e.code || e.message)
-                                : "write-failed";
+                        .then((result) => {
+                            console.log("[DB] Chat save result:", result);
 
-                            console.warn("[DB]", code);
+                            resolve(result || {
+                                ok: false,
+                                error: "empty-result"
+                            });
+                        })
+                        .catch((e) => {
+                            console.error("[DB] Chat save failed:", e);
 
                             resolve({
                                 ok: false,
-                                error: code
+                                error: e.code || e.message || "write-failed"
                             });
                         });
                 });
