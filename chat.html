@@ -22,7 +22,6 @@
             overflow-x: hidden;
         }
 
-        /* DEDICATED "BE IN TOUCH" LOADER */
         #beInTouchLoader {
             position: fixed;
             inset: 0;
@@ -72,7 +71,6 @@
             opacity: 0.85;
         }
 
-        /* PAGE SHELL */
         .touch-container {
             position: relative;
             z-index: 2;
@@ -108,7 +106,6 @@
             letter-spacing: 0.5px;
         }
 
-        /* MOBILE TAB BAR */
         .mobile-tabs {
             display: none;
             justify-content: center;
@@ -137,7 +134,6 @@
             box-shadow: 0 0 16px rgba(212, 175, 55, 0.45);
         }
 
-        /* TWO-COLUMN WORKSPACE */
         .workspace-grid {
             display: grid;
             grid-template-columns: 1.15fr 1fr;
@@ -233,7 +229,6 @@
             color: #050505;
         }
 
-        /* CHAT STREAM */
         .chat-messages {
             flex: 1;
             overflow-y: auto;
@@ -313,7 +308,6 @@
             padding: 0 4px;
         }
 
-        /* CHAT COMPOSER (TEXT ONLY, NO IMAGES) */
         .emoji-strip {
             display: flex;
             align-items: center;
@@ -383,7 +377,6 @@
             box-shadow: 0 0 18px rgba(212, 175, 55, 0.55);
         }
 
-        /* SOCIAL DIRECTORY PANEL */
         .dir-search-bar {
             padding: 10px 14px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.07);
@@ -502,7 +495,6 @@
             background: rgba(212, 175, 55, 0.24);
         }
 
-        /* MODALS (NAME PICKER & ADD SOCIALS FORM) */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -674,9 +666,9 @@
         }
     </style>
 </head>
+
 <body>
 
-    <!-- BE IN TOUCH LOADER -->
     <div id="beInTouchLoader">
         <div class="loader-ring"></div>
         <div class="loader-title">BE IN TOUCH</div>
@@ -684,6 +676,7 @@
     </div>
 
     <div class="touch-container">
+
         <div class="page-header">
             <div class="chapter-tag">CHAPTER VI • CLASS OF 2027</div>
             <h1>BE IN TOUCH</h1>
@@ -696,8 +689,9 @@
         </div>
 
         <div class="workspace-grid">
-            <!-- SINGLE ROOM LIVE CHAT (NO EXTRA ROOMS, NO IMAGES) -->
+
             <section class="panel-card mobile-active" id="chatPanel" aria-label="Class of 2027 Group Chat">
+
                 <div class="panel-top">
                     <div class="panel-title-wrap">
                         <div class="panel-title">CLASS OF 2027 LOUNGE</div>
@@ -706,7 +700,10 @@
                             <span id="chatStatusText">Single Room • Text Only Live Chat</span>
                         </div>
                     </div>
-                    <button type="button" class="pill-action" id="changeNameBtn">✦ <span id="currentSpeakerLabel">SET NAME</span></button>
+
+                    <button type="button" class="pill-action" id="changeNameBtn">
+                        ✦ <span id="currentSpeakerLabel">SET NAME</span>
+                    </button>
                 </div>
 
                 <div class="chat-messages" id="chatMessages">
@@ -727,23 +724,31 @@
                 </div>
 
                 <form class="chat-composer" id="chatForm">
-                    <input type="text" class="chat-input" id="chatInput" maxlength="500" placeholder="Write a message to Class of 2027..." autocomplete="off">
+                    <input type="text" class="chat-input" id="chatInput"
+                        maxlength="500"
+                        placeholder="Write a message to Class of 2027..."
+                        autocomplete="off">
                     <button type="submit" class="send-btn">SEND →</button>
                 </form>
+
             </section>
 
-            <!-- SOCIALS & CONTACT DIRECTORY -->
             <section class="panel-card" id="socialsPanel" aria-label="Contact and Social Links Directory">
+
                 <div class="panel-top">
                     <div class="panel-title-wrap">
                         <div class="panel-title">SOCIALS &amp; CONTACTS</div>
                         <div class="panel-meta" id="contactsCountMeta">0 classmate cards shared</div>
                     </div>
-                    <button type="button" class="pill-action emerald" id="openSocialModalBtn">+ ADD / EDIT SOCIALS</button>
+
+                    <button type="button" class="pill-action emerald" id="openSocialModalBtn">
+                        + ADD / EDIT SOCIALS
+                    </button>
                 </div>
 
                 <div class="dir-search-bar">
-                    <input type="text" class="dir-search-input" id="dirSearchInput" placeholder="Search by name, Instagram, GitHub, email...">
+                    <input type="text" class="dir-search-input" id="dirSearchInput"
+                        placeholder="Search by name, Instagram, GitHub, email...">
                 </div>
 
                 <div class="contacts-list" id="contactsList">
@@ -752,24 +757,30 @@
                         Tap <strong>+ ADD / EDIT SOCIALS</strong> to share your number, email, Insta, GitHub &amp; more!
                     </div>
                 </div>
+
             </section>
+
         </div>
 
         <footer>
             ONE LAST CHAPTER • BE IN TOUCH • FOREVER 2027
         </footer>
+
     </div>
 
-    <!-- SET CHAT NAME MODAL -->
     <div class="modal-backdrop" id="nameModal">
         <div class="modal-box">
             <h3>CHOOSE YOUR NAME</h3>
             <p class="modal-sub">Tap your name or type a display name for live chat</p>
+
             <div class="quick-names" id="quickNamesWrap"></div>
+
             <div class="form-field full">
                 <label for="customNameInput">OR TYPE YOUR NAME</label>
-                <input type="text" class="form-input" id="customNameInput" maxlength="30" placeholder="Enter your name...">
+                <input type="text" class="form-input" id="customNameInput"
+                    maxlength="30" placeholder="Enter your name...">
             </div>
+
             <div class="modal-actions">
                 <button type="button" class="pill-action emerald" id="saveNameBtn">SAVE NAME ✦</button>
                 <button type="button" class="pill-action" id="closeNameModalBtn">CANCEL</button>
@@ -777,76 +788,104 @@
         </div>
     </div>
 
-    <!-- ADD / UPDATE SOCIALS MODAL -->
     <div class="modal-backdrop" id="socialModal">
         <div class="modal-box">
             <h3>ADD YOUR SOCIALS &amp; CONTACT</h3>
             <p class="modal-sub">Share your ways to stay in touch after 2027</p>
 
             <form id="socialForm">
+
                 <div class="form-grid">
+
                     <div class="form-field full">
                         <label for="socName">YOUR NAME *</label>
-                        <input type="text" class="form-input" id="socName" maxlength="35" required placeholder="e.g. Sanjay">
+                        <input type="text" class="form-input" id="socName"
+                            maxlength="35" required placeholder="e.g. Sanjay">
                     </div>
+
                     <div class="form-field full">
                         <label for="socBio">SHORT LINE / STATUS</label>
-                        <input type="text" class="form-input" id="socBio" maxlength="100" placeholder="e.g. Always here for a catch-up!">
+                        <input type="text" class="form-input" id="socBio"
+                            maxlength="100" placeholder="e.g. Always here for a catch-up!">
                     </div>
+
                     <div class="form-field">
                         <label for="socPhone">PHONE / WHATSAPP</label>
-                        <input type="tel" class="form-input" id="socPhone" maxlength="25" placeholder="+91 98765 43210">
+                        <input type="tel" class="form-input" id="socPhone"
+                            maxlength="25" placeholder="+91 98765 43210">
                     </div>
+
                     <div class="form-field">
                         <label for="socEmail">EMAIL</label>
-                        <input type="email" class="form-input" id="socEmail" maxlength="80" placeholder="you@example.com">
+                        <input type="email" class="form-input" id="socEmail"
+                            maxlength="80" placeholder="you@example.com">
                     </div>
+
                     <div class="form-field">
                         <label for="socInsta">INSTAGRAM</label>
-                        <input type="text" class="form-input" id="socInsta" maxlength="100" placeholder="@username or URL">
+                        <input type="text" class="form-input" id="socInsta"
+                            maxlength="100" placeholder="@username or URL">
                     </div>
+
                     <div class="form-field">
                         <label for="socGithub">GITHUB</label>
-                        <input type="text" class="form-input" id="socGithub" maxlength="100" placeholder="username or URL">
+                        <input type="text" class="form-input" id="socGithub"
+                            maxlength="100" placeholder="username or URL">
                     </div>
+
                     <div class="form-field">
                         <label for="socLinkedin">LINKEDIN</label>
-                        <input type="text" class="form-input" id="socLinkedin" maxlength="120" placeholder="username or URL">
+                        <input type="text" class="form-input" id="socLinkedin"
+                            maxlength="120" placeholder="username or URL">
                     </div>
+
                     <div class="form-field">
                         <label for="socTwitter">X / TWITTER</label>
-                        <input type="text" class="form-input" id="socTwitter" maxlength="100" placeholder="@handle or URL">
+                        <input type="text" class="form-input" id="socTwitter"
+                            maxlength="100" placeholder="@handle or URL">
                     </div>
+
                     <div class="form-field">
                         <label for="socSnap">SNAPCHAT</label>
-                        <input type="text" class="form-input" id="socSnap" maxlength="100" placeholder="username or URL">
+                        <input type="text" class="form-input" id="socSnap"
+                            maxlength="100" placeholder="username or URL">
                     </div>
+
                     <div class="form-field">
                         <label for="socYoutube">YOUTUBE</label>
-                        <input type="text" class="form-input" id="socYoutube" maxlength="120" placeholder="@channel or URL">
+                        <input type="text" class="form-input" id="socYoutube"
+                            maxlength="120" placeholder="@channel or URL">
                     </div>
 
                     <div class="form-field full" style="margin-top:6px;">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <label>OTHER SOCIAL MEDIA / PORTFOLIO LINKS</label>
-                            <button type="button" class="pill-action" id="addOtherLinkBtn" style="padding:4px 10px; font-size:10px;">+ ADD LINK</button>
+                            <button type="button" class="pill-action" id="addOtherLinkBtn"
+                                style="padding:4px 10px; font-size:10px;">+ ADD LINK</button>
                         </div>
                         <div id="otherLinksContainer"></div>
                     </div>
+
                 </div>
 
                 <div class="modal-actions">
                     <button type="submit" class="pill-action emerald">SAVE TO DIRECTORY ✦</button>
-                    <button type="button" class="pill-action" id="deleteSocialBtn" style="display:none; border-color:rgba(255,100,100,0.6); color:#ff9090;">DELETE CARD</button>
+                    <button type="button" class="pill-action" id="deleteSocialBtn"
+                        style="display:none; border-color:rgba(255,100,100,0.6); color:#ff9090;">
+                        DELETE CARD
+                    </button>
                     <button type="button" class="pill-action" id="closeSocialModalBtn">CANCEL</button>
                 </div>
+
             </form>
         </div>
     </div>
 
 <script src="journey.js?v=202703"></script>
+
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
     const CLASSMATES = [
         "Abinethra", "Anulekha", "Anusuya", "Jerlinvarshitha",
         "Kaniga", "Lakshana", "Mithunya", "Rakshitha",
@@ -863,47 +902,65 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Dismiss dedicated "BE IN TOUCH" loader cleanly
     setTimeout(() => {
         const loader = document.getElementById("beInTouchLoader");
         if (loader) loader.classList.add("done");
     }, 950);
 
-    // Mobile Tabs
+    /* MOBILE TABS */
+
     document.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
             document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+
             btn.classList.add("active");
+
             const target = btn.getAttribute("data-tab");
+
             document.querySelectorAll(".panel-card").forEach((p) => {
                 p.classList.toggle("mobile-active", p.id === target);
             });
+
             if (window.Journey) Journey.sound.play("hover");
         });
     });
 
-    /* ---------------- SPEAKER IDENTITY ---------------- */
+    /* SPEAKER IDENTITY */
+
     function getSpeakerName() {
-        return window.Journey ? (Journey.getState().selectedName || "") : "";
+        return window.Journey
+            ? (Journey.getState().selectedName || "")
+            : "";
     }
 
     function updateSpeakerUI() {
         const name = getSpeakerName();
-        document.getElementById("currentSpeakerLabel").textContent = name ? name.toUpperCase() : "SET NAME";
+
+        document.getElementById("currentSpeakerLabel").textContent =
+            name ? name.toUpperCase() : "SET NAME";
     }
+
     updateSpeakerUI();
 
     const quickWrap = document.getElementById("quickNamesWrap");
+
     CLASSMATES.forEach((n) => {
         const chip = document.createElement("button");
+
         chip.type = "button";
         chip.className = "qname-chip";
         chip.textContent = n;
+
         chip.addEventListener("click", () => {
             document.getElementById("customNameInput").value = n;
-            document.querySelectorAll(".qname-chip").forEach((c) => c.classList.remove("active"));
+
+            document.querySelectorAll(".qname-chip").forEach((c) => {
+                c.classList.remove("active");
+            });
+
             chip.classList.add("active");
         });
+
         quickWrap.appendChild(chip);
     });
 
@@ -913,35 +970,51 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     document.getElementById("changeNameBtn").addEventListener("click", openNameModal);
+
     document.getElementById("closeNameModalBtn").addEventListener("click", () => {
         document.getElementById("nameModal").classList.remove("open");
     });
 
     document.getElementById("saveNameBtn").addEventListener("click", () => {
         const val = document.getElementById("customNameInput").value.trim().slice(0, 30);
+
         if (!val) return;
+
         if (window.Journey) {
             Journey.updateState({ selectedName: val });
             Journey.sound.play("chime");
         }
+
         updateSpeakerUI();
+
         document.getElementById("nameModal").classList.remove("open");
+
         renderChat();
     });
 
-    /* ---------------- LIVE SINGLE-ROOM TEXT CHAT (SOCKET + FIREBASE 7-DAY) ---------------- */
+    /* LIVE CHAT + FIREBASE */
+
     const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
     const clientSessionId = (() => {
         let id = sessionStorage.getItem("olc_client_id");
+
         if (!id) {
-            id = "u_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+            id = "u_" + Date.now().toString(36) + "_" +
+                Math.random().toString(36).slice(2, 7);
+
             sessionStorage.setItem("olc_client_id", id);
         }
+
         return id;
     })();
 
-    let chatMessages = (window.Journey ? (Journey.getState().chatMessages || []) : [])
-        .filter((m) => (Date.now() - (m.createdAt || 0)) <= ONE_WEEK_MS);
+    let chatMessages = (
+        window.Journey
+            ? (Journey.getState().chatMessages || [])
+            : []
+    ).filter((m) => (Date.now() - (m.createdAt || 0)) <= ONE_WEEK_MS);
+
     let firebaseLive = false;
     let firebaseError = "";
     let socketLive = false;
@@ -949,8 +1022,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function updateSyncStatus() {
         const el = document.getElementById("chatStatusText");
+
         if (!el) return;
-        const onlineLabel = onlineCount > 0 ? ` • ${onlineCount} online` : "";
+
+        const onlineLabel = onlineCount > 0
+            ? ` • ${onlineCount} online`
+            : "";
+
         if (socketLive && firebaseLive) {
             el.textContent = `Live Socket + Firebase (7-day)${onlineLabel}`;
         } else if (firebaseLive) {
@@ -958,20 +1036,25 @@ document.addEventListener("DOMContentLoaded", function () {
         } else if (socketLive) {
             el.textContent = `Live Socket Connected${onlineLabel}`;
         } else if (firebaseError === "permission-denied") {
-            el.textContent = `⚠ Firebase Rules Blocked • Update Firestore Rules`;
+            el.textContent = "⚠ Firebase Permission Denied";
         } else if (firebaseError) {
-            el.textContent = `Connecting / Local Fallback (${chatMessages.length} msgs)`;
+            el.textContent = `Firebase Error: ${firebaseError}`;
         } else {
-            el.textContent = `Single Room • Connecting Live Sync...`;
+            el.textContent = "Single Room • Connecting Live Sync...";
         }
     }
 
     function mergeMessages(incomingList, playSoundOnNew = false) {
         if (!Array.isArray(incomingList)) return;
+
         const cutoff = Date.now() - ONE_WEEK_MS;
         const map = new Map();
 
-        const keyOf = (m) => m.clientMsgId || m.id || `${m.author}|${m.createdAt}|${m.text}`;
+        const keyOf = (m) =>
+            m.clientMsgId ||
+            m.id ||
+            `${m.author}|${m.createdAt}|${m.text}`;
+
         const prevCount = chatMessages.length;
 
         chatMessages.forEach((m) => {
@@ -981,13 +1064,24 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         let addedNew = false;
+
         incomingList.forEach((m) => {
             if (!m || !m.text) return;
+
             const ts = m.createdAt || Date.now();
+
             if (ts < cutoff) return;
+
             const k = keyOf(m);
+
             if (!map.has(k)) addedNew = true;
-            map.set(k, Object.assign({}, map.get(k) || {}, m, { createdAt: ts }));
+
+            map.set(
+                k,
+                Object.assign({}, map.get(k) || {}, m, {
+                    createdAt: ts
+                })
+            );
         });
 
         chatMessages = Array.from(map.values())
@@ -995,21 +1089,32 @@ document.addEventListener("DOMContentLoaded", function () {
             .slice(-150);
 
         if (window.Journey) {
-            Journey.updateState({ chatMessages: chatMessages.slice(-80) });
+            Journey.updateState({
+                chatMessages: chatMessages.slice(-80)
+            });
         }
 
         renderChat();
         updateSyncStatus();
 
-        if (playSoundOnNew && addedNew && chatMessages.length > prevCount && window.Journey) {
+        if (
+            playSoundOnNew &&
+            addedNew &&
+            chatMessages.length > prevCount &&
+            window.Journey
+        ) {
             Journey.sound.play("chime");
         }
     }
 
     function formatTime(ms) {
         if (!ms) return "";
+
         try {
-            return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            return new Date(ms).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
         } catch (e) {
             return "";
         }
@@ -1018,42 +1123,56 @@ document.addEventListener("DOMContentLoaded", function () {
     function renderChat() {
         const box = document.getElementById("chatMessages");
         const me = getSpeakerName().toLowerCase();
+
         box.innerHTML = "";
 
         if (!chatMessages || chatMessages.length === 0) {
             const empty = document.createElement("div");
+
             empty.className = "chat-empty";
-            empty.textContent = "Say hello to Class of 2027! Messages sync live for everyone in this room and are saved for 7 days.";
+
+            empty.textContent =
+                "Say hello to Class of 2027! Messages sync live for everyone in this room and are saved for 7 days.";
+
             box.appendChild(empty);
+
             return;
         }
 
         chatMessages.forEach((msg) => {
             const isMine = me && msg.author.toLowerCase() === me;
+
             const row = document.createElement("div");
+
             row.className = "msg-row" + (isMine ? " mine" : "");
 
             const sender = document.createElement("div");
+
             sender.className = "msg-sender";
             sender.textContent = msg.author;
             sender.title = "Tap to mention";
+
             sender.addEventListener("click", () => {
                 const inp = document.getElementById("chatInput");
+
                 inp.value = `@${msg.author} ` + inp.value;
                 inp.focus();
             });
 
             const bubble = document.createElement("div");
+
             bubble.className = "msg-bubble";
             bubble.textContent = msg.text;
 
             const time = document.createElement("div");
+
             time.className = "msg-time";
             time.textContent = formatTime(msg.createdAt);
 
             row.appendChild(sender);
             row.appendChild(bubble);
             row.appendChild(time);
+
             box.appendChild(row);
         });
 
@@ -1063,86 +1182,155 @@ document.addEventListener("DOMContentLoaded", function () {
     renderChat();
     updateSyncStatus();
 
+    /* SOCKET */
+
     if (window.Journey && Journey.socket) {
-        // 1. Live WebSocket + Cross-tab BroadcastChannel
+
         Journey.socket.onMessage((payload) => {
+
             if (payload.type === "socket_status") {
                 socketLive = !!payload.connected;
                 updateSyncStatus();
+
             } else if (payload.type === "presence") {
                 onlineCount = Math.max(1, Number(payload.count) || 1);
                 updateSyncStatus();
-            } else if (payload.type === "history" && Array.isArray(payload.messages)) {
+
+            } else if (
+                payload.type === "history" &&
+                Array.isArray(payload.messages)
+            ) {
                 mergeMessages(payload.messages, false);
-            } else if (payload.type === "chat" && payload.message) {
+
+            } else if (
+                payload.type === "chat" &&
+                payload.message
+            ) {
                 mergeMessages([payload.message], true);
-            } else if (payload.type === "contact" && payload.contact) {
-                const idx = contacts.findIndex((c) => c.name.toLowerCase() === payload.contact.name.toLowerCase());
-                if (idx >= 0) contacts[idx] = Object.assign({}, contacts[idx], payload.contact);
-                else contacts.unshift(payload.contact);
+
+            } else if (
+                payload.type === "contact" &&
+                payload.contact
+            ) {
+                const idx = contacts.findIndex(
+                    (c) => c.name.toLowerCase() ===
+                        payload.contact.name.toLowerCase()
+                );
+
+                if (idx >= 0) {
+                    contacts[idx] = Object.assign(
+                        {},
+                        contacts[idx],
+                        payload.contact
+                    );
+                } else {
+                    contacts.unshift(payload.contact);
+                }
+
                 renderContacts();
-            } else if (payload.type === "contact_delete" && payload.name) {
-                contacts = contacts.filter((c) => c.name.toLowerCase() !== payload.name.toLowerCase());
+
+            } else if (
+                payload.type === "contact_delete" &&
+                payload.name
+            ) {
+                contacts = contacts.filter(
+                    (c) => c.name.toLowerCase() !==
+                        payload.name.toLowerCase()
+                );
+
                 renderContacts();
             }
         });
+
         Journey.socket.connect();
     }
 
+    /* FIREBASE CHAT SUBSCRIPTION */
+
     if (window.Journey && Journey.db) {
-        // 2. Live Firebase Firestore stream (7-day retention)
+
         let firstSnapshot = true;
+
         Journey.db.subscribeChat(
             (items) => {
                 firebaseLive = true;
                 firebaseError = "";
+
                 mergeMessages(items, !firstSnapshot);
+
                 firstSnapshot = false;
             },
             (errCode) => {
                 firebaseLive = false;
                 firebaseError = errCode || "unavailable";
+
                 updateSyncStatus();
+
+                console.error("Firebase chat subscription error:", errCode);
             }
         );
 
-        // 3. Firestore live room presence heartbeat
-        const beat = () => Journey.db.heartbeatPresence(clientSessionId, getSpeakerName() || "Classmate");
+        const beat = () => {
+            Journey.db.heartbeatPresence(
+                clientSessionId,
+                getSpeakerName() || "Classmate"
+            );
+        };
+
         beat();
+
         setInterval(beat, 25000);
+
         Journey.db.subscribePresence((members) => {
             if (!socketLive) {
                 onlineCount = Math.max(1, (members || []).length);
                 updateSyncStatus();
             }
         });
+    } else {
+        firebaseError = "Database not initialized";
+        updateSyncStatus();
     }
+
+    /* EMOJI BUTTONS */
 
     document.querySelectorAll(".emoji-chip").forEach((chip) => {
         chip.addEventListener("click", () => {
             const inp = document.getElementById("chatInput");
             const val = chip.getAttribute("data-emoji");
+
             inp.value = (inp.value ? inp.value + " " : "") + val;
             inp.focus();
         });
     });
 
+    /* SEND CHAT MESSAGE - UPDATED FIREBASE ERROR HANDLING */
+
     document.getElementById("chatForm").addEventListener("submit", async (e) => {
         e.preventDefault();
+
         const input = document.getElementById("chatInput");
         const text = input.value.trim();
+
         if (!text) return;
 
-        let author = getSpeakerName();
+        const author = getSpeakerName();
+
         if (!author) {
             openNameModal();
-            if (window.Journey) Journey.toast("Pick your name first to send a message!");
+
+            if (window.Journey) {
+                Journey.toast("Pick your name first to send a message!");
+            }
+
             return;
         }
 
         input.value = "";
 
-        const clientMsgId = `${clientSessionId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const clientMsgId =
+            `${clientSessionId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
         const localMsg = {
             id: clientMsgId,
             clientMsgId,
@@ -1151,200 +1339,402 @@ document.addEventListener("DOMContentLoaded", function () {
             createdAt: Date.now()
         };
 
+        // Display locally first
         mergeMessages([localMsg], false);
 
-        if (window.Journey) {
-            Journey.sound.play("chime");
-            Journey.sparks.collect("chat_connect", "Be In Touch");
-            if (Journey.socket) Journey.socket.send({ type: "chat", message: localMsg });
-            const res = Journey.db ? await Journey.db.sendChatMessage(text, author, clientMsgId) : { ok: false };
-            if (res && !res.ok && res.error === "permission-denied") {
-                firebaseError = "permission-denied";
+        if (!window.Journey) return;
+
+        Journey.sound.play("chime");
+        Journey.sparks.collect("chat_connect", "Be In Touch");
+
+        if (Journey.socket) {
+            Journey.socket.send({
+                type: "chat",
+                message: localMsg
+            });
+        }
+
+        // Attempt to save the message to Firebase
+        try {
+            const res = Journey.db
+                ? await Journey.db.sendChatMessage(
+                    text,
+                    author,
+                    clientMsgId
+                )
+                : {
+                    ok: false,
+                    error: "Database not initialized"
+                };
+
+            if (!res || !res.ok) {
+
+                firebaseError = res?.error || "Unknown Firebase error";
+                firebaseLive = false;
+
                 updateSyncStatus();
-                Journey.toast("⚠ Firebase permission denied — update Firestore Rules to sync globally!");
+
+                Journey.toast(
+                    "Message not saved: " + firebaseError
+                );
+
+                console.error("Firebase message save failed:", res);
+
+            } else {
+
+                firebaseError = "";
+
+                updateSyncStatus();
+
+                Journey.toast(
+                    "Message saved to Firebase!",
+                    "emerald"
+                );
             }
+
+        } catch (error) {
+
+            firebaseError =
+                error?.code ||
+                error?.message ||
+                "Unknown Firebase error";
+
+            firebaseLive = false;
+
+            updateSyncStatus();
+
+            Journey.toast(
+                "Firebase error: " + firebaseError
+            );
+
+            console.error("Chat Firebase error:", error);
         }
     });
 
-    /* ---------------- SOCIALS & CONTACTS DIRECTORY ---------------- */
-    let contacts = window.Journey ? (Journey.getState().contacts || []) : [];
+    /* SOCIALS & CONTACTS DIRECTORY */
+
+    let contacts = window.Journey
+        ? (Journey.getState().contacts || [])
+        : [];
+
     let contactsLive = false;
     let contactsError = "";
     let editingContact = null;
 
     function sanitizeSafeUrl(raw, prefix = "") {
         let val = String(raw || "").trim();
+
         if (!val) return "";
+
         if (prefix && !/^https?:\/\//i.test(val)) {
             val = val.replace(/^@/, "");
             val = prefix + val;
-        } else if (!prefix && !/^(https?:\/\/|mailto:|tel:)/i.test(val)) {
+
+        } else if (
+            !prefix &&
+            !/^(https?:\/\/|mailto:|tel:)/i.test(val)
+        ) {
             val = "https://" + val;
         }
+
         try {
             const parsed = new URL(val);
+
             if (["http:", "https:", "mailto:", "tel:"].includes(parsed.protocol)) {
                 return parsed.href;
             }
+
         } catch (e) {
             return "";
         }
+
         return "";
     }
 
     function createSocialLinkPill(label, href, extraClass = "") {
         const a = document.createElement("a");
+
         a.className = "social-pill " + extraClass;
         a.href = href;
+
         if (href.startsWith("http")) {
             a.target = "_blank";
             a.rel = "noopener noreferrer";
         }
+
         a.textContent = label;
+
         return a;
     }
 
     function renderContacts() {
         const listEl = document.getElementById("contactsList");
-        const query = document.getElementById("dirSearchInput").value.trim().toLowerCase();
+
+        const query = document
+            .getElementById("dirSearchInput")
+            .value.trim()
+            .toLowerCase();
+
         listEl.innerHTML = "";
 
         const filtered = (contacts || []).filter((c) => {
             if (!query) return true;
+
             const hay = [
-                c.name, c.bio, c.phone, c.email, c.instagram,
-                c.github, c.linkedin, c.twitter, c.snapchat, c.youtube,
-                ...(c.otherLinks || []).map((l) => `${l.label} ${l.url}`)
+                c.name,
+                c.bio,
+                c.phone,
+                c.email,
+                c.instagram,
+                c.github,
+                c.linkedin,
+                c.twitter,
+                c.snapchat,
+                c.youtube,
+                ...(c.otherLinks || []).map(
+                    (l) => `${l.label} ${l.url}`
+                )
             ].join(" ").toLowerCase();
+
             return hay.includes(query);
         });
 
         const cardWord = contacts.length === 1 ? "card" : "cards";
+
         const metaEl = document.getElementById("contactsCountMeta");
+
         if (contactsLive) {
-            metaEl.textContent = `${contacts.length} ${cardWord} • Saved permanently in Firebase`;
+            metaEl.textContent =
+                `${contacts.length} ${cardWord} • Saved permanently in Firebase`;
+
         } else if (contactsError === "permission-denied") {
-            metaEl.textContent = `⚠ Firebase Rules Blocked • Update Firestore Rules`;
+            metaEl.textContent =
+                "⚠ Firebase Rules Blocked • Update Firestore Rules";
+
         } else {
-            metaEl.textContent = `${contacts.length} ${cardWord} • Permanent storage`;
+            metaEl.textContent =
+                `${contacts.length} ${cardWord} • Permanent storage`;
         }
 
         if (filtered.length === 0) {
             const empty = document.createElement("div");
+
             empty.className = "chat-empty";
+
             empty.textContent = contacts.length === 0
                 ? "No social cards added yet. Tap '+ ADD / EDIT SOCIALS' to share your number, email, Insta, GitHub & more!"
                 : "No matching classmates found.";
+
             listEl.appendChild(empty);
+
             return;
         }
 
         filtered.forEach((c) => {
             const card = document.createElement("div");
+
             card.className = "contact-card";
 
             const head = document.createElement("div");
+
             head.className = "contact-head";
 
             const nameEl = document.createElement("div");
+
             nameEl.className = "contact-name";
             nameEl.textContent = `✦ ${c.name}`;
 
             const editBtn = document.createElement("button");
+
             editBtn.type = "button";
             editBtn.className = "contact-edit-btn";
             editBtn.textContent = "Edit";
+
             editBtn.addEventListener("click", () => openSocialModal(c));
 
             head.appendChild(nameEl);
             head.appendChild(editBtn);
+
             card.appendChild(head);
 
             if (c.bio) {
                 const bioEl = document.createElement("div");
+
                 bioEl.className = "contact-bio";
                 bioEl.textContent = c.bio;
+
                 card.appendChild(bioEl);
             }
 
             const linksWrap = document.createElement("div");
+
             linksWrap.className = "social-links-wrap";
 
             if (c.phone) {
                 const telHref = `tel:${c.phone.replace(/[^\d+]/g, "")}`;
-                const phonePill = createSocialLinkPill(`📞 ${c.phone}`, telHref, "gold");
+
+                const phonePill = createSocialLinkPill(
+                    `📞 ${c.phone}`,
+                    telHref,
+                    "gold"
+                );
+
                 linksWrap.appendChild(phonePill);
             }
+
             if (c.email) {
-                linksWrap.appendChild(createSocialLinkPill(`✉ ${c.email}`, `mailto:${c.email}`, "gold"));
+                linksWrap.appendChild(
+                    createSocialLinkPill(
+                        `✉ ${c.email}`,
+                        `mailto:${c.email}`,
+                        "gold"
+                    )
+                );
             }
+
             if (c.instagram) {
-                const url = sanitizeSafeUrl(c.instagram, "https://instagram.com/");
-                if (url) linksWrap.appendChild(createSocialLinkPill("Instagram", url));
+                const url = sanitizeSafeUrl(
+                    c.instagram,
+                    "https://instagram.com/"
+                );
+
+                if (url) {
+                    linksWrap.appendChild(
+                        createSocialLinkPill("Instagram", url)
+                    );
+                }
             }
+
             if (c.github) {
-                const url = sanitizeSafeUrl(c.github, "https://github.com/");
-                if (url) linksWrap.appendChild(createSocialLinkPill("GitHub", url));
+                const url = sanitizeSafeUrl(
+                    c.github,
+                    "https://github.com/"
+                );
+
+                if (url) {
+                    linksWrap.appendChild(
+                        createSocialLinkPill("GitHub", url)
+                    );
+                }
             }
+
             if (c.linkedin) {
-                const url = sanitizeSafeUrl(c.linkedin, "https://linkedin.com/in/");
-                if (url) linksWrap.appendChild(createSocialLinkPill("LinkedIn", url));
+                const url = sanitizeSafeUrl(
+                    c.linkedin,
+                    "https://linkedin.com/in/"
+                );
+
+                if (url) {
+                    linksWrap.appendChild(
+                        createSocialLinkPill("LinkedIn", url)
+                    );
+                }
             }
+
             if (c.twitter) {
-                const url = sanitizeSafeUrl(c.twitter, "https://x.com/");
-                if (url) linksWrap.appendChild(createSocialLinkPill("X / Twitter", url));
+                const url = sanitizeSafeUrl(
+                    c.twitter,
+                    "https://x.com/"
+                );
+
+                if (url) {
+                    linksWrap.appendChild(
+                        createSocialLinkPill("X / Twitter", url)
+                    );
+                }
             }
+
             if (c.snapchat) {
-                const url = sanitizeSafeUrl(c.snapchat, "https://snapchat.com/add/");
-                if (url) linksWrap.appendChild(createSocialLinkPill("Snapchat", url));
+                const url = sanitizeSafeUrl(
+                    c.snapchat,
+                    "https://snapchat.com/add/"
+                );
+
+                if (url) {
+                    linksWrap.appendChild(
+                        createSocialLinkPill("Snapchat", url)
+                    );
+                }
             }
+
             if (c.youtube) {
-                const handle = c.youtube.startsWith("http") ? c.youtube : ("@" + c.youtube.replace(/^@/, ""));
-                const url = sanitizeSafeUrl(handle, "https://youtube.com/");
-                if (url) linksWrap.appendChild(createSocialLinkPill("YouTube", url));
+                const handle = c.youtube.startsWith("http")
+                    ? c.youtube
+                    : ("@" + c.youtube.replace(/^@/, ""));
+
+                const url = sanitizeSafeUrl(
+                    handle,
+                    "https://youtube.com/"
+                );
+
+                if (url) {
+                    linksWrap.appendChild(
+                        createSocialLinkPill("YouTube", url)
+                    );
+                }
             }
+
             (c.otherLinks || []).forEach((item) => {
                 const url = sanitizeSafeUrl(item.url);
+
                 if (url && item.label) {
-                    linksWrap.appendChild(createSocialLinkPill(item.label, url));
+                    linksWrap.appendChild(
+                        createSocialLinkPill(item.label, url)
+                    );
                 }
             });
 
             card.appendChild(linksWrap);
+
             listEl.appendChild(card);
         });
     }
 
     renderContacts();
 
+    /* FIREBASE CONTACT SUBSCRIPTION */
+
     if (window.Journey) {
         Journey.db.subscribeContacts(
             (items) => {
                 contactsLive = true;
                 contactsError = "";
+
                 contacts = items || [];
+
                 Journey.updateState({ contacts });
+
                 renderContacts();
             },
             (errCode) => {
                 contactsLive = false;
                 contactsError = errCode || "unavailable";
+
                 renderContacts();
+
+                console.error("Firebase contacts error:", errCode);
             }
         );
     }
 
-    document.getElementById("dirSearchInput").addEventListener("input", renderContacts);
+    document
+        .getElementById("dirSearchInput")
+        .addEventListener("input", renderContacts);
 
-    /* ---------------- ADD / EDIT SOCIALS FORM ---------------- */
-    const otherLinksContainer = document.getElementById("otherLinksContainer");
+    /* ADD / EDIT SOCIALS FORM */
+
+    const otherLinksContainer =
+        document.getElementById("otherLinksContainer");
 
     function addOtherLinkRow(label = "", url = "") {
         if (otherLinksContainer.children.length >= 5) return;
+
         const row = document.createElement("div");
+
         row.className = "other-link-row";
 
         const lblInp = document.createElement("input");
+
         lblInp.type = "text";
         lblInp.className = "form-input other-lbl";
         lblInp.maxLength = 24;
@@ -1352,6 +1742,7 @@ document.addEventListener("DOMContentLoaded", function () {
         lblInp.value = label;
 
         const urlInp = document.createElement("input");
+
         urlInp.type = "text";
         urlInp.className = "form-input other-url";
         urlInp.maxLength = 160;
@@ -1359,24 +1750,35 @@ document.addEventListener("DOMContentLoaded", function () {
         urlInp.value = url;
 
         const rmBtn = document.createElement("button");
+
         rmBtn.type = "button";
         rmBtn.className = "remove-row-btn";
         rmBtn.textContent = "✕";
+
         rmBtn.addEventListener("click", () => row.remove());
 
         row.appendChild(lblInp);
         row.appendChild(urlInp);
         row.appendChild(rmBtn);
+
         otherLinksContainer.appendChild(row);
     }
 
-    document.getElementById("addOtherLinkBtn").addEventListener("click", () => addOtherLinkRow());
+    document
+        .getElementById("addOtherLinkBtn")
+        .addEventListener("click", () => addOtherLinkRow());
 
     function openSocialModal(existing = null) {
         editingContact = existing || null;
+
         const prefill = existing || {};
-        document.getElementById("deleteSocialBtn").style.display = existing ? "inline-flex" : "none";
-        document.getElementById("socName").value = prefill.name || getSpeakerName() || "";
+
+        document.getElementById("deleteSocialBtn").style.display =
+            existing ? "inline-flex" : "none";
+
+        document.getElementById("socName").value =
+            prefill.name || getSpeakerName() || "";
+
         document.getElementById("socBio").value = prefill.bio || "";
         document.getElementById("socPhone").value = prefill.phone || "";
         document.getElementById("socEmail").value = prefill.email || "";
@@ -1388,7 +1790,11 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("socYoutube").value = prefill.youtube || "";
 
         otherLinksContainer.innerHTML = "";
-        (prefill.otherLinks || []).forEach((l) => addOtherLinkRow(l.label, l.url));
+
+        (prefill.otherLinks || []).forEach((l) => {
+            addOtherLinkRow(l.label, l.url);
+        });
+
         if (!prefill.otherLinks || prefill.otherLinks.length === 0) {
             addOtherLinkRow();
         }
@@ -1396,89 +1802,188 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("socialModal").classList.add("open");
     }
 
-    document.getElementById("openSocialModalBtn").addEventListener("click", () => openSocialModal(null));
-    document.getElementById("closeSocialModalBtn").addEventListener("click", () => {
-        document.getElementById("socialModal").classList.remove("open");
-    });
+    document
+        .getElementById("openSocialModalBtn")
+        .addEventListener("click", () => openSocialModal(null));
 
-    document.getElementById("deleteSocialBtn").addEventListener("click", async () => {
-        if (!editingContact) return;
-        const targetName = editingContact.name;
-        const targetId = editingContact.id || targetName;
-        if (!window.confirm(`Permanently delete ${targetName}'s contact card from Firebase?`)) {
-            return;
-        }
-        contacts = contacts.filter((c) => c.name.toLowerCase() !== targetName.toLowerCase());
-        renderContacts();
-        document.getElementById("socialModal").classList.remove("open");
-
-        if (window.Journey) {
-            Journey.updateState({ contacts });
-            if (Journey.socket) Journey.socket.send({ type: "contact_delete", name: targetName });
-            const res = Journey.db ? await Journey.db.deleteContact(targetId) : { ok: false };
-            if (res && !res.ok && res.error === "permission-denied") {
-                Journey.toast("⚠ Firebase delete blocked by Firestore Rules!");
-            } else {
-                Journey.toast(`Removed ${targetName}'s contact card.`);
-            }
-        }
-    });
-
-    document.getElementById("socialForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const otherLinks = [];
-        otherLinksContainer.querySelectorAll(".other-link-row").forEach((row) => {
-            const label = row.querySelector(".other-lbl").value.trim();
-            const url = row.querySelector(".other-url").value.trim();
-            if (label && url) otherLinks.push({ label, url });
+    document
+        .getElementById("closeSocialModalBtn")
+        .addEventListener("click", () => {
+            document.getElementById("socialModal").classList.remove("open");
         });
 
-        const contact = {
-            name: document.getElementById("socName").value.trim(),
-            bio: document.getElementById("socBio").value.trim(),
-            phone: document.getElementById("socPhone").value.trim(),
-            email: document.getElementById("socEmail").value.trim(),
-            instagram: document.getElementById("socInsta").value.trim(),
-            github: document.getElementById("socGithub").value.trim(),
-            linkedin: document.getElementById("socLinkedin").value.trim(),
-            twitter: document.getElementById("socTwitter").value.trim(),
-            snapchat: document.getElementById("socSnap").value.trim(),
-            youtube: document.getElementById("socYoutube").value.trim(),
-            otherLinks
-        };
+    /* DELETE SOCIAL CARD */
 
-        if (!contact.name) return;
+    document
+        .getElementById("deleteSocialBtn")
+        .addEventListener("click", async () => {
 
-        // Optimistic update & local fallback
-        const idx = contacts.findIndex((c) => c.name.toLowerCase() === contact.name.toLowerCase());
-        if (idx >= 0) {
-            contacts[idx] = Object.assign({}, contacts[idx], contact);
-        } else {
-            contacts.unshift(contact);
-        }
-        renderContacts();
+            if (!editingContact) return;
 
-        document.getElementById("socialModal").classList.remove("open");
+            const targetName = editingContact.name;
+            const targetId = editingContact.id || targetName;
 
-        if (window.Journey) {
-            if (!getSpeakerName()) {
-                Journey.updateState({ selectedName: contact.name, contacts });
-                updateSpeakerUI();
-            } else {
+            if (!window.confirm(
+                `Permanently delete ${targetName}'s contact card from Firebase?`
+            )) {
+                return;
+            }
+
+            contacts = contacts.filter(
+                (c) => c.name.toLowerCase() !== targetName.toLowerCase()
+            );
+
+            renderContacts();
+
+            document.getElementById("socialModal").classList.remove("open");
+
+            if (window.Journey) {
                 Journey.updateState({ contacts });
+
+                if (Journey.socket) {
+                    Journey.socket.send({
+                        type: "contact_delete",
+                        name: targetName
+                    });
+                }
+
+                const res = Journey.db
+                    ? await Journey.db.deleteContact(targetId)
+                    : { ok: false };
+
+                if (res && !res.ok) {
+                    Journey.toast(
+                        "Firebase delete failed: " +
+                        (res.error || "Unknown error")
+                    );
+                } else {
+                    Journey.toast(`Removed ${targetName}'s contact card.`);
+                }
             }
-            Journey.sound.play("unlock");
-            Journey.sparks.collect("chat_connect", "Be In Touch");
-            if (Journey.socket) Journey.socket.send({ type: "contact", contact });
-            const res = Journey.db ? await Journey.db.saveContact(contact) : { ok: false };
-            if (res && !res.ok && res.error === "permission-denied") {
-                Journey.toast("⚠ Saved locally — update Firestore Rules to sync globally!");
+        });
+
+    /* SAVE SOCIAL CARD */
+
+    document
+        .getElementById("socialForm")
+        .addEventListener("submit", async (e) => {
+
+            e.preventDefault();
+
+            const otherLinks = [];
+
+            otherLinksContainer
+                .querySelectorAll(".other-link-row")
+                .forEach((row) => {
+
+                    const label = row
+                        .querySelector(".other-lbl")
+                        .value.trim();
+
+                    const url = row
+                        .querySelector(".other-url")
+                        .value.trim();
+
+                    if (label && url) {
+                        otherLinks.push({ label, url });
+                    }
+                });
+
+            const contact = {
+                name: document.getElementById("socName").value.trim(),
+                bio: document.getElementById("socBio").value.trim(),
+                phone: document.getElementById("socPhone").value.trim(),
+                email: document.getElementById("socEmail").value.trim(),
+                instagram: document.getElementById("socInsta").value.trim(),
+                github: document.getElementById("socGithub").value.trim(),
+                linkedin: document.getElementById("socLinkedin").value.trim(),
+                twitter: document.getElementById("socTwitter").value.trim(),
+                snapchat: document.getElementById("socSnap").value.trim(),
+                youtube: document.getElementById("socYoutube").value.trim(),
+                otherLinks
+            };
+
+            if (!contact.name) return;
+
+            const idx = contacts.findIndex(
+                (c) => c.name.toLowerCase() === contact.name.toLowerCase()
+            );
+
+            if (idx >= 0) {
+                contacts[idx] = Object.assign(
+                    {},
+                    contacts[idx],
+                    contact
+                );
             } else {
-                Journey.toast("✦ Contact card saved to Class of 2027 directory!", "emerald");
+                contacts.unshift(contact);
             }
-        }
-    });
+
+            renderContacts();
+
+            document.getElementById("socialModal").classList.remove("open");
+
+            if (window.Journey) {
+
+                if (!getSpeakerName()) {
+                    Journey.updateState({
+                        selectedName: contact.name,
+                        contacts
+                    });
+
+                    updateSpeakerUI();
+
+                } else {
+                    Journey.updateState({ contacts });
+                }
+
+                Journey.sound.play("unlock");
+
+                Journey.sparks.collect(
+                    "chat_connect",
+                    "Be In Touch"
+                );
+
+                if (Journey.socket) {
+                    Journey.socket.send({
+                        type: "contact",
+                        contact
+                    });
+                }
+
+                try {
+                    const res = Journey.db
+                        ? await Journey.db.saveContact(contact)
+                        : {
+                            ok: false,
+                            error: "Database not initialized"
+                        };
+
+                    if (!res || !res.ok) {
+                        Journey.toast(
+                            "Contact save failed: " +
+                            (res?.error || "Unknown error")
+                        );
+                    } else {
+                        Journey.toast(
+                            "✦ Contact card saved to Class of 2027 directory!",
+                            "emerald"
+                        );
+                    }
+
+                } catch (error) {
+                    console.error("Contact save error:", error);
+
+                    Journey.toast(
+                        "Contact save failed: " +
+                        (error?.code || error?.message || "Unknown error")
+                    );
+                }
+            }
+        });
+
 });
 </script>
+
 </body>
 </html>
