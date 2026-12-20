@@ -41,7 +41,7 @@ const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 /* ---------------- FIREBASE CONFIG ---------------- */
 
 const firebaseConfig = {
-    apiKey: "AIzaSyAS-llSFi3FMzJdYntT94MjO6-F_NZySE",
+    apiKey:"AIzaSyB1WQAdg-GUgqQqr9tlYb-SNtmh7TNFaTE ",
     authDomain: "my-first-app-8a953.firebaseapp.com",
     projectId: "my-first-app-8a953",
     storageBucket: "my-first-app-8a953.firebasestorage.app",
