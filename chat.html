@@ -992,9 +992,7 @@ document.addEventListener("DOMContentLoaded", function () {
         renderChat();
     });
 
-    /* LIVE CHAT + FIREBASE */
-
-    const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+    /* LIVE CHAT + FIREBASE — PERMANENT CLIENT-SIDE HISTORY */
 
     const clientSessionId = (() => {
         let id = sessionStorage.getItem("olc_client_id");
@@ -1013,7 +1011,7 @@ document.addEventListener("DOMContentLoaded", function () {
         window.Journey
             ? (Journey.getState().chatMessages || [])
             : []
-    ).filter((m) => (Date.now() - (m.createdAt || 0)) <= ONE_WEEK_MS);
+    );
 
     let firebaseLive = false;
     let firebaseError = "";
@@ -1030,9 +1028,9 @@ document.addEventListener("DOMContentLoaded", function () {
             : "";
 
         if (socketLive && firebaseLive) {
-            el.textContent = `Live Socket + Firebase (7-day)${onlineLabel}`;
+            el.textContent = `Live Socket + Firebase${onlineLabel}`;
         } else if (firebaseLive) {
-            el.textContent = `Live Firebase Sync (7-day)${onlineLabel}`;
+            el.textContent = `Live Firebase Sync${onlineLabel}`;
         } else if (socketLive) {
             el.textContent = `Live Socket Connected${onlineLabel}`;
         } else if (firebaseError === "permission-denied") {
@@ -1047,7 +1045,6 @@ document.addEventListener("DOMContentLoaded", function () {
     function mergeMessages(incomingList, playSoundOnNew = false) {
         if (!Array.isArray(incomingList)) return;
 
-        const cutoff = Date.now() - ONE_WEEK_MS;
         const map = new Map();
 
         const keyOf = (m) =>
@@ -1058,7 +1055,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const prevCount = chatMessages.length;
 
         chatMessages.forEach((m) => {
-            if ((m.createdAt || Date.now()) >= cutoff) {
+            if (m && m.text) {
                 map.set(keyOf(m), m);
             }
         });
@@ -1068,10 +1065,7 @@ document.addEventListener("DOMContentLoaded", function () {
         incomingList.forEach((m) => {
             if (!m || !m.text) return;
 
-            const ts = m.createdAt || Date.now();
-
-            if (ts < cutoff) return;
-
+            const ts = Number(m.createdAt) || Date.now();
             const k = keyOf(m);
 
             if (!map.has(k)) addedNew = true;
@@ -1085,13 +1079,10 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         chatMessages = Array.from(map.values())
-            .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
-            .slice(-150);
+            .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
         if (window.Journey) {
-            Journey.updateState({
-                chatMessages: chatMessages.slice(-80)
-            });
+            Journey.updateState({ chatMessages });
         }
 
         renderChat();
@@ -1132,7 +1123,7 @@ document.addEventListener("DOMContentLoaded", function () {
             empty.className = "chat-empty";
 
             empty.textContent =
-                "Say hello to Class of 2027! Messages sync live for everyone in this room and are saved for 7 days.";
+                "Say hello to Class of 2027! Messages sync live for everyone and are kept in our shared chat history.";
 
             box.appendChild(empty);
 
@@ -1304,7 +1295,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    /* SEND CHAT MESSAGE - UPDATED FIREBASE ERROR HANDLING */
+    /* SEND CHAT MESSAGE */
 
     document.getElementById("chatForm").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -1339,7 +1330,6 @@ document.addEventListener("DOMContentLoaded", function () {
             createdAt: Date.now()
         };
 
-        // Display locally first
         mergeMessages([localMsg], false);
 
         if (!window.Journey) return;
@@ -1354,7 +1344,6 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         }
 
-        // Attempt to save the message to Firebase
         try {
             const res = Journey.db
                 ? await Journey.db.sendChatMessage(
