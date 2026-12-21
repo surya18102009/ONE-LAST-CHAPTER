@@ -1,5 +1,7 @@
 /* ============================================================
-   ONE LAST CHAPTER | CLASS OF 2027 — FIREBASE FIRESTORE LAYER
+   ONE LAST CHAPTER | CLASS OF 2027
+   FIREBASE FIRESTORE LAYER
+   PERMANENT CHAT HISTORY VERSION
    ============================================================ */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
@@ -35,13 +37,10 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
 
-const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-
-
 /* ---------------- FIREBASE CONFIG ---------------- */
 
 const firebaseConfig = {
-    apiKey:"AIzaSyB1WQAdg-GUgqQqr9tlYb-SNtmh7TNFaTE ",
+    apiKey: "AIzaSyB1WQAdg-GUgqQqr9tlYb-SNtmh7TNFaTE",
     authDomain: "my-first-app-8a953.firebaseapp.com",
     projectId: "my-first-app-8a953",
     storageBucket: "my-first-app-8a953.firebasestorage.app",
@@ -84,6 +83,7 @@ const authReady = new Promise((resolve, reject) => {
                 resolve(credential.user);
 
             } catch (error) {
+
                 console.error(
                     "[Firebase] Anonymous authentication failed:",
                     error
@@ -465,6 +465,7 @@ export async function deletePolaroidNote(
 
 /* ============================================================
    SINGLE-ROOM LIVE CHAT
+   PERMANENT MESSAGE HISTORY
    ============================================================ */
 
 export function subscribeChat(
@@ -473,15 +474,13 @@ export function subscribeChat(
     maxItems = 150
 ) {
 
-    const weekAgo = Timestamp.fromMillis(
-        Date.now() - ONE_WEEK_MS
-    );
+    // No 7-day cutoff.
+    // No automatic deletion.
+    // No 150-message loading limit.
 
     const q = query(
         CHAT_COL,
-        where("createdAt", ">=", weekAgo),
-        orderBy("createdAt", "desc"),
-        limit(maxItems)
+        orderBy("createdAt", "asc")
     );
 
     return onSnapshot(
@@ -490,7 +489,6 @@ export function subscribeChat(
 
         (snap) => {
 
-            const cutoff = Date.now() - ONE_WEEK_MS;
             const items = [];
 
             snap.forEach((d) => {
@@ -500,11 +498,6 @@ export function subscribeChat(
                 const ts = data.createdAt
                     ? data.createdAt.toMillis()
                     : (Number(data.clientTs) || Date.now());
-
-                if (ts < cutoff) {
-                    deleteDoc(d.ref).catch(() => {});
-                    return;
-                }
 
                 items.push({
 
@@ -528,8 +521,6 @@ export function subscribeChat(
 
             });
 
-            items.sort((a, b) => a.createdAt - b.createdAt);
-
             callback(items);
 
         },
@@ -550,7 +541,7 @@ export function subscribeChat(
 }
 
 
-/* SEND CHAT MESSAGE */
+/* SEND CHAT MESSAGE — PERMANENT */
 
 export async function sendChatMessage(
     text,
@@ -592,10 +583,6 @@ export async function sendChatMessage(
             clientTs: now,
 
             createdAt: serverTimestamp(),
-
-            expiresAt: Timestamp.fromMillis(
-                now + ONE_WEEK_MS
-            ),
 
             edited: false
 
@@ -791,7 +778,7 @@ export async function heartbeatPresence(clientId, name = "") {
             clientTs: now,
 
             expiresAt: Timestamp.fromMillis(
-                now + ONE_WEEK_MS
+                now + 7 * 24 * 60 * 60 * 1000
             )
         },
         { merge: true }
