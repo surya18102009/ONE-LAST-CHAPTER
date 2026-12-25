@@ -2,532 +2,584 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Our Memories | Class of 2027</title>
+<title>Our Memories | Class of 2027</title>
 
-    <link rel="stylesheet" href="journey.css?v=202703">
+<link rel="stylesheet" href="journey.css?v=202703">
 
 <style>
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-    }
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #050505;
+    color: white;
+    font-family: Georgia, serif;
+    text-align: center;
+    min-height: 100vh;
+    padding: 78px 15px 45px;
+    overflow-x: hidden;
+}
+
+.page-wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+h1 {
+    color: #d4af37;
+    font-size: 36px;
+    letter-spacing: 5px;
+    margin-top: 10px;
+    text-shadow: 0 0 15px rgba(212,175,55,0.45);
+}
+
+.subtitle {
+    color: #00ff88;
+    letter-spacing: 4px;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.gallery-hint {
+    margin-top: 14px;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+}
+
+/* NEW TWO + ONE GALLERY */
+
+.photo-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px;
+    max-width: 850px;
+    width: 100%;
+    margin: 38px auto 30px;
+    padding: 0 10px;
+}
+
+.memory-card {
+    position: relative;
+    background: linear-gradient(160deg,#141417 0%,#0b0b0d 100%);
+    border: 1.5px solid rgba(212,175,55,0.55);
+    border-radius: 12px;
+    padding: 13px 13px 17px;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.65),
+                0 0 15px rgba(212,175,55,0.16);
+    transition: transform 0.3s ease,
+                box-shadow 0.35s ease,
+                border-color 0.3s ease;
+    transform-style: preserve-3d;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* THIRD PHOTO CENTRED */
+
+.photo-gallery > .memory-card:nth-child(3) {
+    grid-column: 1 / -1;
+    width: 62%;
+    justify-self: center;
+}
+
+.memory-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    border-color: #f4d36e;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.75),
+                0 0 26px rgba(212,175,55,0.45);
+}
+
+.photo-frame {
+    position: relative;
+    width: 100%;
+    height: 260px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: radial-gradient(circle at center,#1b170d 0%,#09090b 100%);
+    border: 1px solid rgba(212,175,55,0.25);
+}
+
+.photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s ease;
+}
+
+.memory-card:hover .photo-frame img {
+    transform: scale(1.07);
+}
+
+.photo-fallback {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #d4af37;
+    font-size: 12px;
+    letter-spacing: 2px;
+    padding: 10px;
+}
+
+.photo-fallback.active {
+    display: flex;
+}
+
+.card-meta {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 2px;
+}
+
+.card-caption {
+    font-size: 13px;
+    color: #f4d36e;
+    letter-spacing: 1px;
+}
+
+.card-react-pill {
+    font-family: Arial,sans-serif;
+    font-size: 11px;
+    color: #00ff88;
+    background: rgba(0,255,136,0.08);
+    border: 1px solid rgba(0,255,136,0.3);
+    padding: 3px 9px;
+    border-radius: 999px;
+}
+
+/* CAMERA BAR */
+
+.camera-bar {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 36px;
+}
+
+.camera-btn {
+    background: rgba(212,175,55,0.1);
+    border: 1px solid rgba(212,175,55,0.5);
+    color: #f4d36e;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-family: Arial,sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.camera-btn:hover {
+    background: #d4af37;
+    color: #050505;
+    box-shadow: 0 0 18px rgba(212,175,55,0.55);
+}
+
+/* STORY */
+
+h2 {
+    color: #00ff88;
+    font-size: 23px;
+    letter-spacing: 3px;
+    margin-top: 16px;
+    margin-bottom: 22px;
+}
+
+.story {
+    max-width: 700px;
+    margin: 0 auto;
+    color: #ddd;
+    font-size: 16px;
+    line-height: 2;
+}
+
+.echo-word {
+    color: #f4d36e;
+    border-bottom: 1px dashed rgba(212,175,55,0.65);
+    cursor: pointer;
+    padding: 0 3px;
+    border-radius: 4px;
+    transition: all 0.25s ease;
+}
+
+.echo-word:hover,
+.echo-word.echoed {
+    background: rgba(212,175,55,0.16);
+    color: #00ff88;
+    border-bottom-color: #00ff88;
+    text-shadow: 0 0 10px rgba(0,255,136,0.5);
+}
+
+.ending {
+    color: #00ff88;
+    font-size: 18px;
+    margin-top: 32px;
+    line-height: 1.8;
+}
+
+/* FINAL VALLEY */
+
+.next-chapter {
+    background: transparent;
+    border: 1px solid #d4af37;
+    color: #d4af37;
+    padding: 16px 35px;
+    font-size: 14px;
+    letter-spacing: 3px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 36px;
+    transition: all 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.next-chapter:hover,
+.next-chapter:active,
+.next-chapter.glowing {
+    background: #d4af37;
+    color: #050505;
+    box-shadow: 0 0 10px #d4af37,
+                0 0 25px #d4af37,
+                0 0 45px #d4af37,
+                0 0 70px rgba(212,175,55,0.8);
+    transform: scale(1.06);
+}
+
+footer {
+    margin-top: 56px;
+    color: #777;
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+/* CAMERA FLASH */
+
+#cameraFlash {
+    position: fixed;
+    inset: 0;
+    background: #fff9e6;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9950;
+    transition: opacity 0.45s ease;
+}
+
+#cameraFlash.flash {
+    opacity: 0.9;
+    transition: none;
+}
+
+/* LIGHTBOX */
+
+#lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9700;
+    background: rgba(5,5,5,0.9);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+#lightbox.open {
+    display: flex;
+}
+
+.lightbox-shell {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.polaroid-scene {
+    width: 100%;
+    height: 360px;
+    perspective: 1200px;
+}
+
+.polaroid-flipper {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.75s cubic-bezier(0.22,1,0.36,1);
+}
+
+.polaroid-flipper.flipped {
+    transform: rotateY(180deg);
+}
+
+.polaroid-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 16px;
+    border: 1.5px solid rgba(212,175,55,0.65);
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.85),
+                0 0 30px rgba(212,175,55,0.2);
+}
+
+.polaroid-front {
+    background: #0d0d10;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+}
+
+.polaroid-front-imgwrap {
+    flex: 1;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    background: #12100a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.polaroid-front-imgwrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.polaroid-front-caption {
+    padding-top: 10px;
+    color: #f4d36e;
+    font-size: 14px;
+    letter-spacing: 2px;
+}
+
+.polaroid-back {
+    background: linear-gradient(160deg,#1b170e 0%,#0e0e11 100%);
+    transform: rotateY(180deg);
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+}
+
+.polaroid-back h4 {
+    color: #d4af37;
+    letter-spacing: 2px;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.polaroid-back p {
+    color: #ccc;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+
+.note-textarea {
+    width: 100%;
+    height: 74px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(212,175,55,0.4);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #fff8e6;
+    font-family: Georgia,serif;
+    font-size: 13px;
+    resize: none;
+    outline: none;
+}
+
+.note-textarea:focus {
+    border-color: #00ff88;
+}
+
+.shared-notes-wall {
+    margin-top: 10px;
+    max-height: 92px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 4px;
+}
+
+.shared-note-item {
+    background: rgba(255,255,255,0.04);
+    border-left: 2px solid rgba(0,255,136,0.5);
+    padding: 5px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    color: #e2f8ec;
+    line-height: 1.4;
+}
+
+.shared-note-author {
+    color: #f4d36e;
+    font-family: Arial,sans-serif;
+    font-size: 10px;
+    margin-right: 5px;
+}
+
+.shared-note-delete {
+    float: right;
+    background: transparent;
+    border: 1px solid rgba(255,80,80,0.5);
+    color: #ff8585;
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-family: Arial,sans-serif;
+    font-size: 9px;
+    cursor: pointer;
+    margin-left: 8px;
+}
+
+.shared-note-delete:hover {
+    background: rgba(255,60,60,0.18);
+    border-color: #ff5555;
+    color: white;
+}
+
+.shared-note-delete:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.lightbox-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.lb-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(212,175,55,0.45);
+    color: #f4d36e;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-family: Arial,sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.lb-btn:hover {
+    background: #d4af37;
+    color: #050505;
+}
+
+.lb-btn.emote {
+    border-color: rgba(0,255,136,0.4);
+    color: #e9fff3;
+}
+
+.lb-btn.emote:hover {
+    background: rgba(0,255,136,0.22);
+    color: #00ff88;
+    transform: scale(1.08);
+}
+
+/* MOBILE */
+
+@media (max-width:650px) {
 
     body {
-        background: #050505;
-        color: white;
-        font-family: Georgia, serif;
-        text-align: center;
-        min-height: 100vh;
-        padding: 78px 15px 45px;
-        overflow-x: hidden;
-    }
-
-    .page-wrap {
-        position: relative;
-        z-index: 2;
-        max-width: 820px;
-        margin: 0 auto;
+        padding-left: 10px;
+        padding-right: 10px;
     }
 
     h1 {
-        color: #d4af37;
-        font-size: 36px;
-        letter-spacing: 5px;
-        margin-top: 10px;
-        text-shadow: 0 0 15px rgba(212,175,55,0.45);
+        font-size: 27px;
+        letter-spacing: 3px;
     }
-
-    .subtitle {
-        color: #00ff88;
-        letter-spacing: 4px;
-        font-size: 13px;
-        margin-top: 12px;
-    }
-
-    .gallery-hint {
-        margin-top: 14px;
-        font-family: Arial, sans-serif;
-        font-size: 11px;
-        letter-spacing: 2px;
-        color: rgba(255, 255, 255, 0.5);
-        text-transform: uppercase;
-    }
-
-    /* INTERACTIVE POLAROID GALLERY */
 
     .photo-gallery {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-        max-width: 780px;
-        margin: 30px auto 22px;
+        gap: 13px;
+        padding: 0 3px;
     }
 
     .memory-card {
-        position: relative;
-        background: linear-gradient(160deg, #141417 0%, #0b0b0d 100%);
-        border: 1.5px solid rgba(212, 175, 55, 0.55);
-        border-radius: 12px;
-        padding: 10px 10px 14px;
-        cursor: pointer;
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65), 0 0 15px rgba(212, 175, 55, 0.16);
-        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.3s ease;
-        transform-style: preserve-3d;
-        -webkit-tap-highlight-color: transparent;
-    }
-
-    .memory-card:hover {
-        transform: translateY(-6px) scale(1.02);
-        border-color: #f4d36e;
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75), 0 0 26px rgba(212, 175, 55, 0.45);
+        padding: 8px 8px 12px;
     }
 
     .photo-frame {
-        position: relative;
-        width: 100%;
-        height: 175px;
-        border-radius: 8px;
-        overflow: hidden;
-        background: radial-gradient(circle at center, #1b170d 0%, #09090b 100%);
-        border: 1px solid rgba(212, 175, 55, 0.25);
+        height: 165px;
     }
 
-    .photo-frame img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-        transition: transform 0.5s ease;
-    }
-
-    .memory-card:hover .photo-frame img {
-        transform: scale(1.07);
-    }
-
-    .photo-fallback {
-        position: absolute;
-        inset: 0;
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        color: #d4af37;
-        font-size: 12px;
-        letter-spacing: 2px;
-        padding: 10px;
-    }
-
-    .photo-fallback.active {
-        display: flex;
-    }
-
-    .card-meta {
-        margin-top: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 6px;
-        padding: 0 2px;
+    .photo-gallery > .memory-card:nth-child(3) {
+        width: 78%;
     }
 
     .card-caption {
-        font-size: 12px;
-        color: #f4d36e;
-        letter-spacing: 1px;
+        font-size: 10px;
     }
 
     .card-react-pill {
-        font-family: Arial, sans-serif;
-        font-size: 11px;
-        color: #00ff88;
-        background: rgba(0, 255, 136, 0.08);
-        border: 1px solid rgba(0, 255, 136, 0.3);
-        padding: 2px 8px;
-        border-radius: 999px;
-    }
-
-    /* CAMERA FLASH BAR */
-
-    .camera-bar {
-        display: flex;
-        justify-content: center;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin-bottom: 36px;
-    }
-
-    .camera-btn {
-        background: rgba(212, 175, 55, 0.1);
-        border: 1px solid rgba(212, 175, 55, 0.5);
-        color: #f4d36e;
-        padding: 9px 18px;
-        border-radius: 999px;
-        font-family: Arial, sans-serif;
-        font-size: 11px;
-        letter-spacing: 2px;
-        cursor: pointer;
-        transition: all 0.25s ease;
-    }
-
-    .camera-btn:hover {
-        background: #d4af37;
-        color: #050505;
-        box-shadow: 0 0 18px rgba(212, 175, 55, 0.55);
-    }
-
-    /* STORY SECTION */
-
-    h2 {
-        color: #00ff88;
-        font-size: 23px;
-        letter-spacing: 3px;
-        margin-top: 16px;
-        margin-bottom: 22px;
+        font-size: 9px;
+        padding: 2px 5px;
     }
 
     .story {
-        max-width: 700px;
-        margin: 0 auto;
-        color: #dddddd;
-        font-size: 16px;
-        line-height: 2;
+        font-size: 14px;
+        line-height: 1.9;
+        padding: 0 5px;
     }
 
-    .echo-word {
-        color: #f4d36e;
-        border-bottom: 1px dashed rgba(212, 175, 55, 0.65);
-        cursor: pointer;
-        padding: 0 3px;
-        border-radius: 4px;
-        transition: all 0.25s ease;
-    }
-
-    .echo-word:hover,
-    .echo-word.echoed {
-        background: rgba(212, 175, 55, 0.16);
-        color: #00ff88;
-        border-bottom-color: #00ff88;
-        text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+    h2 {
+        font-size: 20px;
     }
 
     .ending {
-        color: #00ff88;
-        font-size: 18px;
-        margin-top: 32px;
-        line-height: 1.8;
+        font-size: 16px;
     }
-
-    /* FINAL VALLEY BUTTON */
 
     .next-chapter {
-        background: transparent;
-        border: 1px solid #d4af37;
-        color: #d4af37;
-        padding: 16px 35px;
-        font-size: 14px;
-        letter-spacing: 3px;
-        border-radius: 6px;
-        cursor: pointer;
-        margin-top: 36px;
-        transition: all 0.3s ease;
-        -webkit-tap-highlight-color: transparent;
-    }
-
-    .next-chapter:hover,
-    .next-chapter:active,
-    .next-chapter.glowing {
-        background: #d4af37;
-        color: #050505;
-        box-shadow:
-            0 0 10px #d4af37,
-            0 0 25px #d4af37,
-            0 0 45px #d4af37,
-            0 0 70px rgba(212,175,55,0.8);
-        transform: scale(1.06);
-    }
-
-    footer {
-        margin-top: 56px;
-        color: #777777;
-        font-size: 11px;
-        letter-spacing: 3px;
-    }
-
-    /* CAMERA SHUTTER FLASH OVERLAY */
-
-    #cameraFlash {
-        position: fixed;
-        inset: 0;
-        background: #fff9e6;
-        opacity: 0;
-        pointer-events: none;
-        z-index: 9950;
-        transition: opacity 0.45s ease;
-    }
-
-    #cameraFlash.flash {
-        opacity: 0.9;
-        transition: none;
-    }
-
-    /* LIGHTBOX MODAL WITH 3D POLAROID FLIP */
-
-    #lightbox {
-        position: fixed;
-        inset: 0;
-        z-index: 9700;
-        background: rgba(5, 5, 5, 0.9);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        display: none;
-        align-items: center;
-        justify-content: center;
-        padding: 18px;
-    }
-
-    #lightbox.open {
-        display: flex;
-    }
-
-    .lightbox-shell {
-        width: 100%;
-        max-width: 520px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 14px;
+        font-size: 12px;
+        padding: 15px 25px;
     }
 
     .polaroid-scene {
-        width: 100%;
-        height: 360px;
-        perspective: 1200px;
+        height: 320px;
+    }
+}
+
+@media (max-width:380px) {
+
+    .photo-frame {
+        height: 135px;
     }
 
-    .polaroid-flipper {
-        width: 100%;
-        height: 100%;
-        position: relative;
-        transform-style: preserve-3d;
-        transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    .photo-gallery > .memory-card:nth-child(3) {
+        width: 85%;
     }
+}
 
-    .polaroid-flipper.flipped {
-        transform: rotateY(180deg);
-    }
-
-    .polaroid-face {
-        position: absolute;
-        inset: 0;
-        backface-visibility: hidden;
-        border-radius: 16px;
-        border: 1.5px solid rgba(212, 175, 55, 0.65);
-        overflow: hidden;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(212, 175, 55, 0.2);
-    }
-
-    .polaroid-front {
-        background: #0d0d10;
-        display: flex;
-        flex-direction: column;
-        padding: 12px;
-    }
-
-    .polaroid-front-imgwrap {
-        flex: 1;
-        border-radius: 10px;
-        overflow: hidden;
-        position: relative;
-        background: #12100a;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .polaroid-front-imgwrap img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .polaroid-front-caption {
-        padding-top: 10px;
-        color: #f4d36e;
-        font-size: 14px;
-        letter-spacing: 2px;
-    }
-
-    .polaroid-back {
-        background: linear-gradient(160deg, #1b170e 0%, #0e0e11 100%);
-        transform: rotateY(180deg);
-        padding: 22px 20px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        text-align: left;
-    }
-
-    .polaroid-back h4 {
-        color: #d4af37;
-        letter-spacing: 2px;
-        font-size: 14px;
-        margin-bottom: 6px;
-    }
-
-    .polaroid-back p {
-        color: #ccc;
-        font-size: 13px;
-        line-height: 1.6;
-        margin-bottom: 12px;
-    }
-
-    .note-textarea {
-        width: 100%;
-        height: 74px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(212, 175, 55, 0.4);
-        border-radius: 10px;
-        padding: 10px 12px;
-        color: #fff8e6;
-        font-family: Georgia, serif;
-        font-size: 13px;
-        resize: none;
-        outline: none;
-    }
-
-    .shared-notes-wall {
-        margin-top: 10px;
-        max-height: 92px;
-        overflow-y: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        padding-right: 4px;
-    }
-
-    .shared-note-item {
-        background: rgba(255, 255, 255, 0.04);
-        border-left: 2px solid rgba(0, 255, 136, 0.5);
-        padding: 5px 8px;
-        border-radius: 4px;
-        font-size: 11px;
-        color: #e2f8ec;
-        line-height: 1.4;
-    }
-
-    .shared-note-author {
-        color: #f4d36e;
-        font-family: Arial, sans-serif;
-        font-size: 10px;
-        margin-right: 5px;
-    }
-
-    /* DELETE OWN SHARED NOTE */
-
-    .shared-note-delete {
-        float: right;
-        background: transparent;
-        border: 1px solid rgba(255, 80, 80, 0.5);
-        color: #ff8585;
-        border-radius: 5px;
-        padding: 2px 7px;
-        font-family: Arial, sans-serif;
-        font-size: 9px;
-        cursor: pointer;
-        margin-left: 8px;
-    }
-
-    .shared-note-delete:hover {
-        background: rgba(255, 60, 60, 0.18);
-        border-color: #ff5555;
-        color: #ffffff;
-    }
-
-    .shared-note-delete:disabled {
-        opacity: 0.5;
-        cursor: wait;
-    }
-
-    .note-textarea:focus {
-        border-color: #00ff88;
-    }
-
-    .lightbox-controls {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 8px;
-    }
-
-    .lb-btn {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(212, 175, 55, 0.45);
-        color: #f4d36e;
-        padding: 8px 14px;
-        border-radius: 999px;
-        font-family: Arial, sans-serif;
-        font-size: 12px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-
-    .lb-btn:hover {
-        background: #d4af37;
-        color: #050505;
-    }
-
-    .lb-btn.emote {
-        border-color: rgba(0, 255, 136, 0.4);
-        color: #e9fff3;
-    }
-
-    .lb-btn.emote:hover {
-        background: rgba(0, 255, 136, 0.22);
-        color: #00ff88;
-        transform: scale(1.08);
-    }
-
-    @media (max-width: 650px) {
-        h1 {
-            font-size: 27px;
-            letter-spacing: 3px;
-        }
-
-        .photo-gallery {
-            gap: 8px;
-        }
-
-        .photo-frame {
-            height: 115px;
-        }
-
-        .card-caption {
-            font-size: 10px;
-        }
-
-        .card-react-pill {
-            font-size: 9px;
-            padding: 2px 5px;
-        }
-
-        .story {
-            font-size: 14px;
-            line-height: 1.9;
-            padding: 0 5px;
-        }
-
-        h2 { font-size: 20px; }
-        .ending { font-size: 16px; }
-        .next-chapter { font-size: 12px; padding: 15px 25px; }
-        .polaroid-scene { height: 320px; }
-    }
 </style>
-
 </head>
 
 <body>
@@ -536,811 +588,743 @@
 
 <div class="page-wrap">
 
-    <h1>OUR MEMORIES</h1>
+<h1>OUR MEMORIES</h1>
 
-    <p class="subtitle" id="memoriesSubtitle">CLASS OF 2027</p>
+<p class="subtitle" id="memoriesSubtitle">CLASS OF 2027</p>
 
-    <p class="gallery-hint">
-        Tap any frame to zoom, react &amp; write on the back
-    </p>
+<p class="gallery-hint">
+Tap any frame to zoom, react &amp; write on the back
+</p>
 
-    <div class="photo-gallery">
+<div class="photo-gallery">
 
-        <div class="memory-card interactive-card" data-idx="0">
-            <div class="photo-frame">
-                <img src="photos/photo.jpg"
-                     alt="School memory 1"
-                     onerror="this.style.display='none'; this.nextElementSibling.classList.add('active');">
+<div class="memory-card interactive-card" data-idx="0">
+    <div class="photo-frame">
+        <img src="photos/photo.jpg" alt="School memory 1"
+        onerror="this.style.display='none'; this.nextElementSibling.classList.add('active');">
 
-                <div class="photo-fallback">
-                    <span style="font-size:26px;">✦</span>
-                    <span>MEMORY I</span>
-                </div>
-            </div>
-
-            <div class="card-meta">
-                <span class="card-caption">Frame I</span>
-                <span class="card-react-pill" id="react-count-0">♥ 0</span>
-            </div>
+        <div class="photo-fallback">
+            <span style="font-size:26px;">✦</span>
+            <span>MEMORY I</span>
         </div>
-
-        <div class="memory-card interactive-card" data-idx="1">
-            <div class="photo-frame">
-                <img src="photos/photo2.jpg"
-                     alt="School memory 2"
-                     onerror="this.style.display='none'; this.nextElementSibling.classList.add('active');">
-
-                <div class="photo-fallback">
-                    <span style="font-size:26px;">✦</span>
-                    <span>MEMORY II</span>
-                </div>
-            </div>
-
-            <div class="card-meta">
-                <span class="card-caption">Frame II</span>
-                <span class="card-react-pill" id="react-count-1">♥ 0</span>
-            </div>
-        </div>
-
-        <div class="memory-card interactive-card" data-idx="2">
-            <div class="photo-frame">
-                <img src="11th memories.jpg"
-                     alt="School memory 3"
-                     onerror="this.style.display='none'; this.nextElementSibling.classList.add('active');">
-
-                <div class="photo-fallback">
-                    <span style="font-size:26px;">✦</span>
-                    <span>MEMORY III</span>
-                </div>
-            </div>
-
-            <div class="card-meta">
-                <span class="card-caption">Frame III</span>
-                <span class="card-react-pill" id="react-count-2">♥ 0</span>
-            </div>
-        </div>
-
     </div>
 
-    <div class="camera-bar">
-        <button type="button" class="camera-btn" id="snapBtn">
-            📸 SNAP THROWBACK MOMENT
-        </button>
+    <div class="card-meta">
+        <span class="card-caption">Frame I</span>
+        <span class="card-react-pill" id="react-count-0">♥ 0</span>
+    </div>
+</div>
+
+<div class="memory-card interactive-card" data-idx="1">
+    <div class="photo-frame">
+        <img src="photos/photo2.jpg" alt="School memory 2"
+        onerror="this.style.display='none'; this.nextElementSibling.classList.add('active');">
+
+        <div class="photo-fallback">
+            <span style="font-size:26px;">✦</span>
+            <span>MEMORY II</span>
+        </div>
     </div>
 
-    <h2>OUR STORY</h2>
+    <div class="card-meta">
+        <span class="card-caption">Frame II</span>
+        <span class="card-react-pill" id="react-count-1">♥ 0</span>
+    </div>
+</div>
 
-    <p class="story">
-        These three pictures hold more than just memories.
-        They remind us of the
-        <span class="echo-word" data-echo="Unstoppable laughs between classes">laughter</span>,
-        <span class="echo-word" data-echo="Friends who became family">friendship</span>,
-        happiness and unforgettable moments we shared together.
+<div class="memory-card interactive-card" data-idx="2">
+    <div class="photo-frame">
+        <img src="11th memories.jpg" alt="School memory 3"
+        onerror="this.style.display='none'; this.nextElementSibling.classList.add('active');">
 
-        We never knew these
-        <span class="echo-word" data-echo="Golden days in disguise">ordinary school days</span>
-        would become some of the most beautiful memories of our lives.
+        <div class="photo-fallback">
+            <span style="font-size:26px;">✦</span>
+            <span>MEMORY III</span>
+        </div>
+    </div>
 
-        Time may take us in different directions, but these
-        moments will always bring us back to
-        <span class="echo-word" data-echo="Class of 2027 • Always Home">where our story began</span>.
-    </p>
-
-    <p class="ending">
-        Some chapters end.<br>
-        Some memories never do.
-    </p>
-
-    <button class="next-chapter magnetic-btn" onclick="finalvalley()">
-        THE FINAL VALLEY →
-    </button>
-
-    <footer>
-        ONE LAST CHAPTER | CLASS OF 2027
-    </footer>
+    <div class="card-meta">
+        <span class="card-caption">Frame III</span>
+        <span class="card-react-pill" id="react-count-2">♥ 0</span>
+    </div>
+</div>
 
 </div>
 
-<!-- LIGHTBOX MODAL -->
+<div class="camera-bar">
+<button type="button" class="camera-btn" id="snapBtn">
+📸 SNAP THROWBACK MOMENT
+</button>
+</div>
+
+<h2>OUR STORY</h2>
+
+<p class="story">
+These three pictures hold more than just memories.
+They remind us of the
+<span class="echo-word" data-echo="Unstoppable laughs between classes">laughter</span>,
+<span class="echo-word" data-echo="Friends who became family">friendship</span>,
+happiness and unforgettable moments we shared together.
+
+We never knew these
+<span class="echo-word" data-echo="Golden days in disguise">ordinary school days</span>
+would become some of the most beautiful memories of our lives.
+
+Time may take us in different directions, but these
+moments will always bring us back to
+<span class="echo-word" data-echo="Class of 2027 • Always Home">where our story began</span>.
+</p>
+
+<p class="ending">
+Some chapters end.<br>
+Some memories never do.
+</p>
+
+<button type="button" class="next-chapter magnetic-btn" onclick="finalvalley()">
+THE FINAL VALLEY →
+</button>
+
+<footer>
+ONE LAST CHAPTER | CLASS OF 2027
+</footer>
+
+</div>
+
+<!-- LIGHTBOX -->
 
 <div id="lightbox">
 
-    <div class="lightbox-shell">
+<div class="lightbox-shell">
 
-        <div class="polaroid-scene">
+<div class="polaroid-scene">
 
-            <div class="polaroid-flipper" id="polaroidFlipper">
+<div class="polaroid-flipper" id="polaroidFlipper">
 
-                <div class="polaroid-face polaroid-front">
+<div class="polaroid-face polaroid-front">
 
-                    <div class="polaroid-front-imgwrap" id="lbImgWrap">
+<div class="polaroid-front-imgwrap" id="lbImgWrap">
 
-                        <img id="lbImg" src="" alt="Memory zoomed">
+<img id="lbImg" src="" alt="Memory zoomed">
 
-                        <div class="photo-fallback" id="lbFallback">
-                            <span style="font-size:38px;">✦</span>
-                            <span id="lbFallbackTitle">MEMORY FRAME</span>
-                        </div>
+<div class="photo-fallback" id="lbFallback">
+<span style="font-size:38px;">✦</span>
+<span id="lbFallbackTitle">MEMORY FRAME</span>
+</div>
 
-                    </div>
+</div>
 
-                    <div class="polaroid-front-caption" id="lbCaption">
-                        Frame I • Class of 2027
-                    </div>
+<div class="polaroid-front-caption" id="lbCaption">
+Frame I • Class of 2027
+</div>
 
-                </div>
+</div>
 
-                <div class="polaroid-face polaroid-back">
+<div class="polaroid-face polaroid-back">
 
-                    <div>
+<div>
 
-                        <h4 id="lbBackTitle">
-                            BACK OF POLAROID • FRAME I
-                        </h4>
+<h4 id="lbBackTitle">BACK OF POLAROID • FRAME I</h4>
 
-                        <p id="lbPrompt">
-                            What was happening right when this photo was taken?
-                            Write a secret memory note below.
-                        </p>
+<p id="lbPrompt">
+What was happening right when this photo was taken?
+Write a secret memory note below.
+</p>
 
-                        <textarea
-                            class="note-textarea"
-                            id="lbNoteInput"
-                            maxlength="240"
-                            placeholder="Write your memory for Class of 2027..."
-                        ></textarea>
+<textarea class="note-textarea" id="lbNoteInput"
+maxlength="240"
+placeholder="Write your memory for Class of 2027..."></textarea>
 
-                        <div class="shared-notes-wall" id="sharedNotesWall"></div>
+<div class="shared-notes-wall" id="sharedNotesWall"></div>
 
-                    </div>
+</div>
 
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px;">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;">
 
-                        <span
-                            style="font-size:11px; color:#00ff88; font-family:Arial,sans-serif;"
-                            id="noteStatus"
-                        >
-                            Shared with Class of 2027
-                        </span>
+<span style="font-size:11px;color:#00ff88;font-family:Arial,sans-serif;"
+id="noteStatus">
+Shared with Class of 2027
+</span>
 
-                        <button type="button" class="lb-btn" id="saveNoteBtn">
-                            SAVE NOTE ✦
-                        </button>
+<button type="button" class="lb-btn" id="saveNoteBtn">
+SAVE NOTE ✦
+</button>
 
-                    </div>
+</div>
 
-                </div>
+</div>
 
-            </div>
+</div>
+</div>
 
-        </div>
+<div class="lightbox-controls">
 
-        <div class="lightbox-controls">
+<button type="button" class="lb-btn" id="prevPhotoBtn">← PREV</button>
 
-            <button type="button" class="lb-btn" id="prevPhotoBtn">
-                ← PREV
-            </button>
+<button type="button" class="lb-btn" id="flipPhotoBtn">🔄 FLIP POLAROID</button>
 
-            <button type="button" class="lb-btn" id="flipPhotoBtn">
-                🔄 FLIP POLAROID
-            </button>
+<button type="button" class="lb-btn" id="nextPhotoBtn">NEXT →</button>
 
-            <button type="button" class="lb-btn" id="nextPhotoBtn">
-                NEXT →
-            </button>
+</div>
 
-        </div>
+<div class="lightbox-controls">
 
-        <div class="lightbox-controls">
+<button type="button" class="lb-btn emote" data-emote="❤️">❤️ Love</button>
+<button type="button" class="lb-btn emote" data-emote="✨">✨ Magic</button>
+<button type="button" class="lb-btn emote" data-emote="🥹">🥹 Nostalgic</button>
+<button type="button" class="lb-btn emote" data-emote="🔥">🔥 Iconic</button>
+<button type="button" class="lb-btn" id="closeLightboxBtn">✕ CLOSE</button>
 
-            <button type="button" class="lb-btn emote" data-emote="❤️">
-                ❤️ Love
-            </button>
+</div>
 
-            <button type="button" class="lb-btn emote" data-emote="✨">
-                ✨ Magic
-            </button>
-
-            <button type="button" class="lb-btn emote" data-emote="🥹">
-                🥹 Nostalgic
-            </button>
-
-            <button type="button" class="lb-btn emote" data-emote="🔥">
-                🔥 Iconic
-            </button>
-
-            <button type="button" class="lb-btn" id="closeLightboxBtn">
-                ✕ CLOSE
-            </button>
-
-        </div>
-
-    </div>
-
+</div>
 </div>
 
 <script src="journey.js?v=202703"></script>
 
 <script>
 
-    const MEMORIES = [
-        {
-            src: "photos/photo.jpg",
-            caption: "Frame I • Where Laughter Began ",
-            prompt: "Remember the first time everyone couldn't stop laughing together?"
-        },
-        {
-            src: "photos/photo2.jpg",
-            caption: "Frame II • Unfiltered Friendship",
-            prompt: "Write down an inside joke or unforgettable moment from this day:"
-        },
-        {
-            src: "11th memories.jpg",
-            caption: "Frame III • Class with Yamuna Miss 🥹",
-            prompt: "Leave a message for your future self looking back at this frame:"
-        }
-    ];
+const MEMORIES = [
+{
+    src: "photos/photo.jpg",
+    caption: "Frame I • Where Laughter Began",
+    prompt: "Remember the first time everyone couldn't stop laughing together?"
+},
+{
+    src: "photos/photo2.jpg",
+    caption: "Frame II • Unfiltered Friendship",
+    prompt: "Write down an inside joke or unforgettable moment from this day:"
+},
+{
+    src: "11th memories.jpg",
+    caption: "Frame III • Class with Yamuna Miss 🥹",
+    prompt: "Leave a message for your future self looking back at this frame:"
+}
+];
 
-    let currentIdx = 0;
-    let liveReactions = {};
-    let liveNotes = [];
+let currentIdx = 0;
+let liveReactions = {};
+let liveNotes = [];
 
-    /* ---------------- JOURNEY INITIALIZATION ---------------- */
+/* JOURNEY INITIALIZATION */
 
-    if (window.Journey) {
+if (window.Journey) {
 
-        Journey.init({
-            page: "memories",
-            canvasMode: "memories"
+    Journey.init({
+        page: "memories",
+        canvasMode: "memories"
+    });
+
+    const clearOldNotesFlag =
+        "olc_2027_old_photo_notes_cleared_v1";
+
+    if (!localStorage.getItem(clearOldNotesFlag)) {
+
+        Journey.updateState({
+            photoNotes: {}
         });
 
-        /* CLEAR OLD LOCAL SAVED NOTES ONLY ONCE */
-
-        const clearOldNotesFlag =
-            "olc_2027_old_photo_notes_cleared_v1";
-
-        if (!localStorage.getItem(clearOldNotesFlag)) {
-
-            Journey.updateState({
-                photoNotes: {}
-            });
-
-            localStorage.setItem(clearOldNotesFlag, "done");
-
-            console.log("Old local saved notes cleared successfully.");
-        }
-
-        const me = Journey.getState().selectedName;
-
-        if (me) {
-            document.getElementById("memoriesSubtitle").textContent =
-                `CLASS OF 2027 • ${me.toUpperCase()}'S MEMORIES`;
-        }
-
-        Journey.db.subscribeStats((stats) => {
-            liveReactions = stats.reactions || {};
-            refreshReactionCounts();
-        });
-
-        Journey.db.subscribePolaroidNotes((notes) => {
-            liveNotes = notes || [];
-            renderSharedNotes();
-        });
+        localStorage.setItem(clearOldNotesFlag, "done");
     }
 
-    /* ---------------- REACTION COUNTS ---------------- */
+    const me = Journey.getState().selectedName;
 
-    function refreshReactionCounts() {
-
-        if (!window.Journey) return;
-
-        const localReactions = Journey.getState().photoReactions || {};
-
-        MEMORIES.forEach((_, idx) => {
-
-            const total = Math.max(
-                liveReactions[String(idx)] || 0,
-                localReactions[idx] || 0
-            );
-
-            const pill = document.getElementById(`react-count-${idx}`);
-
-            if (pill) {
-                pill.textContent = `♥ ${total}`;
-            }
-        });
+    if (me) {
+        document.getElementById("memoriesSubtitle").textContent =
+            `CLASS OF 2027 • ${me.toUpperCase()}'S MEMORIES`;
     }
 
-    /* ---------------- SHARED NOTES + PERMANENT DELETE ---------------- */
+    Journey.db.subscribeStats((stats) => {
+        liveReactions = stats.reactions || {};
+        refreshReactionCounts();
+    });
 
-    function renderSharedNotes() {
+    Journey.db.subscribePolaroidNotes((notes) => {
+        liveNotes = notes || [];
+        renderSharedNotes();
+    });
+}
 
-        const wall = document.getElementById("sharedNotesWall");
+/* REACTION COUNTS */
 
-        if (!wall) return;
+function refreshReactionCounts() {
 
-        wall.innerHTML = "";
+    if (!window.Journey) return;
 
-        const myOwnerId = window.Journey
-            ? Journey.getPolaroidOwnerId()
-            : "";
+    const localReactions = Journey.getState().photoReactions || {};
 
-        const forFrame = liveNotes.filter(
-            (n) => n.photoIdx === currentIdx
+    MEMORIES.forEach((_, idx) => {
+
+        const total = Math.max(
+            liveReactions[String(idx)] || 0,
+            localReactions[idx] || 0
         );
 
-        if (forFrame.length === 0) {
+        const pill = document.getElementById(`react-count-${idx}`);
 
-            const empty = document.createElement("div");
+        if (pill) pill.textContent = `♥ ${total}`;
+    });
+}
 
-            empty.style.cssText =
-                "font-size:11px; color:#888; font-style:italic;";
+/* SHARED NOTES */
 
-            empty.textContent =
-                "Be the first classmate to sign the back of this Polaroid.";
+function renderSharedNotes() {
 
-            wall.appendChild(empty);
+    const wall = document.getElementById("sharedNotesWall");
 
-            return;
-        }
+    if (!wall) return;
 
-        forFrame.forEach((item) => {
+    wall.innerHTML = "";
 
-            const row = document.createElement("div");
+    const myOwnerId = window.Journey
+        ? Journey.getPolaroidOwnerId()
+        : "";
 
-            row.className = "shared-note-item";
+    const forFrame = liveNotes.filter(
+        n => n.photoIdx === currentIdx
+    );
 
-            const author = document.createElement("span");
+    if (forFrame.length === 0) {
 
-            author.className = "shared-note-author";
-            author.textContent = `${item.author}:`;
+        const empty = document.createElement("div");
 
-            const body = document.createElement("span");
+        empty.style.cssText =
+            "font-size:11px;color:#888;font-style:italic;";
 
-            body.textContent = item.text;
+        empty.textContent =
+            "Be the first classmate to sign the back of this Polaroid.";
 
-            row.appendChild(author);
-            row.appendChild(body);
+        wall.appendChild(empty);
+        return;
+    }
 
-            // Only the original owner can delete their note.
+    forFrame.forEach(item => {
 
-            if (
-                myOwnerId &&
-                item.ownerId &&
-                item.ownerId === myOwnerId
-            ) {
+        const row = document.createElement("div");
+        row.className = "shared-note-item";
 
-                const deleteBtn = document.createElement("button");
+        const author = document.createElement("span");
+        author.className = "shared-note-author";
+        author.textContent = `${item.author}:`;
 
-                deleteBtn.type = "button";
-                deleteBtn.className = "shared-note-delete";
-                deleteBtn.textContent = "DELETE";
+        const body = document.createElement("span");
+        body.textContent = item.text;
 
-                deleteBtn.addEventListener("click", async (e) => {
+        row.appendChild(author);
+        row.appendChild(body);
 
-                    e.stopPropagation();
+        if (
+            myOwnerId &&
+            item.ownerId &&
+            item.ownerId === myOwnerId
+        ) {
 
-                    const confirmed = confirm(
-                        "Are you sure? This memory note will be permanently deleted."
+            const deleteBtn = document.createElement("button");
+
+            deleteBtn.type = "button";
+            deleteBtn.className = "shared-note-delete";
+            deleteBtn.textContent = "DELETE";
+
+            deleteBtn.addEventListener("click", async e => {
+
+                e.stopPropagation();
+
+                if (!confirm(
+                    "Are you sure? This memory note will be permanently deleted."
+                )) return;
+
+                deleteBtn.disabled = true;
+                deleteBtn.textContent = "DELETING...";
+
+                try {
+
+                    const result = await Journey.db.deletePolaroidNote(
+                        item.id,
+                        myOwnerId
                     );
 
-                    if (!confirmed) return;
+                    if (result && result.ok) {
 
-                    deleteBtn.disabled = true;
-                    deleteBtn.textContent = "DELETING...";
+                        document.getElementById("noteStatus").textContent =
+                            "Memory permanently deleted ✓";
 
-                    try {
-
-                        const result = await Journey.db.deletePolaroidNote(
-                            item.id,
-                            myOwnerId
+                        Journey.toast(
+                            "Memory permanently deleted.",
+                            "emerald"
                         );
 
-                        if (result && result.ok) {
+                        Journey.sound.play("spark");
 
-                            document.getElementById("noteStatus").textContent =
-                                "Memory permanently deleted ✓";
-
-                            Journey.toast(
-                                "Memory permanently deleted.",
-                                "emerald"
-                            );
-
-                            Journey.sound.play("spark");
-
-                        } else {
-
-                            deleteBtn.disabled = false;
-                            deleteBtn.textContent = "DELETE";
-
-                            Journey.toast(
-                                result?.error === "not-owner"
-                                    ? "You cannot delete someone else's memory."
-                                    : "Could not delete note. Please try again.",
-                                "gold"
-                            );
-                        }
-
-                    } catch (error) {
-
-                        console.error("Delete error:", error);
+                    } else {
 
                         deleteBtn.disabled = false;
                         deleteBtn.textContent = "DELETE";
 
                         Journey.toast(
-                            "Deletion failed. Please try again.",
+                            result?.error === "not-owner"
+                                ? "You cannot delete someone else's memory."
+                                : "Could not delete note. Please try again.",
                             "gold"
                         );
                     }
-                });
 
-                row.appendChild(deleteBtn);
-            }
+                } catch (error) {
 
-            wall.appendChild(row);
-        });
+                    console.error("Delete error:", error);
+
+                    deleteBtn.disabled = false;
+                    deleteBtn.textContent = "DELETE";
+
+                    Journey.toast(
+                        "Deletion failed. Please try again.",
+                        "gold"
+                    );
+                }
+            });
+
+            row.appendChild(deleteBtn);
+        }
+
+        wall.appendChild(row);
+    });
+}
+
+refreshReactionCounts();
+
+/* OPEN LIGHTBOX */
+
+function openLightbox(idx) {
+
+    currentIdx = (idx + MEMORIES.length) % MEMORIES.length;
+
+    const item = MEMORIES[currentIdx];
+
+    const flipper = document.getElementById("polaroidFlipper");
+    flipper.classList.remove("flipped");
+
+    const lbImg = document.getElementById("lbImg");
+    const lbFallback = document.getElementById("lbFallback");
+
+    lbImg.style.display = "block";
+    lbFallback.classList.remove("active");
+
+    lbImg.src = item.src;
+
+    lbImg.onerror = function() {
+
+        lbImg.style.display = "none";
+        lbFallback.classList.add("active");
+
+        document.getElementById("lbFallbackTitle").textContent =
+            item.caption.toUpperCase();
+    };
+
+    document.getElementById("lbCaption").textContent = item.caption;
+
+    document.getElementById("lbBackTitle").textContent =
+        `BACK OF POLAROID • FRAME ${currentIdx + 1}`;
+
+    document.getElementById("lbPrompt").textContent = item.prompt;
+
+    const notes = window.Journey
+        ? Journey.getState().photoNotes || {}
+        : {};
+
+    document.getElementById("lbNoteInput").value =
+        notes[currentIdx] || "";
+
+    document.getElementById("noteStatus").textContent =
+        notes[currentIdx] ? "Saved note loaded" : "Write a memory note";
+
+    renderSharedNotes();
+
+    document.getElementById("lightbox").classList.add("open");
+
+    if (window.Journey) Journey.sound.play("chime");
+}
+
+/* GALLERY CLICK */
+
+document.querySelectorAll(".memory-card").forEach(card => {
+
+    card.addEventListener("click", function() {
+        openLightbox(Number(this.getAttribute("data-idx")));
+    });
+
+});
+
+/* PREVIOUS / NEXT */
+
+document.getElementById("prevPhotoBtn").addEventListener(
+    "click", () => openLightbox(currentIdx - 1)
+);
+
+document.getElementById("nextPhotoBtn").addEventListener(
+    "click", () => openLightbox(currentIdx + 1)
+);
+
+/* FLIP */
+
+document.getElementById("flipPhotoBtn").addEventListener("click", () => {
+
+    const flipper = document.getElementById("polaroidFlipper");
+
+    flipper.classList.toggle("flipped");
+
+    if (window.Journey) {
+
+        Journey.sound.play("paper");
+
+        Journey.sparks.collect(
+            "memory_flash",
+            "Polaroid Keepsake"
+        );
+    }
+});
+
+/* SAVE NOTE */
+
+document.getElementById("saveNoteBtn").addEventListener("click", async () => {
+
+    if (!window.Journey) return;
+
+    const text = document.getElementById("lbNoteInput").value.trim();
+
+    if (!text) return;
+
+    const state = Journey.getState();
+    const ownerId = Journey.getPolaroidOwnerId();
+
+    if (!ownerId) {
+
+        Journey.toast(
+            "Unable to identify your device. Please try again.",
+            "gold"
+        );
+
+        return;
     }
 
-    refreshReactionCounts();
+    const saveBtn = document.getElementById("saveNoteBtn");
 
-    /* ---------------- OPEN LIGHTBOX ---------------- */
+    saveBtn.disabled = true;
+    saveBtn.textContent = "SAVING...";
 
-    function openLightbox(idx) {
+    try {
 
-        currentIdx = (idx + MEMORIES.length) % MEMORIES.length;
+        const result = await Journey.db.addPolaroidNote(
+            currentIdx,
+            text,
+            state.selectedName || "Class of 2027",
+            ownerId
+        );
 
-        const item = MEMORIES[currentIdx];
+        if (!result || !result.ok) {
+            throw new Error(result?.error || "Save failed");
+        }
 
-        const flipper = document.getElementById("polaroidFlipper");
+        const notes = Object.assign(
+            {},
+            state.photoNotes || {}
+        );
 
-        flipper.classList.remove("flipped");
+        notes[currentIdx] = text;
 
-        const lbImg = document.getElementById("lbImg");
-        const lbFallback = document.getElementById("lbFallback");
-
-        lbImg.style.display = "block";
-
-        lbFallback.classList.remove("active");
-
-        lbImg.src = item.src;
-
-        lbImg.onerror = function () {
-
-            lbImg.style.display = "none";
-
-            lbFallback.classList.add("active");
-
-            document.getElementById("lbFallbackTitle").textContent =
-                item.caption.toUpperCase();
-        };
-
-        document.getElementById("lbCaption").textContent =
-            item.caption;
-
-        document.getElementById("lbBackTitle").textContent =
-            `BACK OF POLAROID • FRAME ${currentIdx + 1}`;
-
-        document.getElementById("lbPrompt").textContent =
-            item.prompt;
-
-        const notes = window.Journey
-            ? (Journey.getState().photoNotes || {})
-            : {};
-
-        document.getElementById("lbNoteInput").value =
-            notes[currentIdx] || "";
+        Journey.updateState({
+            photoNotes: notes
+        });
 
         document.getElementById("noteStatus").textContent =
-            notes[currentIdx] ? "Saved note loaded" : "Write a memory note";
+            "Shared on Polaroid wall ✓";
 
-        renderSharedNotes();
+        Journey.sound.play("spark");
 
-        document.getElementById("lightbox").classList.add("open");
+        Journey.toast(
+            "Memory note pinned to Polaroid!",
+            "emerald"
+        );
 
-        if (window.Journey) {
-            Journey.sound.play("chime");
-        }
+        document.getElementById("lbNoteInput").value = "";
+
+    } catch (error) {
+
+        console.error("Save note error:", error);
+
+        Journey.toast(
+            "Could not save memory. Please try again.",
+            "gold"
+        );
+
+    } finally {
+
+        saveBtn.disabled = false;
+        saveBtn.textContent = "SAVE NOTE ✦";
     }
+});
 
-    /* ---------------- GALLERY CLICK ---------------- */
+/* REACTIONS */
 
-    document.querySelectorAll(".memory-card").forEach((card) => {
+document.querySelectorAll(".lb-btn.emote").forEach(btn => {
 
-        card.addEventListener("click", function () {
+    btn.addEventListener("click", e => {
 
-            openLightbox(
-                Number(this.getAttribute("data-idx"))
-            );
-        });
-    });
-
-    /* ---------------- PREVIOUS / NEXT PHOTO ---------------- */
-
-    document.getElementById("prevPhotoBtn").addEventListener(
-        "click",
-        () => openLightbox(currentIdx - 1)
-    );
-
-    document.getElementById("nextPhotoBtn").addEventListener(
-        "click",
-        () => openLightbox(currentIdx + 1)
-    );
-
-    /* ---------------- FLIP POLAROID ---------------- */
-
-    document.getElementById("flipPhotoBtn").addEventListener("click", () => {
-
-        const flipper = document.getElementById("polaroidFlipper");
-
-        flipper.classList.toggle("flipped");
-
-        if (window.Journey) {
-
-            Journey.sound.play("paper");
-
-            Journey.sparks.collect(
-                "memory_flash",
-                "Polaroid Keepsake"
-            );
-        }
-    });
-
-    /* ---------------- SAVE NOTE ---------------- */
-
-    document.getElementById("saveNoteBtn").addEventListener("click", async () => {
+        const emote = btn.getAttribute("data-emote");
 
         if (!window.Journey) return;
 
-        const text = document.getElementById("lbNoteInput").value.trim();
+        const reactions = Object.assign(
+            {},
+            Journey.getState().photoReactions || {}
+        );
 
-        if (!text) return;
+        reactions[currentIdx] =
+            (reactions[currentIdx] || 0) + 1;
 
-        const state = Journey.getState();
+        Journey.updateState({
+            photoReactions: reactions
+        });
 
-        const ownerId = Journey.getPolaroidOwnerId();
+        liveReactions[String(currentIdx)] =
+            (liveReactions[String(currentIdx)] || 0) + 1;
 
-        if (!ownerId) {
+        Journey.db.incrementReaction(currentIdx);
 
-            Journey.toast(
-                "Unable to identify your device. Please try again.",
-                "gold"
-            );
+        refreshReactionCounts();
 
-            return;
-        }
+        Journey.sound.play("chime");
 
-        const saveBtn = document.getElementById("saveNoteBtn");
+        Journey.fx.floatText(
+            e.clientX,
+            e.clientY - 12,
+            emote,
+            "#00ff88"
+        );
 
-        saveBtn.disabled = true;
-        saveBtn.textContent = "SAVING...";
-
-        try {
-
-            const result = await Journey.db.addPolaroidNote(
-                currentIdx,
-                text,
-                state.selectedName || "Class of 2027",
-                ownerId
-            );
-
-            if (!result || !result.ok) {
-                throw new Error(result?.error || "Save failed");
-            }
-
-            const notes = Object.assign(
-                {},
-                state.photoNotes || {}
-            );
-
-            notes[currentIdx] = text;
-
-            Journey.updateState({
-                photoNotes: notes
-            });
-
-            document.getElementById("noteStatus").textContent =
-                "Shared on Polaroid wall ✓";
-
-            Journey.sound.play("spark");
-
-            Journey.toast(
-                "Memory note pinned to Polaroid!",
-                "emerald"
-            );
-
-            document.getElementById("lbNoteInput").value = "";
-
-        } catch (error) {
-
-            console.error("Save note error:", error);
-
-            Journey.toast(
-                "Could not save memory. Please try again.",
-                "gold"
-            );
-
-        } finally {
-
-            saveBtn.disabled = false;
-            saveBtn.textContent = "SAVE NOTE ✦";
-        }
+        Journey.fx.burst(
+            e.clientX,
+            e.clientY,
+            12,
+            "mixed"
+        );
     });
+});
 
-    /* ---------------- REACTIONS ---------------- */
+/* CLOSE LIGHTBOX */
 
-    document.querySelectorAll(".lb-btn.emote").forEach((btn) => {
+document.getElementById("closeLightboxBtn").addEventListener("click", () => {
+    document.getElementById("lightbox").classList.remove("open");
+});
 
-        btn.addEventListener("click", (e) => {
+document.getElementById("lightbox").addEventListener("click", function(e) {
 
-            const emote = btn.getAttribute("data-emote");
+    if (e.target === this) {
+        this.classList.remove("open");
+    }
+});
 
-            if (!window.Journey) return;
+document.addEventListener("keydown", e => {
 
-            const reactions = Object.assign(
-                {},
-                Journey.getState().photoReactions || {}
-            );
+    const lb = document.getElementById("lightbox");
 
-            reactions[currentIdx] =
-                (reactions[currentIdx] || 0) + 1;
+    if (!lb.classList.contains("open")) return;
 
-            Journey.updateState({
-                photoReactions: reactions
-            });
+    if (e.key === "Escape") lb.classList.remove("open");
+    if (e.key === "ArrowLeft") openLightbox(currentIdx - 1);
+    if (e.key === "ArrowRight") openLightbox(currentIdx + 1);
+});
 
-            liveReactions[String(currentIdx)] =
-                (liveReactions[String(currentIdx)] || 0) + 1;
+/* CAMERA FLASH */
 
-            Journey.db.incrementReaction(currentIdx);
+document.getElementById("snapBtn").addEventListener("click", () => {
 
-            refreshReactionCounts();
+    const flash = document.getElementById("cameraFlash");
+
+    flash.classList.add("flash");
+
+    if (window.Journey) {
+
+        Journey.sound.play("shutter");
+
+        Journey.fx.burst(
+            window.innerWidth / 2,
+            window.innerHeight / 2,
+            24,
+            "gold"
+        );
+
+        Journey.sparks.collect(
+            "memory_flash",
+            "Polaroid Keepsake"
+        );
+
+        Journey.toast(
+            "📸 2027 Moment Captured!",
+            "gold"
+        );
+    }
+
+    setTimeout(() => {
+        flash.classList.remove("flash");
+    }, 70);
+});
+
+/* STORY WORD ECHOES */
+
+document.querySelectorAll(".echo-word").forEach(word => {
+
+    word.addEventListener("click", e => {
+
+        word.classList.add("echoed");
+
+        const echo = word.getAttribute("data-echo");
+
+        if (window.Journey) {
 
             Journey.sound.play("chime");
 
             Journey.fx.floatText(
                 e.clientX,
-                e.clientY - 12,
-                emote,
-                "#00ff88"
+                e.clientY - 14,
+                `✦ ${echo}`,
+                "#f4d36e"
             );
 
             Journey.fx.burst(
                 e.clientX,
                 e.clientY,
-                12,
+                10,
                 "mixed"
             );
-        });
-    });
-
-    /* ---------------- CLOSE LIGHTBOX ---------------- */
-
-    document.getElementById("closeLightboxBtn").addEventListener("click", () => {
-
-        document.getElementById("lightbox").classList.remove("open");
-    });
-
-    document.getElementById("lightbox").addEventListener("click", function (e) {
-
-        if (e.target === this) {
-            this.classList.remove("open");
         }
     });
+});
 
-    document.addEventListener("keydown", (e) => {
+/* FINAL VALLEY NAVIGATION */
 
-        const lb = document.getElementById("lightbox");
+function finalvalley() {
 
-        if (!lb.classList.contains("open")) return;
+    const button = document.querySelector(".next-chapter");
 
-        if (e.key === "Escape") {
-            lb.classList.remove("open");
-        }
+    button.classList.add("glowing");
+    button.innerHTML = "OPENING THE FINAL VALLEY...";
 
-        if (e.key === "ArrowLeft") {
-            openLightbox(currentIdx - 1);
-        }
+    if (window.Journey) {
 
-        if (e.key === "ArrowRight") {
-            openLightbox(currentIdx + 1);
-        }
-    });
+        Journey.fx.burst(
+            window.innerWidth / 2,
+            window.innerHeight / 2,
+            28,
+            "mixed"
+        );
 
-    /* ---------------- CAMERA SHUTTER FLASH ---------------- */
+        Journey.navigate("finalvalley.html", 620);
 
-    document.getElementById("snapBtn").addEventListener("click", () => {
+    } else {
 
-        const flash = document.getElementById("cameraFlash");
-
-        flash.classList.add("flash");
-
-        if (window.Journey) {
-
-            Journey.sound.play("shutter");
-
-            Journey.fx.burst(
-                window.innerWidth / 2,
-                window.innerHeight / 2,
-                24,
-                "gold"
-            );
-
-            Journey.sparks.collect(
-                "memory_flash",
-                "Polaroid Keepsake"
-            );
-
-            Journey.toast(
-                "📸 2027 Moment Captured!",
-                "gold"
-            );
-        }
-
-        setTimeout(() => {
-            flash.classList.remove("flash");
-        }, 70);
-    });
-
-    /* ---------------- INTERACTIVE STORY WORD ECHOES ---------------- */
-
-    document.querySelectorAll(".echo-word").forEach((word) => {
-
-        word.addEventListener("click", (e) => {
-
-            word.classList.add("echoed");
-
-            const echo = word.getAttribute("data-echo");
-
-            if (window.Journey) {
-
-                Journey.sound.play("chime");
-
-                Journey.fx.floatText(
-                    e.clientX,
-                    e.clientY - 14,
-                    `✦ ${echo}`,
-                    "#f4d36e"
-                );
-
-                Journey.fx.burst(
-                    e.clientX,
-                    e.clientY,
-                    10,
-                    "mixed"
-                );
-            }
-        });
-    });
-
-    /* ---------------- FINAL VALLEY ---------------- */
-
-    function finalvalley() {
-
-        const button = document.querySelector(".next-chapter");
-
-        button.classList.add("glowing");
-
-        button.innerHTML = "OPENING THE FINAL VALLEY...";
-
-        if (window.Journey) {
-
-            Journey.fx.burst(
-                window.innerWidth / 2,
-                window.innerHeight / 2,
-                28,
-                "mixed"
-            );
-
-            Journey.navigate("finalvalley.html", 620);
-
-        } else {
-
-            setTimeout(function () {
-                window.location.href = "finalvalley.html";
-            }, 700);
-        }
+        setTimeout(function() {
+            window.location.href = "finalvalley.html";
+        }, 700);
     }
+}
 
 </script>
 
