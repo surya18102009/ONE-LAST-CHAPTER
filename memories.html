@@ -57,7 +57,7 @@ h1 {
     text-transform: uppercase;
 }
 
-/* NEW TWO + ONE GALLERY */
+/* TWO + ONE GALLERY */
 
 .photo-gallery {
     display: grid;
@@ -108,18 +108,24 @@ h1 {
     overflow: hidden;
     background: radial-gradient(circle at center,#1b170d 0%,#09090b 100%);
     border: 1px solid rgba(212,175,55,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
+/* COMPLETE PHOTO - SMALLER INSIDE FRAME */
+
 .photo-frame img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    width: 90%;
+    height: 90%;
+    object-fit: contain;
+    object-position: center;
     display: block;
-    transition: transform 0.5s ease;
+    transition: none;
 }
 
 .memory-card:hover .photo-frame img {
-    transform: scale(1.07);
+    transform: none;
 }
 
 .photo-fallback {
@@ -363,10 +369,14 @@ footer {
     justify-content: center;
 }
 
+/* COMPLETE IMAGE WHEN TAPPED */
+
 .polaroid-front-imgwrap img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
+    display: block;
 }
 
 .polaroid-front-caption {
@@ -529,6 +539,12 @@ footer {
 
     .photo-frame {
         height: 165px;
+    }
+
+    .photo-frame img {
+        width: 90%;
+        height: 90%;
+        object-fit: contain;
     }
 
     .photo-gallery > .memory-card:nth-child(3) {
