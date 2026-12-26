@@ -1,7 +1,7 @@
 /* ============================================================
    ONE LAST CHAPTER | CLASS OF 2027
    FIREBASE FIRESTORE LAYER
-   PERMANENT CHAT HISTORY VERSION
+   PERMANENT CHAT HISTORY + PUSH NOTIFICATIONS
    ============================================================ */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
@@ -35,6 +35,15 @@ import {
     serverTimestamp,
     increment
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+/* FIREBASE MESSAGING IMPORTS */
+
+import {
+    getMessaging,
+    getToken,
+    isSupported as isMessagingSupported,
+    onMessage
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-messaging.js";
 
 
 /* ---------------- FIREBASE CONFIG ---------------- */
@@ -117,6 +126,217 @@ const NOTES_COL = collection(db, "polaroidNotes");
 const CHAT_COL = collection(db, "chatMessages");
 const CONTACTS_COL = collection(db, "contacts");
 const PRESENCE_COL = collection(db, "roomPresence");
+const FCM_TOKENS_COL = collection(db, "fcmTokens");
+
+
+/* ============================================================
+   PUSH NOTIFICATIONS
+   ============================================================ */
+
+const VAPID_KEY =
+    "BGW6TMrIUoNWfXqjwvUqTqmfwHf-co2rLk1w3I6tHmAPFcimB-XbKykB2GR-ncsw2Ivw4pF-Kd1ydd3zay7hYjg";
+
+let messagingInstance = null;
+let foregroundListenerStarted = false;
+
+
+/* ENABLE CHAT NOTIFICATIONS */
+
+export async function enableChatNotifications(
+    displayName = "Class Member"
+) {
+
+    try {
+
+        if (!("serviceWorker" in navigator)) {
+            throw new Error(
+                "Service workers are not supported by this browser."
+            );
+        }
+
+        if (!("Notification" in window)) {
+            throw new Error(
+                "Notifications are not supported by this browser."
+            );
+        }
+
+        const supported = await isMessagingSupported();
+
+        if (!supported) {
+            throw new Error(
+                "Firebase Messaging is not supported."
+            );
+        }
+
+        /* REQUEST PERMISSION */
+
+        let permission = Notification.permission;
+
+        if (permission !== "granted") {
+
+            permission =
+                await Notification.requestPermission();
+
+        }
+
+        if (permission !== "granted") {
+            throw new Error(
+                "Please allow notifications in your browser settings."
+            );
+        }
+
+
+        /* REGISTER SERVICE WORKER */
+
+        const registration =
+            await navigator.serviceWorker.register(
+                "/firebase-messaging-sw.js",
+                { scope: "/" }
+            );
+
+
+        /* WAIT FOR AUTHENTICATION */
+
+        const user = await authReady;
+
+
+        /* INITIALIZE MESSAGING */
+
+        if (!messagingInstance) {
+            messagingInstance = getMessaging(app);
+        }
+
+
+        /* GENERATE FCM TOKEN */
+
+        const token = await getToken(
+            messagingInstance,
+            {
+                vapidKey: VAPID_KEY,
+                serviceWorkerRegistration: registration
+            }
+        );
+
+        if (!token) {
+            throw new Error(
+                "Firebase could not generate a notification token."
+            );
+        }
+
+
+        /* SAVE TOKEN IN FIRESTORE */
+
+        await setDoc(
+            doc(FCM_TOKENS_COL, user.uid),
+            {
+
+                token: token,
+
+                ownerId: user.uid,
+
+                name: String(displayName || "Class Member")
+                    .trim()
+                    .slice(0, 40),
+
+                updatedAt: serverTimestamp()
+
+            },
+            { merge: true }
+        );
+
+
+        /* FOREGROUND MESSAGE LISTENER */
+
+        if (!foregroundListenerStarted) {
+
+            onMessage(
+                messagingInstance,
+                (payload) => {
+
+                    console.log(
+                        "[FCM] Foreground message:",
+                        payload
+                    );
+
+                    const senderId =
+                        payload.data?.senderId || "";
+
+                    /* NEVER NOTIFY THE MESSAGE SENDER */
+
+                    if (senderId === user.uid) {
+                        return;
+                    }
+
+                    /* AVOID DUPLICATE NOTIFICATIONS */
+
+                    if (
+                        document.visibilityState !== "hidden"
+                    ) {
+                        return;
+                    }
+
+                    const title =
+                        payload.data?.title ||
+                        "BE IN TOUCH • CLASS OF 2027";
+
+                    const body =
+                        payload.data?.body ||
+                        "You received a new message!";
+
+                    const messageId =
+                        payload.data?.messageId ||
+                        "class-chat";
+
+                    new Notification(title, {
+
+                        body: body,
+
+                        icon: "/favicon.ico",
+
+                        tag: messageId,
+
+                        renotify: false
+
+                    });
+
+                }
+            );
+
+            foregroundListenerStarted = true;
+
+        }
+
+
+        console.log(
+            "[Firebase] Chat notifications enabled successfully."
+        );
+
+        return {
+
+            success: true,
+
+            message: "Notifications enabled successfully."
+
+        };
+
+    } catch (error) {
+
+        console.error(
+            "[Firebase] Notification setup failed:",
+            error
+        );
+
+        return {
+
+            success: false,
+
+            message: error.message || "Notification setup failed."
+
+        };
+
+    }
+
+}
 
 
 /* ============================================================
@@ -473,10 +693,6 @@ export function subscribeChat(
     onError = null,
     maxItems = 150
 ) {
-
-    // No 7-day cutoff.
-    // No automatic deletion.
-    // No 150-message loading limit.
 
     const q = query(
         CHAT_COL,
