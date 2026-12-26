@@ -7,27 +7,7 @@
 
     const STORAGE_KEY = "olc_2027_state_v1";
 
-    /* ---------------- POLAROID NOTE OWNER ---------------- */
-
-    const POLAROID_OWNER_KEY = "olc_polaroid_owner_id";
-
-    function getPolaroidOwnerId() {
-        try {
-            let ownerId = localStorage.getItem(POLAROID_OWNER_KEY);
-
-            if (!ownerId) {
-                ownerId = window.crypto && crypto.randomUUID
-                    ? crypto.randomUUID()
-                    : "olc-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-
-                localStorage.setItem(POLAROID_OWNER_KEY, ownerId);
-            }
-
-            return ownerId;
-        } catch (e) {
-            return "";
-        }
-    }
+    /* ---------------- CHAPTERS ---------------- */
 
     const CHAPTERS = [
         { key: "index", num: "I", title: "Threshold", url: "index.html" },
@@ -67,6 +47,7 @@
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (!raw) return defaultState();
+
             const parsed = JSON.parse(raw);
             return Object.assign(defaultState(), parsed || {});
         } catch (e) {
@@ -86,9 +67,6 @@
 
     const Sound = {
         ctx: null,
-        ambientRunning: false,
-        ambientGain: null,
-        ambientTimer: null,
 
         ensureCtx() {
             if (!state.soundOn) return null;
@@ -564,13 +542,24 @@
                     : "rgba(212, 175, 55, 0.65)";
 
                 ctx.beginPath();
-                ctx.roundRect(
-                    l.x - l.size * 0.45,
-                    l.y - l.size * 0.65,
-                    l.size * 0.9,
-                    l.size * 1.15,
-                    3
-                );
+
+                if (typeof ctx.roundRect === "function") {
+                    ctx.roundRect(
+                        l.x - l.size * 0.45,
+                        l.y - l.size * 0.65,
+                        l.size * 0.9,
+                        l.size * 1.15,
+                        3
+                    );
+                } else {
+                    ctx.rect(
+                        l.x - l.size * 0.45,
+                        l.y - l.size * 0.65,
+                        l.size * 0.9,
+                        l.size * 1.15
+                    );
+                }
+
                 ctx.fill();
 
                 ctx.fillStyle = "#fff6cc";
@@ -872,7 +861,9 @@
                     this.queue.forEach((fn) => {
                         try {
                             fn(mod);
-                        } catch (e) {}
+                        } catch (e) {
+                            console.error("[DB] Queued operation failed:", e);
+                        }
                     });
 
                     this.queue = [];
@@ -952,6 +943,8 @@
             });
         },
 
+        /* -------- POLAROID NOTES -------- */
+
         subscribePolaroidNotes(cb) {
             this.onReady((mod) => {
                 if (mod) mod.subscribePolaroidNotes(cb);
@@ -959,15 +952,40 @@
         },
 
         addPolaroidNote(photoIdx, text, author) {
-            this.onReady((mod) => {
-                if (mod) {
-                    mod.addPolaroidNote(
-                        photoIdx,
-                        text,
-                        author,
-                        getPolaroidOwnerId()
-                    ).catch((e) => console.warn("[DB]", e));
-                }
+            return new Promise((resolve) => {
+                this.onReady((mod, err) => {
+                    if (!mod) {
+                        resolve({
+                            ok: false,
+                            error: err || "unavailable"
+                        });
+                        return;
+                    }
+
+                    if (typeof mod.addPolaroidNote !== "function") {
+                        resolve({
+                            ok: false,
+                            error: "addPolaroidNote-not-found"
+                        });
+                        return;
+                    }
+
+                    mod.addPolaroidNote(photoIdx, text, author)
+                        .then((result) => {
+                            resolve(result || {
+                                ok: false,
+                                error: "empty-result"
+                            });
+                        })
+                        .catch((e) => {
+                            console.error("[DB] Note save failed:", e);
+
+                            resolve({
+                                ok: false,
+                                error: e.code || e.message || "save-failed"
+                            });
+                        });
+                });
             });
         },
 
@@ -982,22 +1000,34 @@
                         return;
                     }
 
-                    mod.deletePolaroidNote(
-                        noteId,
-                        getPolaroidOwnerId()
-                    )
-                    .then((result) => resolve(result))
-                    .catch((e) => {
-                        console.warn("[DB] Note delete failed:", e);
-
+                    if (typeof mod.deletePolaroidNote !== "function") {
                         resolve({
                             ok: false,
-                            error: e.code || e.message || "delete-failed"
+                            error: "deletePolaroidNote-not-found"
                         });
-                    });
+                        return;
+                    }
+
+                    mod.deletePolaroidNote(noteId)
+                        .then((result) => {
+                            resolve(result || {
+                                ok: false,
+                                error: "empty-result"
+                            });
+                        })
+                        .catch((e) => {
+                            console.error("[DB] Note delete failed:", e);
+
+                            resolve({
+                                ok: false,
+                                error: e.code || e.message || "delete-failed"
+                            });
+                        });
                 });
             });
         },
+
+        /* -------- CHAT -------- */
 
         subscribeChat(cb, onErr) {
             this.onReady((mod, err) => {
@@ -1011,8 +1041,6 @@
                 mod.subscribeChat(cb, onErr);
             });
         },
-
-        /* -------- FIXED CHAT MESSAGE SAVE -------- */
 
         sendChatMessage(text, author, clientMsgId) {
             return new Promise((resolve) => {
@@ -1046,7 +1074,7 @@
             });
         },
 
-        /* -------- CHAT OWNER ID -------- */
+        /* -------- CHAT OWNER ID / FIREBASE UID -------- */
 
         getChatOwnerId() {
             return new Promise((resolve) => {
@@ -1154,6 +1182,8 @@
             });
         },
 
+        /* -------- PRESENCE -------- */
+
         heartbeatPresence(clientId, name) {
             this.onReady((mod) => {
                 if (mod) {
@@ -1174,6 +1204,8 @@
                 mod.subscribePresence(cb, onErr);
             });
         },
+
+        /* -------- CONTACTS -------- */
 
         subscribeContacts(cb, onErr) {
             this.onReady((mod, err) => {
@@ -1456,8 +1488,12 @@
         toast: showToast,
         navigate,
 
+        /* Firebase UID replaces the old temporary localStorage ID */
         getPolaroidOwnerId() {
-            return getPolaroidOwnerId();
+            return this.db.getChatOwnerId().then((result) => {
+                if (!result || !result.ok) return "";
+                return result.ownerId || "";
+            });
         },
 
         getState() {
