@@ -85,8 +85,6 @@ h1 {
     -webkit-tap-highlight-color: transparent;
 }
 
-/* THIRD PHOTO CENTRED */
-
 .photo-gallery > .memory-card:nth-child(3) {
     grid-column: 1 / -1;
     width: 62%;
@@ -112,8 +110,6 @@ h1 {
     align-items: center;
     justify-content: center;
 }
-
-/* COMPLETE PHOTO - SMALLER INSIDE FRAME */
 
 .photo-frame img {
     width: 90%;
@@ -369,8 +365,6 @@ footer {
     justify-content: center;
 }
 
-/* COMPLETE IMAGE WHEN TAPPED */
-
 .polaroid-front-imgwrap img {
     width: 100%;
     height: 100%;
@@ -594,7 +588,6 @@ footer {
         width: 85%;
     }
 }
-
 </style>
 </head>
 
@@ -819,7 +812,7 @@ const MEMORIES = [
 
 let currentIdx = 0;
 let liveReactions = {};
-let liveNotes = [];
+let liveNotes = {};
 
 /* JOURNEY INITIALIZATION */
 
@@ -881,22 +874,39 @@ function refreshReactionCounts() {
     });
 }
 
-/* SHARED NOTES */
+/* SHARED NOTES - FIREBASE ACCOUNT OWNERSHIP */
 
-function renderSharedNotes() {
+let notesRenderVersion = 0;
+
+async function renderSharedNotes() {
 
     const wall = document.getElementById("sharedNotesWall");
 
     if (!wall) return;
 
+    const renderVersion = ++notesRenderVersion;
+
     wall.innerHTML = "";
 
-    const myOwnerId = window.Journey
-        ? Journey.getPolaroidOwnerId()
-        : "";
+    let myOwnerId = "";
+
+    try {
+
+        myOwnerId = window.Journey
+            ? await Journey.getPolaroidOwnerId()
+            : "";
+
+    } catch (error) {
+
+        console.error("Could not get signed-in user:", error);
+    }
+
+    // Prevent an old render from replacing a newer photo's notes.
+
+    if (renderVersion !== notesRenderVersion) return;
 
     const forFrame = liveNotes.filter(
-        n => n.photoIdx === currentIdx
+        n => Number(n.photoIdx) === currentIdx
     );
 
     if (forFrame.length === 0) {
@@ -910,23 +920,30 @@ function renderSharedNotes() {
             "Be the first classmate to sign the back of this Polaroid.";
 
         wall.appendChild(empty);
+
         return;
     }
 
-    forFrame.forEach(item => {
+    for (const item of forFrame) {
 
         const row = document.createElement("div");
+
         row.className = "shared-note-item";
 
         const author = document.createElement("span");
+
         author.className = "shared-note-author";
+
         author.textContent = `${item.author}:`;
 
         const body = document.createElement("span");
+
         body.textContent = item.text;
 
         row.appendChild(author);
         row.appendChild(body);
+
+        // Only the signed-in owner can see their DELETE button.
 
         if (
             myOwnerId &&
@@ -937,7 +954,9 @@ function renderSharedNotes() {
             const deleteBtn = document.createElement("button");
 
             deleteBtn.type = "button";
+
             deleteBtn.className = "shared-note-delete";
+
             deleteBtn.textContent = "DELETE";
 
             deleteBtn.addEventListener("click", async e => {
@@ -949,14 +968,13 @@ function renderSharedNotes() {
                 )) return;
 
                 deleteBtn.disabled = true;
+
                 deleteBtn.textContent = "DELETING...";
 
                 try {
 
-                    const result = await Journey.db.deletePolaroidNote(
-                        item.id,
-                        myOwnerId
-                    );
+                    const result =
+                        await Journey.db.deletePolaroidNote(item.id);
 
                     if (result && result.ok) {
 
@@ -973,6 +991,7 @@ function renderSharedNotes() {
                     } else {
 
                         deleteBtn.disabled = false;
+
                         deleteBtn.textContent = "DELETE";
 
                         Journey.toast(
@@ -988,6 +1007,7 @@ function renderSharedNotes() {
                     console.error("Delete error:", error);
 
                     deleteBtn.disabled = false;
+
                     deleteBtn.textContent = "DELETE";
 
                     Journey.toast(
@@ -1001,7 +1021,7 @@ function renderSharedNotes() {
         }
 
         wall.appendChild(row);
-    });
+    }
 }
 
 refreshReactionCounts();
@@ -1015,12 +1035,15 @@ function openLightbox(idx) {
     const item = MEMORIES[currentIdx];
 
     const flipper = document.getElementById("polaroidFlipper");
+
     flipper.classList.remove("flipped");
 
     const lbImg = document.getElementById("lbImg");
+
     const lbFallback = document.getElementById("lbFallback");
 
     lbImg.style.display = "block";
+
     lbFallback.classList.remove("active");
 
     lbImg.src = item.src;
@@ -1028,6 +1051,7 @@ function openLightbox(idx) {
     lbImg.onerror = function() {
 
         lbImg.style.display = "none";
+
         lbFallback.classList.add("active");
 
         document.getElementById("lbFallbackTitle").textContent =
@@ -1063,7 +1087,9 @@ function openLightbox(idx) {
 document.querySelectorAll(".memory-card").forEach(card => {
 
     card.addEventListener("click", function() {
+
         openLightbox(Number(this.getAttribute("data-idx")));
+
     });
 
 });
@@ -1097,7 +1123,7 @@ document.getElementById("flipPhotoBtn").addEventListener("click", () => {
     }
 });
 
-/* SAVE NOTE */
+/* SAVE NOTE - FIREBASE ACCOUNT */
 
 document.getElementById("saveNoteBtn").addEventListener("click", async () => {
 
@@ -1105,17 +1131,9 @@ document.getElementById("saveNoteBtn").addEventListener("click", async () => {
 
     const text = document.getElementById("lbNoteInput").value.trim();
 
-    if (!text) return;
+    if (!text) {
 
-    const state = Journey.getState();
-    const ownerId = Journey.getPolaroidOwnerId();
-
-    if (!ownerId) {
-
-        Journey.toast(
-            "Unable to identify your device. Please try again.",
-            "gold"
-        );
+        Journey.toast("Please write a memory first.", "gold");
 
         return;
     }
@@ -1123,18 +1141,42 @@ document.getElementById("saveNoteBtn").addEventListener("click", async () => {
     const saveBtn = document.getElementById("saveNoteBtn");
 
     saveBtn.disabled = true;
-    saveBtn.textContent = "SAVING...";
+
+    saveBtn.textContent = "CHECKING LOGIN...";
 
     try {
+
+        // Get the authenticated Firebase user's UID.
+
+        const ownerId = await Journey.getPolaroidOwnerId();
+
+        if (!ownerId) {
+
+            document.getElementById("noteStatus").textContent =
+                "Please sign in to save your note.";
+
+            Journey.toast(
+                "Please sign in to your account before saving a note.",
+                "gold"
+            );
+
+            return;
+        }
+
+        const state = Journey.getState();
+
+        saveBtn.textContent = "SAVING...";
+
+        // Firebase will assign the actual owner UID.
 
         const result = await Journey.db.addPolaroidNote(
             currentIdx,
             text,
-            state.selectedName || "Class of 2027",
-            ownerId
+            state.selectedName || "Class of 2027"
         );
 
         if (!result || !result.ok) {
+
             throw new Error(result?.error || "Save failed");
         }
 
@@ -1173,6 +1215,7 @@ document.getElementById("saveNoteBtn").addEventListener("click", async () => {
     } finally {
 
         saveBtn.disabled = false;
+
         saveBtn.textContent = "SAVE NOTE ✦";
     }
 });
@@ -1227,12 +1270,15 @@ document.querySelectorAll(".lb-btn.emote").forEach(btn => {
 /* CLOSE LIGHTBOX */
 
 document.getElementById("closeLightboxBtn").addEventListener("click", () => {
+
     document.getElementById("lightbox").classList.remove("open");
+
 });
 
 document.getElementById("lightbox").addEventListener("click", function(e) {
 
     if (e.target === this) {
+
         this.classList.remove("open");
     }
 });
@@ -1244,7 +1290,9 @@ document.addEventListener("keydown", e => {
     if (!lb.classList.contains("open")) return;
 
     if (e.key === "Escape") lb.classList.remove("open");
+
     if (e.key === "ArrowLeft") openLightbox(currentIdx - 1);
+
     if (e.key === "ArrowRight") openLightbox(currentIdx + 1);
 });
 
@@ -1279,7 +1327,9 @@ document.getElementById("snapBtn").addEventListener("click", () => {
     }
 
     setTimeout(() => {
+
         flash.classList.remove("flash");
+
     }, 70);
 });
 
@@ -1321,6 +1371,7 @@ function finalvalley() {
     const button = document.querySelector(".next-chapter");
 
     button.classList.add("glowing");
+
     button.innerHTML = "OPENING THE FINAL VALLEY...";
 
     if (window.Journey) {
@@ -1337,7 +1388,9 @@ function finalvalley() {
     } else {
 
         setTimeout(function() {
+
             window.location.href = "finalvalley.html";
+
         }, 700);
     }
 }
