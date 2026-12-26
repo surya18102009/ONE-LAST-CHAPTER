@@ -1,201 +1,118 @@
 /* ============================================================
-   ONE LAST CHAPTER | CLASS OF 2027
-   FIREBASE FIRESTORE LAYER
-   PERMANENT EMAIL/PASSWORD AUTHENTICATION
-   ============================================================ */
+ONE LAST CHAPTER | CLASS OF 2027
+FIREBASE FIRESTORE LAYER
+PERMANENT CHAT HISTORY + PUSH NOTIFICATIONS
+============================================================ */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 
 import {
-    initializeApp
-} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-
-import {
-    getAnalytics,
-    isSupported as isAnalyticsSupported
+getAnalytics,
+isSupported as isAnalyticsSupported
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
 
 import {
-    getAuth,
-    onAuthStateChanged,
-    signInWithEmailAndPassword,
-    signOut
+getAuth,
+onAuthStateChanged,
+signInAnonymously
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
 import {
-    getFirestore,
-    collection,
-    doc,
-    addDoc,
-    setDoc,
-    getDoc,
-    onSnapshot,
-    query,
-    orderBy,
-    limit,
-    where,
-    deleteDoc,
-    updateDoc,
-    Timestamp,
-    serverTimestamp,
-    increment
+getFirestore,
+collection,
+doc,
+addDoc,
+setDoc,
+getDoc,
+onSnapshot,
+query,
+orderBy,
+limit,
+where,
+deleteDoc,
+updateDoc,
+Timestamp,
+serverTimestamp,
+increment
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
-import {
-    getMessaging,
-    getToken,
-    isSupported as isMessagingSupported,
-    onMessage
-} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-messaging.js";
+/* FIREBASE MESSAGING IMPORTS */
 
+import {
+getMessaging,
+getToken,
+isSupported as isMessagingSupported,
+onMessage
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-messaging.js";
 
 /* ---------------- FIREBASE CONFIG ---------------- */
 
 const firebaseConfig = {
-    apiKey: "AIzaSyB1WQAdg-GUgqQqr9tlYb-SNtmh7TNFaTE",
-    authDomain: "my-first-app-8a953.firebaseapp.com",
-    projectId: "my-first-app-8a953",
-    storageBucket: "my-first-app-8a953.firebasestorage.app",
-    messagingSenderId: "830893723659",
-    appId: "1:830893723659:web:b323db1ccbd1220a70370e",
-    measurementId: "G-FEGRTEBN9M"
+apiKey: "AIzaSyB1WQAdg-GUgqQqr9tlYb-SNtmh7TNFaTE",
+authDomain: "my-first-app-8a953.firebaseapp.com",
+projectId: "my-first-app-8a953",
+storageBucket: "my-first-app-8a953.firebasestorage.app",
+messagingSenderId: "830893723659",
+appId: "1:830893723659:web:b323db1ccbd1220a70370e",
+measurementId: "G-FEGRTEBN9M"
 };
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 
-
 /* ---------------- ANALYTICS ---------------- */
 
 isAnalyticsSupported()
-    .then((yes) => {
-        if (yes) getAnalytics(app);
-    })
-    .catch(() => {});
+.then((yes) => {
+if (yes) getAnalytics(app);
+})
+.catch(() => {});
 
+/* ---------------- ANONYMOUS AUTHENTICATION ---------------- */
 
-/* ============================================================
-   PERMANENT AUTHENTICATION
-   ============================================================ */
+const authReady = new Promise((resolve, reject) => {
 
-let currentUser = null;
-let resolveAuthReady;
+const unsubscribe = onAuthStateChanged(  
+    auth,  
 
-const authReady = new Promise((resolve) => {
-    resolveAuthReady = resolve;
-});
+    async (user) => {  
+        unsubscribe();  
 
-onAuthStateChanged(
-    auth,
-    (user) => {
-        currentUser = user;
-        resolveAuthReady(user);
-    },
-    (error) => {
-        console.error("[Firebase] Auth error:", error);
-        resolveAuthReady(null);
-    }
+        if (user) {  
+            resolve(user);  
+            return;  
+        }  
+
+        try {  
+            const credential = await signInAnonymously(auth);  
+            resolve(credential.user);  
+
+        } catch (error) {  
+
+            console.error(  
+                "[Firebase] Anonymous authentication failed:",  
+                error  
+            );  
+
+            reject(error);  
+        }  
+    },  
+
+    (error) => {  
+        unsubscribe();  
+        reject(error);  
+    }  
 );
 
-
-/* WAIT FOR INITIAL AUTH CHECK */
-
-export async function waitForAuthReady() {
-    return await authReady;
-}
-
-
-/* GET CURRENT USER */
-
-export async function getCurrentUser() {
-    await authReady;
-    return currentUser;
-}
-
-
-/* GET PERMANENT OWNER ID */
+});
 
 export async function getChatOwnerId() {
-    await authReady;
-    return currentUser ? currentUser.uid : "";
+const user = await authReady;
+return user.uid;
 }
 
-
-/* REQUIRE LOGIN */
-
-async function requireUser() {
-    await authReady;
-
-    if (!currentUser) {
-        throw new Error("Please log in first.");
-    }
-
-    return currentUser;
-}
-
-
-/* LOGIN */
-
-export async function loginWithEmail(email, password) {
-    try {
-        const cleanEmail = String(email || "").trim();
-
-        if (!cleanEmail || !password) {
-            return {
-                ok: false,
-                error: "Enter your email and password."
-            };
-        }
-
-        const result = await signInWithEmailAndPassword(
-            auth,
-            cleanEmail,
-            password
-        );
-
-        currentUser = result.user;
-
-        return {
-            ok: true,
-            uid: result.user.uid,
-            email: result.user.email
-        };
-
-    } catch (error) {
-        console.error("[Firebase] Login failed:", error);
-
-        return {
-            ok: false,
-            error: error.code || error.message
-        };
-    }
-}
-
-
-/* LOGOUT */
-
-export async function logoutUser() {
-    try {
-        await signOut(auth);
-        currentUser = null;
-
-        return {
-            ok: true
-        };
-
-    } catch (error) {
-        console.error("[Firebase] Logout failed:", error);
-
-        return {
-            ok: false,
-            error: error.code || error.message
-        };
-    }
-}
-
-
-/* ============================================================
-   COLLECTIONS
-   ============================================================ */
+/* ---------------- COLLECTIONS ---------------- */
 
 const STATS_DOC_REF = doc(db, "stats", "class2027");
 
@@ -206,798 +123,1129 @@ const CONTACTS_COL = collection(db, "contacts");
 const PRESENCE_COL = collection(db, "roomPresence");
 const FCM_TOKENS_COL = collection(db, "fcmTokens");
 
-
 /* ============================================================
-   PUSH NOTIFICATIONS
-   ============================================================ */
+PUSH NOTIFICATIONS
+============================================================ */
 
 const VAPID_KEY =
-    "BGW6TMrIUoNWfXqjwvUqTqmfwHf-co2rLk1w3I6tHmAPFcimB-XbKykB2GR-ncsw2Ivw4pF-Kd1ydd3zay7hYjg";
+"BGW6TMrIUoNWfXqjwvUqTqmfwHf-co2rLk1w3I6tHmAPFcimB-XbKykB2GR-ncsw2Ivw4pF-Kd1ydd3zay7hYjg";
 
 let messagingInstance = null;
 let foregroundListenerStarted = false;
 
+/* ENABLE CHAT NOTIFICATIONS */
 
 export async function enableChatNotifications(
-    displayName = "Class Member"
+displayName = "Class Member"
 ) {
-    try {
-        if (!("serviceWorker" in navigator)) {
-            throw new Error("Service workers are not supported.");
-        }
 
-        if (!("Notification" in window)) {
-            throw new Error("Notifications are not supported.");
-        }
+try {  
 
-        const user = await requireUser();
+    if (!("serviceWorker" in navigator)) {  
+        throw new Error(  
+            "Service workers are not supported by this browser."  
+        );  
+    }  
 
-        const supported = await isMessagingSupported();
+    if (!("Notification" in window)) {  
+        throw new Error(  
+            "Notifications are not supported by this browser."  
+        );  
+    }  
 
-        if (!supported) {
-            throw new Error("Firebase Messaging is not supported.");
-        }
+    const supported = await isMessagingSupported();  
 
-        let permission = Notification.permission;
+    if (!supported) {  
+        throw new Error(  
+            "Firebase Messaging is not supported."  
+        );  
+    }  
 
-        if (permission !== "granted") {
-            permission = await Notification.requestPermission();
-        }
+    /* REQUEST PERMISSION */  
 
-        if (permission !== "granted") {
-            throw new Error("Please allow notifications.");
-        }
+    let permission = Notification.permission;  
 
-        const registration =
-            await navigator.serviceWorker.register(
-                "/firebase-messaging-sw.js",
-                { scope: "/" }
-            );
+    if (permission !== "granted") {  
 
-        if (!messagingInstance) {
-            messagingInstance = getMessaging(app);
-        }
+        permission =  
+            await Notification.requestPermission();  
 
-        const token = await getToken(
-            messagingInstance,
-            {
-                vapidKey: VAPID_KEY,
-                serviceWorkerRegistration: registration
-            }
-        );
+    }  
 
-        if (!token) {
-            throw new Error("Could not generate notification token.");
-        }
+    if (permission !== "granted") {  
+        throw new Error(  
+            "Please allow notifications in your browser settings."  
+        );  
+    }  
 
-        await setDoc(
-            doc(FCM_TOKENS_COL, user.uid),
-            {
-                token,
-                ownerId: user.uid,
-                name: String(displayName || "Class Member")
-                    .trim()
-                    .slice(0, 40),
-                updatedAt: serverTimestamp()
-            },
-            { merge: true }
-        );
 
-        if (!foregroundListenerStarted) {
-            onMessage(messagingInstance, (payload) => {
+    /* REGISTER SERVICE WORKER */  
 
-                const senderId = payload.data?.senderId || "";
+    const registration =  
+        await navigator.serviceWorker.register(  
+            "/firebase-messaging-sw.js",  
+            { scope: "/" }  
+        );  
 
-                if (senderId === user.uid) return;
 
-                if (document.visibilityState !== "hidden") return;
+    /* WAIT FOR AUTHENTICATION */  
 
-                new Notification(
-                    payload.data?.title ||
-                    "BE IN TOUCH • CLASS OF 2027",
-                    {
-                        body: payload.data?.body ||
-                            "You received a new message!",
-                        icon: "/favicon.ico",
-                        tag: payload.data?.messageId || "class-chat",
-                        renotify: false
-                    }
-                );
-            });
+    const user = await authReady;  
 
-            foregroundListenerStarted = true;
-        }
 
-        return {
-            success: true,
-            message: "Notifications enabled successfully."
-        };
+    /* INITIALIZE MESSAGING */  
 
-    } catch (error) {
-        console.error("[Firebase] Notification setup failed:", error);
+    if (!messagingInstance) {  
+        messagingInstance = getMessaging(app);  
+    }  
 
-        return {
-            success: false,
-            message: error.message || "Notification setup failed."
-        };
-    }
+
+    /* GENERATE FCM TOKEN */  
+
+    const token = await getToken(  
+        messagingInstance,  
+        {  
+            vapidKey: VAPID_KEY,  
+            serviceWorkerRegistration: registration  
+        }  
+    );  
+
+    if (!token) {  
+        throw new Error(  
+            "Firebase could not generate a notification token."  
+        );  
+    }  
+
+
+    /* SAVE TOKEN IN FIRESTORE */  
+
+    await setDoc(  
+        doc(FCM_TOKENS_COL, user.uid),  
+        {  
+
+            token: token,  
+
+            ownerId: user.uid,  
+
+            name: String(displayName || "Class Member")  
+                .trim()  
+                .slice(0, 40),  
+
+            updatedAt: serverTimestamp()  
+
+        },  
+        { merge: true }  
+    );  
+
+
+    /* FOREGROUND MESSAGE LISTENER */  
+
+    if (!foregroundListenerStarted) {  
+
+        onMessage(  
+            messagingInstance,  
+            (payload) => {  
+
+                console.log(  
+                    "[FCM] Foreground message:",  
+                    payload  
+                );  
+
+                const senderId =  
+                    payload.data?.senderId || "";  
+
+                /* NEVER NOTIFY THE MESSAGE SENDER */  
+
+                if (senderId === user.uid) {  
+                    return;  
+                }  
+
+                /* AVOID DUPLICATE NOTIFICATIONS */  
+
+                if (  
+                    document.visibilityState !== "hidden"  
+                ) {  
+                    return;  
+                }  
+
+                const title =  
+                    payload.data?.title ||  
+                    "BE IN TOUCH • CLASS OF 2027";  
+
+                const body =  
+                    payload.data?.body ||  
+                    "You received a new message!";  
+
+                const messageId =  
+                    payload.data?.messageId ||  
+                    "class-chat";  
+
+                new Notification(title, {  
+
+                    body: body,  
+
+                    icon: "/favicon.ico",  
+
+                    tag: messageId,  
+
+                    renotify: false  
+
+                });  
+
+            }  
+        );  
+
+        foregroundListenerStarted = true;  
+
+    }  
+
+
+    console.log(  
+        "[Firebase] Chat notifications enabled successfully."  
+    );  
+
+    return {  
+
+        success: true,  
+
+        message: "Notifications enabled successfully."  
+
+    };  
+
+} catch (error) {  
+
+    console.error(  
+        "[Firebase] Notification setup failed:",  
+        error  
+    );  
+
+    return {  
+
+        success: false,  
+
+        message: error.message || "Notification setup failed."  
+
+    };  
+
 }
 
+}
 
 /* ============================================================
-   STATS
-   ============================================================ */
+STATS
+============================================================ */
 
 export function subscribeStats(callback) {
-    return onSnapshot(
-        STATS_DOC_REF,
-        (snap) => {
-            const data = snap.exists() ? snap.data() : {};
 
-            callback({
-                stars: data.stars || {},
-                reactions: data.reactions || {},
-                resonances: data.resonances || {}
-            });
-        },
-        (err) => {
-            console.warn("[Firebase] Stats listener:", err.message);
-        }
-    );
+return onSnapshot(  
+    STATS_DOC_REF,  
+
+    (snap) => {  
+
+        const data = snap.exists()  
+            ? snap.data()  
+            : {};  
+
+        callback({  
+            stars: data.stars || {},  
+            reactions: data.reactions || {},  
+            resonances: data.resonances || {}  
+        });  
+
+    },  
+
+    (err) => {  
+        console.warn(  
+            "[Firebase] Stats listener paused:",  
+            err.code || err.message  
+        );  
+    }  
+);
+
 }
-
 
 export async function incrementStar(name) {
-    const cleanName = String(name || "").trim().slice(0, 40);
-    if (!cleanName) return;
 
-    await setDoc(
-        STATS_DOC_REF,
-        {
-            stars: {
-                [cleanName]: increment(1)
-            }
-        },
-        { merge: true }
-    );
+const cleanName = String(name || "")  
+    .trim()  
+    .slice(0, 40);  
+
+if (!cleanName) return;  
+
+await setDoc(  
+    STATS_DOC_REF,  
+    {  
+        stars: {  
+            [cleanName]: increment(1)  
+        }  
+    },  
+    { merge: true }  
+);
+
 }
-
 
 export async function incrementReaction(photoIdx) {
-    await setDoc(
-        STATS_DOC_REF,
-        {
-            reactions: {
-                [String(photoIdx)]: increment(1)
-            }
-        },
-        { merge: true }
-    );
-}
 
+const key = String(photoIdx);  
+
+await setDoc(  
+    STATS_DOC_REF,  
+    {  
+        reactions: {  
+            [key]: increment(1)  
+        }  
+    },  
+    { merge: true }  
+);
+
+}
 
 export async function incrementResonance(paragraphIdx) {
-    await setDoc(
-        STATS_DOC_REF,
-        {
-            resonances: {
-                [String(paragraphIdx)]: increment(1)
-            }
-        },
-        { merge: true }
-    );
+
+const key = String(paragraphIdx);  
+
+await setDoc(  
+    STATS_DOC_REF,  
+    {  
+        resonances: {  
+            [key]: increment(1)  
+        }  
+    },  
+    { merge: true }  
+);
+
 }
 
-
 /* ============================================================
-   LANTERNS
-   ============================================================ */
+LANTERNS
+============================================================ */
 
 export function subscribeLanterns(callback, maxItems = 40) {
-    const q = query(
-        LANTERNS_COL,
-        orderBy("createdAt", "desc"),
-        limit(maxItems)
-    );
 
-    return onSnapshot(
-        q,
-        (snap) => {
-            const items = [];
+const q = query(  
+    LANTERNS_COL,  
+    orderBy("createdAt", "desc"),  
+    limit(maxItems)  
+);  
 
-            snap.forEach((d) => {
-                const data = d.data();
+return onSnapshot(  
+    q,  
 
-                items.push({
-                    id: d.id,
-                    text: data.text || "",
-                    author: data.author || "",
-                    createdAt: data.createdAt
-                        ? data.createdAt.toMillis()
-                        : Date.now()
-                });
-            });
+    (snap) => {  
 
-            callback(items);
-        },
-        (err) => {
-            console.warn("[Firebase] Lanterns:", err.message);
-        }
-    );
+        const items = [];  
+
+        snap.forEach((d) => {  
+
+            const data = d.data();  
+
+            items.push({  
+                id: d.id,  
+                text: data.text || "",  
+                author: data.author || "",  
+                createdAt: data.createdAt  
+                    ? data.createdAt.toMillis()  
+                    : Date.now()  
+            });  
+
+        });  
+
+        callback(items);  
+
+    },  
+
+    (err) => {  
+        console.warn(  
+            "[Firebase] Lanterns listener paused:",  
+            err.code || err.message  
+        );  
+    }  
+);
+
 }
-
 
 export async function addLantern(text, author = "") {
-    const cleanText = String(text || "").trim().slice(0, 40);
-    const cleanAuthor = String(author || "").trim().slice(0, 30);
 
-    if (!cleanText) return;
+const cleanText = String(text || "")  
+    .trim()  
+    .slice(0, 40);  
 
-    await addDoc(LANTERNS_COL, {
-        text: cleanText,
-        author: cleanAuthor,
-        createdAt: serverTimestamp()
-    });
+const cleanAuthor = String(author || "")  
+    .trim()  
+    .slice(0, 30);  
+
+if (!cleanText) return;  
+
+await addDoc(LANTERNS_COL, {  
+    text: cleanText,  
+    author: cleanAuthor,  
+    createdAt: serverTimestamp()  
+});
+
 }
 
-
 /* ============================================================
-   POLAROID NOTES
-   ============================================================ */
-
-
-/* READ ALL ACTIVE NOTES */
+POLAROID NOTES
+============================================================ */
 
 export function subscribePolaroidNotes(callback, maxItems = 60) {
-    const q = query(
-        NOTES_COL,
-        orderBy("createdAt", "desc"),
-        limit(maxItems)
-    );
 
-    return onSnapshot(
-        q,
-        (snap) => {
-            const items = [];
+const q = query(  
+    NOTES_COL,  
+    orderBy("createdAt", "desc"),  
+    limit(maxItems)  
+);  
 
-            snap.forEach((d) => {
-                const data = d.data();
+return onSnapshot(  
+    q,  
 
-                if (
-                    data.deleted === true ||
-                    data.status === "deleted"
-                ) {
-                    return;
-                }
+    (snap) => {  
 
-                items.push({
-                    id: d.id,
-                    photoIdx: Number(data.photoIdx),
-                    text: data.text || "",
-                    author: data.author || "Class of 2027",
-                    ownerId: data.ownerId || "",
-                    createdAt: data.createdAt
-                        ? data.createdAt.toMillis()
-                        : Date.now()
-                });
-            });
+        const items = [];  
 
-            callback(items);
-        },
-        (err) => {
-            console.warn("[Firebase] Notes listener:", err.message);
-        }
-    );
+        snap.forEach((d) => {  
+
+            const data = d.data();  
+
+            if (  
+                data.deleted === true ||  
+                data.status === "deleted"  
+            ) {  
+                return;  
+            }  
+
+            items.push({  
+                id: d.id,  
+                photoIdx: Number(data.photoIdx),  
+                text: data.text || "",  
+                author: data.author || "Class of 2027",  
+                ownerId: data.ownerId || "",  
+                createdAt: data.createdAt  
+                    ? data.createdAt.toMillis()  
+                    : Date.now()  
+            });  
+
+        });  
+
+        callback(items);  
+
+    },  
+
+    (err) => {  
+        console.warn(  
+            "[Firebase] Notes listener paused:",  
+            err.code || err.message  
+        );  
+    }  
+);
+
 }
 
-
-/* ADD NOTE USING PERMANENT FIREBASE UID */
+/* ADD NEW MEMORY NOTE */
 
 export async function addPolaroidNote(
-    photoIdx,
-    text,
-    author = ""
+photoIdx,
+text,
+author = "",
+ownerId = ""
 ) {
-    try {
-        const user = await requireUser();
 
-        const cleanText = String(text || "")
-            .trim()
-            .slice(0, 240);
+const cleanText = String(text || "")  
+    .trim()  
+    .slice(0, 240);  
 
-        const cleanAuthor = String(author || "")
-            .trim()
-            .slice(0, 30) || "Class of 2027";
+const cleanAuthor = String(author || "")  
+    .trim()  
+    .slice(0, 30) || "Class of 2027";  
 
-        if (
-            !cleanText ||
-            !Number.isInteger(Number(photoIdx))
-        ) {
-            return {
-                ok: false,
-                error: "invalid-data"
-            };
-        }
+const cleanOwnerId = String(ownerId || "").trim();  
 
-        const noteRef = await addDoc(NOTES_COL, {
-            photoIdx: Number(photoIdx),
-            text: cleanText,
-            author: cleanAuthor,
+if (!cleanText || !cleanOwnerId) {  
+    return {  
+        ok: false,  
+        error: "invalid-data"  
+    };  
+}  
 
-            // Permanent Firebase account identity
-            ownerId: user.uid,
+try {  
 
-            deleted: false,
-            status: "active",
-            createdAt: serverTimestamp()
-        });
+    const noteRef = await addDoc(NOTES_COL, {  
+        photoIdx: Number(photoIdx),  
+        text: cleanText,  
+        author: cleanAuthor,  
+        ownerId: cleanOwnerId,  
+        deleted: false,  
+        status: "active",  
+        createdAt: serverTimestamp()  
+    });  
 
-        return {
-            ok: true,
-            id: noteRef.id
-        };
+    return {  
+        ok: true,  
+        id: noteRef.id  
+    };  
 
-    } catch (error) {
-        console.error("[Firebase] Add note failed:", error);
+} catch (error) {  
 
-        return {
-            ok: false,
-            error: error.code || error.message || "save-failed"
-        };
-    }
+    console.error(  
+        "[Firebase] Add note failed:",  
+        error  
+    );  
+
+    return {  
+        ok: false,  
+        error: error.code || error.message || "save-failed"  
+    };  
 }
 
-
-/* DELETE ONLY YOUR OWN NOTES */
-
-export async function deletePolaroidNote(noteId) {
-    try {
-        const user = await requireUser();
-
-        const cleanId = String(noteId || "").trim();
-
-        if (!cleanId) {
-            return {
-                ok: false,
-                error: "invalid-id"
-            };
-        }
-
-        const noteRef = doc(db, "polaroidNotes", cleanId);
-        const noteSnap = await getDoc(noteRef);
-
-        if (!noteSnap.exists()) {
-            return {
-                ok: false,
-                error: "not-found"
-            };
-        }
-
-        const noteData = noteSnap.data();
-
-        if (noteData.ownerId !== user.uid) {
-            return {
-                ok: false,
-                error: "not-owner"
-            };
-        }
-
-        await deleteDoc(noteRef);
-
-        return {
-            ok: true,
-            permanentlyDeleted: true
-        };
-
-    } catch (error) {
-        console.error("[Firebase] Delete note failed:", error);
-
-        return {
-            ok: false,
-            error: error.code || error.message || "delete-failed"
-        };
-    }
 }
 
+/* DELETE MEMORY NOTES */
+
+export async function deletePolaroidNote(
+noteId,
+ownerId,
+legacyAuthor = ""
+) {
+
+const cleanId = String(noteId || "").trim();  
+const cleanOwnerId = String(ownerId || "").trim();  
+const cleanAuthor = String(legacyAuthor || "").trim();  
+
+if (!cleanId || !cleanOwnerId) {  
+    return {  
+        ok: false,  
+        error: "invalid-data"  
+    };  
+}  
+
+try {  
+
+    const noteRef = doc(db, "polaroidNotes", cleanId);  
+    const noteSnap = await getDoc(noteRef);  
+
+    if (!noteSnap.exists()) {  
+        return {  
+            ok: false,  
+            error: "not-found"  
+        };  
+    }  
+
+    const noteData = noteSnap.data();  
+
+    const isOriginalOwner =  
+        Boolean(noteData.ownerId) &&  
+        noteData.ownerId === cleanOwnerId;  
+
+    const isLegacyNote =  
+        !noteData.ownerId &&  
+        cleanAuthor &&  
+        String(noteData.author || "").trim() === cleanAuthor;  
+
+    if (!isOriginalOwner && !isLegacyNote) {  
+        return {  
+            ok: false,  
+            error: "not-owner"  
+        };  
+    }  
+
+    await deleteDoc(noteRef);  
+
+    console.log(  
+        "[Firebase] Memory permanently deleted:",  
+        cleanId  
+    );  
+
+    return {  
+        ok: true,  
+        permanentlyDeleted: true  
+    };  
+
+} catch (error) {  
+
+    console.error(  
+        "[Firebase] Permanent deletion failed:",  
+        error  
+    );  
+
+    return {  
+        ok: false,  
+        error: error.code || error.message || "delete-failed"  
+    };  
+}
+
+}
 
 /* ============================================================
-   SINGLE-ROOM LIVE CHAT
-   ============================================================ */
+SINGLE-ROOM LIVE CHAT
+PERMANENT MESSAGE HISTORY
+============================================================ */
 
 export function subscribeChat(
-    callback,
-    onError = null,
-    maxItems = 150
+callback,
+onError = null,
+maxItems = 150
 ) {
-    const q = query(
-        CHAT_COL,
-        orderBy("createdAt", "asc")
-    );
 
-    return onSnapshot(
-        q,
-        { includeMetadataChanges: true },
-        (snap) => {
-            const items = [];
+const q = query(  
+    CHAT_COL,  
+    orderBy("createdAt", "asc")  
+);  
 
-            snap.forEach((d) => {
-                const data = d.data();
+return onSnapshot(  
+    q,  
+    { includeMetadataChanges: true },  
 
-                const ts = data.createdAt
-                    ? data.createdAt.toMillis()
-                    : (Number(data.clientTs) || Date.now());
+    (snap) => {  
 
-                items.push({
-                    id: d.id,
-                    clientMsgId: data.clientMsgId || "",
-                    text: String(data.text || ""),
-                    author: String(data.author || "Classmate"),
-                    ownerId: String(data.ownerId || ""),
-                    edited: data.edited === true,
-                    createdAt: ts,
-                    pending: d.metadata.hasPendingWrites
-                });
-            });
+        const items = [];  
 
-            callback(items.slice(-maxItems));
-        },
-        (err) => {
-            console.warn("[Firebase] Chat listener:", err.message);
+        snap.forEach((d) => {  
 
-            if (typeof onError === "function") {
-                onError(err.code || err.message || "unavailable");
-            }
-        }
-    );
+            const data = d.data();  
+
+            const ts = data.createdAt  
+                ? data.createdAt.toMillis()  
+                : (Number(data.clientTs) || Date.now());  
+
+            items.push({  
+
+                id: d.id,  
+
+                clientMsgId: data.clientMsgId || "",  
+
+                text: String(data.text || ""),  
+
+                author: String(data.author || "Classmate"),  
+
+                ownerId: String(data.ownerId || ""),  
+
+                edited: data.edited === true,  
+
+                createdAt: ts,  
+
+                pending: d.metadata.hasPendingWrites  
+
+            });  
+
+        });  
+
+        callback(items);  
+
+    },  
+
+    (err) => {  
+
+        console.warn(  
+            "[Firebase] Chat listener error:",  
+            err.code || err.message  
+        );  
+
+        if (typeof onError === "function") {  
+            onError(err.code || err.message || "unavailable");  
+        }  
+
+    }  
+);
+
 }
 
-
-/* SEND CHAT MESSAGE */
+/* SEND CHAT MESSAGE — PERMANENT */
 
 export async function sendChatMessage(
-    text,
-    author = "",
-    clientMsgId = ""
+text,
+author = "",
+clientMsgId = ""
 ) {
-    try {
-        const user = await requireUser();
 
-        const cleanText = String(text || "").trim().slice(0, 500);
-        const cleanAuthor = String(author || "")
-            .trim()
-            .slice(0, 30) || "Classmate";
+const cleanText = String(text || "")  
+    .trim()  
+    .slice(0, 500);  
 
-        if (!cleanText) {
-            return {
-                ok: false,
-                error: "empty"
-            };
-        }
+const cleanAuthor = String(author || "")  
+    .trim()  
+    .slice(0, 30) || "Classmate";  
 
-        await addDoc(CHAT_COL, {
-            text: cleanText,
-            author: cleanAuthor,
-            ownerId: user.uid,
-            clientMsgId: String(clientMsgId || "").slice(0, 48),
-            clientTs: Date.now(),
-            createdAt: serverTimestamp(),
-            edited: false
-        });
+if (!cleanText) {  
+    return {  
+        ok: false,  
+        error: "empty"  
+    };  
+}  
 
-        return { ok: true };
+try {  
 
-    } catch (error) {
-        console.error("[Firebase] Send chat failed:", error);
+    const user = await authReady;  
 
-        return {
-            ok: false,
-            error: error.code || error.message || "send-failed"
-        };
-    }
+    const now = Date.now();  
+
+    await addDoc(CHAT_COL, {  
+
+        text: cleanText,  
+
+        author: cleanAuthor,  
+
+        ownerId: user.uid,  
+
+        clientMsgId: String(clientMsgId || "").slice(0, 48),  
+
+        clientTs: now,  
+
+        createdAt: serverTimestamp(),  
+
+        edited: false  
+
+    });  
+
+    return {  
+        ok: true  
+    };  
+
+} catch (error) {  
+
+    console.error(  
+        "[Firebase] Send message failed:",  
+        error  
+    );  
+
+    return {  
+        ok: false,  
+        error: error.code || error.message || "send-failed"  
+    };  
 }
 
+}
 
 /* EDIT OWN CHAT MESSAGE */
 
-export async function editChatMessage(messageId, newText) {
-    try {
-        const user = await requireUser();
+export async function editChatMessage(
+messageId,
+newText
+) {
 
-        const cleanId = String(messageId || "").trim();
-        const cleanText = String(newText || "").trim().slice(0, 500);
+const cleanId = String(messageId || "").trim();  
 
-        if (!cleanId || !cleanText) {
-            return {
-                ok: false,
-                error: "invalid-data"
-            };
-        }
+const cleanText = String(newText || "")  
+    .trim()  
+    .slice(0, 500);  
 
-        const messageRef = doc(db, "chatMessages", cleanId);
-        const messageSnap = await getDoc(messageRef);
+if (!cleanId || !cleanText) {  
+    return {  
+        ok: false,  
+        error: "invalid-data"  
+    };  
+}  
 
-        if (!messageSnap.exists()) {
-            return {
-                ok: false,
-                error: "not-found"
-            };
-        }
+try {  
 
-        if (messageSnap.data().ownerId !== user.uid) {
-            return {
-                ok: false,
-                error: "not-owner"
-            };
-        }
+    const user = await authReady;  
 
-        await updateDoc(messageRef, {
-            text: cleanText,
-            edited: true,
-            updatedAt: serverTimestamp()
-        });
+    const messageRef = doc(  
+        db,  
+        "chatMessages",  
+        cleanId  
+    );  
 
-        return { ok: true };
+    const messageSnap = await getDoc(messageRef);  
 
-    } catch (error) {
-        console.error("[Firebase] Edit chat failed:", error);
+    if (!messageSnap.exists()) {  
+        return {  
+            ok: false,  
+            error: "not-found"  
+        };  
+    }  
 
-        return {
-            ok: false,
-            error: error.code || error.message || "edit-failed"
-        };
-    }
+    const data = messageSnap.data();  
+
+    if (data.ownerId !== user.uid) {  
+        return {  
+            ok: false,  
+            error: "not-owner"  
+        };  
+    }  
+
+    await updateDoc(messageRef, {  
+
+        text: cleanText,  
+
+        edited: true,  
+
+        updatedAt: serverTimestamp()  
+
+    });  
+
+    return {  
+        ok: true  
+    };  
+
+} catch (error) {  
+
+    console.error(  
+        "[Firebase] Edit message failed:",  
+        error  
+    );  
+
+    return {  
+        ok: false,  
+        error: error.code || error.message || "edit-failed"  
+    };  
 }
 
+}
 
-/* DELETE OWN CHAT MESSAGE */
+/* PERMANENTLY UNSEND OWN CHAT MESSAGE */
 
 export async function deleteChatMessage(messageId) {
-    try {
-        const user = await requireUser();
 
-        const cleanId = String(messageId || "").trim();
+const cleanId = String(messageId || "").trim();  
 
-        if (!cleanId) {
-            return {
-                ok: false,
-                error: "invalid-id"
-            };
-        }
+if (!cleanId) {  
+    return {  
+        ok: false,  
+        error: "invalid-id"  
+    };  
+}  
 
-        const messageRef = doc(db, "chatMessages", cleanId);
-        const messageSnap = await getDoc(messageRef);
+try {  
 
-        if (!messageSnap.exists()) {
-            return {
-                ok: false,
-                error: "not-found"
-            };
-        }
+    const user = await authReady;  
 
-        if (messageSnap.data().ownerId !== user.uid) {
-            return {
-                ok: false,
-                error: "not-owner"
-            };
-        }
+    const messageRef = doc(  
+        db,  
+        "chatMessages",  
+        cleanId  
+    );  
 
-        await deleteDoc(messageRef);
+    const messageSnap = await getDoc(messageRef);  
 
-        return {
-            ok: true,
-            permanentlyDeleted: true
-        };
+    if (!messageSnap.exists()) {  
+        return {  
+            ok: false,  
+            error: "not-found"  
+        };  
+    }  
 
-    } catch (error) {
-        console.error("[Firebase] Delete chat failed:", error);
+    const data = messageSnap.data();  
 
-        return {
-            ok: false,
-            error: error.code || error.message || "delete-failed"
-        };
-    }
+    if (data.ownerId !== user.uid) {  
+        return {  
+            ok: false,  
+            error: "not-owner"  
+        };  
+    }  
+
+    await deleteDoc(messageRef);  
+
+    console.log(  
+        "[Firebase] Chat message permanently unsent:",  
+        cleanId  
+    );  
+
+    return {  
+        ok: true,  
+        permanentlyDeleted: true  
+    };  
+
+} catch (error) {  
+
+    console.error(  
+        "[Firebase] Unsend message failed:",  
+        error  
+    );  
+
+    return {  
+        ok: false,  
+        error: error.code || error.message || "delete-failed"  
+    };  
 }
 
+}
 
 /* ============================================================
-   LIVE ROOM PRESENCE
-   ============================================================ */
+LIVE ROOM PRESENCE
+============================================================ */
 
 export async function heartbeatPresence(clientId, name = "") {
-    const cleanId = String(clientId || "")
-        .replace(/[^a-zA-Z0-9_-]/g, "")
-        .slice(0, 48);
 
-    if (!cleanId) return;
+const cleanId = String(clientId || "")  
+    .replace(/[^a-zA-Z0-9_-]/g, "")  
+    .slice(0, 48);  
 
-    const now = Date.now();
+if (!cleanId) return;  
 
-    await setDoc(
-        doc(PRESENCE_COL, cleanId),
-        {
-            name: String(name || "Classmate")
-                .trim()
-                .slice(0, 30) || "Classmate",
-            lastSeen: serverTimestamp(),
-            clientTs: now,
-            expiresAt: Timestamp.fromMillis(
-                now + 7 * 24 * 60 * 60 * 1000
-            )
-        },
-        { merge: true }
-    );
+const now = Date.now();  
+
+await setDoc(  
+    doc(PRESENCE_COL, cleanId),  
+    {  
+        name: String(name || "Classmate")  
+            .trim()  
+            .slice(0, 30) || "Classmate",  
+
+        lastSeen: serverTimestamp(),  
+
+        clientTs: now,  
+
+        expiresAt: Timestamp.fromMillis(  
+            now + 7 * 24 * 60 * 60 * 1000  
+        )  
+    },  
+    { merge: true }  
+);
+
 }
-
 
 export function subscribePresence(callback, onError = null) {
-    const activeCutoff = Timestamp.fromMillis(
-        Date.now() - 45000
-    );
 
-    const q = query(
-        PRESENCE_COL,
-        where("lastSeen", ">=", activeCutoff),
-        limit(60)
-    );
+const activeCutoff = Timestamp.fromMillis(  
+    Date.now() - 45000  
+);  
 
-    return onSnapshot(
-        q,
-        (snap) => {
-            const members = [];
-            const now = Date.now();
+const q = query(  
+    PRESENCE_COL,  
+    where("lastSeen", ">=", activeCutoff),  
+    limit(60)  
+);  
 
-            snap.forEach((d) => {
-                const data = d.data();
+return onSnapshot(  
+    q,  
 
-                const seen = data.lastSeen
-                    ? data.lastSeen.toMillis()
-                    : (Number(data.clientTs) || now);
+    (snap) => {  
 
-                if (now - seen <= 60000) {
-                    members.push({
-                        id: d.id,
-                        name: String(data.name || "Classmate")
-                    });
-                }
-            });
+        const members = [];  
+        const now = Date.now();  
 
-            callback(members);
-        },
-        (err) => {
-            if (typeof onError === "function") {
-                onError(err.code || err.message);
-            }
-        }
-    );
+        snap.forEach((d) => {  
+
+            const data = d.data();  
+
+            const seen = data.lastSeen  
+                ? data.lastSeen.toMillis()  
+                : (Number(data.clientTs) || now);  
+
+            if (now - seen <= 60000) {  
+
+                members.push({  
+                    id: d.id,  
+                    name: String(data.name || "Classmate")  
+                });  
+
+            }  
+
+        });  
+
+        callback(members);  
+
+    },  
+
+    (err) => {  
+
+        if (typeof onError === "function") {  
+            onError(err.code || err.message);  
+        }  
+
+    }  
+);
+
 }
-
 
 /* ============================================================
-   CONTACT DIRECTORY
-   ============================================================ */
+CONTACT DIRECTORY
+============================================================ */
 
 export function subscribeContacts(
-    callback,
-    onError = null,
-    maxItems = 200
+callback,
+onError = null,
+maxItems = 200
 ) {
-    const q = query(
-        CONTACTS_COL,
-        orderBy("updatedAt", "desc"),
-        limit(maxItems)
-    );
 
-    return onSnapshot(
-        q,
-        (snap) => {
-            const items = [];
+const q = query(  
+    CONTACTS_COL,  
+    orderBy("updatedAt", "desc"),  
+    limit(maxItems)  
+);  
 
-            snap.forEach((d) => {
-                const data = d.data();
+return onSnapshot(  
+    q,  
 
-                items.push({
-                    id: d.id,
-                    name: String(data.name || ""),
-                    bio: String(data.bio || ""),
-                    phone: String(data.phone || ""),
-                    email: String(data.email || ""),
-                    instagram: String(data.instagram || ""),
-                    github: String(data.github || ""),
-                    linkedin: String(data.linkedin || ""),
-                    twitter: String(data.twitter || ""),
-                    snapchat: String(data.snapchat || ""),
-                    youtube: String(data.youtube || ""),
-                    otherLinks: Array.isArray(data.otherLinks)
-                        ? data.otherLinks.slice(0, 5)
-                        : [],
-                    permanent: true,
-                    updatedAt: data.updatedAt
-                        ? data.updatedAt.toMillis()
-                        : Date.now()
-                });
-            });
+    (snap) => {  
 
-            callback(items);
-        },
-        (err) => {
-            console.warn("[Firebase] Contacts:", err.message);
+        const items = [];  
 
-            if (typeof onError === "function") {
-                onError(err.code || err.message || "unavailable");
-            }
-        }
-    );
+        snap.forEach((d) => {  
+
+            const data = d.data();  
+
+            items.push({  
+
+                id: d.id,  
+
+                name: String(data.name || ""),  
+
+                bio: String(data.bio || ""),  
+
+                phone: String(data.phone || ""),  
+
+                email: String(data.email || ""),  
+
+                instagram: String(data.instagram || ""),  
+
+                github: String(data.github || ""),  
+
+                linkedin: String(data.linkedin || ""),  
+
+                twitter: String(data.twitter || ""),  
+
+                snapchat: String(data.snapchat || ""),  
+
+                youtube: String(data.youtube || ""),  
+
+                otherLinks: Array.isArray(data.otherLinks)  
+                    ? data.otherLinks.slice(0, 5)  
+                    : [],  
+
+                permanent: true,  
+
+                updatedAt: data.updatedAt  
+                    ? data.updatedAt.toMillis()  
+                    : Date.now()  
+
+            });  
+
+        });  
+
+        callback(items);  
+
+    },  
+
+    (err) => {  
+
+        console.warn(  
+            "[Firebase] Contacts listener error:",  
+            err.code || err.message  
+        );  
+
+        if (typeof onError === "function") {  
+            onError(err.code || err.message || "unavailable");  
+        }  
+
+    }  
+);
+
 }
-
 
 function contactSlug(nameOrId) {
-    return String(nameOrId || "")
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "_")
-        .replace(/^_+|_+$/g, "") || "member";
-}
 
+return String(nameOrId || "")  
+    .trim()  
+    .toLowerCase()  
+    .replace(/[^a-z0-9]+/g, "_")  
+    .replace(/^_+|_+$/g, "") || "member";
+
+}
 
 export async function saveContact(contact) {
-    const cleanName = String(contact.name || "")
-        .trim()
-        .slice(0, 35);
 
-    if (!cleanName) {
-        return {
-            ok: false,
-            error: "empty"
-        };
-    }
+const cleanName = String(contact.name || "")  
+    .trim()  
+    .slice(0, 35);  
 
-    const slug = contact.id
-        ? contactSlug(contact.id)
-        : contactSlug(cleanName);
+if (!cleanName) {  
+    return {  
+        ok: false,  
+        error: "empty"  
+    };  
+}  
 
-    const otherLinks = Array.isArray(contact.otherLinks)
-        ? contact.otherLinks
-            .filter((l) => l && l.label && l.url)
-            .slice(0, 5)
-            .map((l) => ({
-                label: String(l.label).trim().slice(0, 24),
-                url: String(l.url).trim().slice(0, 160)
-            }))
-        : [];
+const slug = contact.id  
+    ? contactSlug(contact.id)  
+    : contactSlug(cleanName);  
 
-    await setDoc(
-        doc(CONTACTS_COL, slug),
-        {
-            name: cleanName,
-            bio: String(contact.bio || "").trim().slice(0, 100),
-            phone: String(contact.phone || "").trim().slice(0, 25),
-            email: String(contact.email || "").trim().slice(0, 80),
-            instagram: String(contact.instagram || "").trim().slice(0, 100),
-            github: String(contact.github || "").trim().slice(0, 100),
-            linkedin: String(contact.linkedin || "").trim().slice(0, 120),
-            twitter: String(contact.twitter || "").trim().slice(0, 100),
-            snapchat: String(contact.snapchat || "").trim().slice(0, 100),
-            youtube: String(contact.youtube || "").trim().slice(0, 120),
-            otherLinks,
-            permanent: true,
-            updatedAt: serverTimestamp()
-        },
-        { merge: true }
-    );
+const otherLinks = Array.isArray(contact.otherLinks)  
+    ? contact.otherLinks  
+        .filter((l) => l && l.label && l.url)  
+        .slice(0, 5)  
+        .map((l) => ({  
+            label: String(l.label).trim().slice(0, 24),  
+            url: String(l.url).trim().slice(0, 160)  
+        }))  
+    : [];  
 
-    return {
-        ok: true,
-        id: slug
-    };
+await setDoc(  
+    doc(CONTACTS_COL, slug),  
+    {  
+
+        name: cleanName,  
+
+        bio: String(contact.bio || "")  
+            .trim()  
+            .slice(0, 100),  
+
+        phone: String(contact.phone || "")  
+            .trim()  
+            .slice(0, 25),  
+
+        email: String(contact.email || "")  
+            .trim()  
+            .slice(0, 80),  
+
+        instagram: String(contact.instagram || "")  
+            .trim()  
+            .slice(0, 100),  
+
+        github: String(contact.github || "")  
+            .trim()  
+            .slice(0, 100),  
+
+        linkedin: String(contact.linkedin || "")  
+            .trim()  
+            .slice(0, 120),  
+
+        twitter: String(contact.twitter || "")  
+            .trim()  
+            .slice(0, 100),  
+
+        snapchat: String(contact.snapchat || "")  
+            .trim()  
+            .slice(0, 100),  
+
+        youtube: String(contact.youtube || "")  
+            .trim()  
+            .slice(0, 120),  
+
+        otherLinks,  
+
+        permanent: true,  
+
+        updatedAt: serverTimestamp()  
+
+    },  
+    { merge: true }  
+);  
+
+return {  
+    ok: true,  
+    id: slug  
+};
+
 }
 
-
 export async function deleteContact(idOrName) {
-    const slug = contactSlug(idOrName);
 
-    await deleteDoc(doc(CONTACTS_COL, slug));
+const slug = contactSlug(idOrName);  
 
-    return {
-        ok: true
-    };
+if (!slug) {  
+    return {  
+        ok: false,  
+        error: "invalid-id"  
+    };  
+}  
+
+await deleteDoc(  
+    doc(CONTACTS_COL, slug)  
+);  
+
+return {  
+    ok: true  
+};
+
 }
