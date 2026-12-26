@@ -1011,7 +1011,38 @@ const DB = {
             mod.subscribeChat(cb, onErr);  
         });  
     },  
+/* -------- ENABLE CHAT NOTIFICATIONS -------- */
 
+enableChatNotifications(displayName) {
+    return new Promise((resolve) => {
+        this.onReady((mod, err) => {
+            if (!mod) {
+                resolve({
+                    success: false,
+                    message: err || "Firebase unavailable"
+                });
+                return;
+            }
+
+            if (typeof mod.enableChatNotifications !== "function") {
+                resolve({
+                    success: false,
+                    message: "Notification function not found"
+                });
+                return;
+            }
+
+            mod.enableChatNotifications(displayName)
+                .then(resolve)
+                .catch((error) => {
+                    resolve({
+                        success: false,
+                        message: error.message || "Notification setup failed"
+                    });
+                });
+        });
+    });
+},
     /* -------- FIXED CHAT MESSAGE SAVE -------- */  
 
     sendChatMessage(text, author, clientMsgId) {  
