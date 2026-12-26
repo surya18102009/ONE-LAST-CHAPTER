@@ -853,10 +853,15 @@
         queue: [],
 
         init() {
+            if (this.ready || this.failed || this.loading) return;
+
+            this.loading = true;
+
             import("./firebase-db.js?v=202703")
                 .then((mod) => {
                     this.mod = mod;
                     this.ready = true;
+                    this.loading = false;
 
                     this.queue.forEach((fn) => {
                         try {
@@ -870,6 +875,7 @@
                 })
                 .catch((err) => {
                     this.failed = true;
+                    this.loading = false;
                     this.failReason = err && err.message
                         ? err.message
                         : "offline";
@@ -896,8 +902,74 @@
                 fn(null, this.failReason);
             } else {
                 this.queue.push(fn);
+                this.init();
             }
         },
+
+        /* -------- EMAIL / PASSWORD AUTHENTICATION -------- */
+
+        loginWithEmail(email, password) {
+            return new Promise((resolve) => {
+                this.onReady((mod, err) => {
+                    if (!mod || typeof mod.loginWithEmail !== "function") {
+                        resolve({
+                            ok: false,
+                            error: err || "login-function-not-found"
+                        });
+                        return;
+                    }
+
+                    mod.loginWithEmail(email, password)
+                        .then(resolve)
+                        .catch((e) => {
+                            resolve({
+                                ok: false,
+                                error: e.code || e.message || "login-failed"
+                            });
+                        });
+                });
+            });
+        },
+
+        logoutUser() {
+            return new Promise((resolve) => {
+                this.onReady((mod, err) => {
+                    if (!mod || typeof mod.logoutUser !== "function") {
+                        resolve({
+                            ok: false,
+                            error: err || "logout-function-not-found"
+                        });
+                        return;
+                    }
+
+                    mod.logoutUser()
+                        .then(resolve)
+                        .catch((e) => {
+                            resolve({
+                                ok: false,
+                                error: e.code || e.message || "logout-failed"
+                            });
+                        });
+                });
+            });
+        },
+
+        getCurrentUser() {
+            return new Promise((resolve) => {
+                this.onReady((mod) => {
+                    if (!mod || typeof mod.getCurrentUser !== "function") {
+                        resolve(null);
+                        return;
+                    }
+
+                    mod.getCurrentUser()
+                        .then(resolve)
+                        .catch(() => resolve(null));
+                });
+            });
+        },
+
+        /* -------- STATISTICS -------- */
 
         subscribeStats(cb) {
             this.onReady((mod) => {
@@ -929,6 +1001,8 @@
             });
         },
 
+        /* -------- LANTERNS -------- */
+
         subscribeLanterns(cb) {
             this.onReady((mod) => {
                 if (mod) mod.subscribeLanterns(cb);
@@ -954,18 +1028,10 @@
         addPolaroidNote(photoIdx, text, author) {
             return new Promise((resolve) => {
                 this.onReady((mod, err) => {
-                    if (!mod) {
+                    if (!mod || typeof mod.addPolaroidNote !== "function") {
                         resolve({
                             ok: false,
-                            error: err || "unavailable"
-                        });
-                        return;
-                    }
-
-                    if (typeof mod.addPolaroidNote !== "function") {
-                        resolve({
-                            ok: false,
-                            error: "addPolaroidNote-not-found"
+                            error: err || "addPolaroidNote-not-found"
                         });
                         return;
                     }
@@ -992,18 +1058,10 @@
         deletePolaroidNote(noteId) {
             return new Promise((resolve) => {
                 this.onReady((mod, err) => {
-                    if (!mod) {
+                    if (!mod || typeof mod.deletePolaroidNote !== "function") {
                         resolve({
                             ok: false,
-                            error: err || "unavailable"
-                        });
-                        return;
-                    }
-
-                    if (typeof mod.deletePolaroidNote !== "function") {
-                        resolve({
-                            ok: false,
-                            error: "deletePolaroidNote-not-found"
+                            error: err || "deletePolaroidNote-not-found"
                         });
                         return;
                     }
@@ -1079,18 +1137,10 @@
         getChatOwnerId() {
             return new Promise((resolve) => {
                 this.onReady((mod, err) => {
-                    if (!mod) {
+                    if (!mod || typeof mod.getChatOwnerId !== "function") {
                         resolve({
                             ok: false,
-                            error: err || "unavailable"
-                        });
-                        return;
-                    }
-
-                    if (typeof mod.getChatOwnerId !== "function") {
-                        resolve({
-                            ok: false,
-                            error: "getChatOwnerId-not-found"
+                            error: err || "getChatOwnerId-not-found"
                         });
                         return;
                     }
@@ -1117,18 +1167,10 @@
         editChatMessage(messageId, newText) {
             return new Promise((resolve) => {
                 this.onReady((mod, err) => {
-                    if (!mod) {
+                    if (!mod || typeof mod.editChatMessage !== "function") {
                         resolve({
                             ok: false,
-                            error: err || "unavailable"
-                        });
-                        return;
-                    }
-
-                    if (typeof mod.editChatMessage !== "function") {
-                        resolve({
-                            ok: false,
-                            error: "editChatMessage-not-found"
+                            error: err || "editChatMessage-not-found"
                         });
                         return;
                     }
@@ -1152,18 +1194,10 @@
         deleteChatMessage(messageId) {
             return new Promise((resolve) => {
                 this.onReady((mod, err) => {
-                    if (!mod) {
+                    if (!mod || typeof mod.deleteChatMessage !== "function") {
                         resolve({
                             ok: false,
-                            error: err || "unavailable"
-                        });
-                        return;
-                    }
-
-                    if (typeof mod.deleteChatMessage !== "function") {
-                        resolve({
-                            ok: false,
-                            error: "deleteChatMessage-not-found"
+                            error: err || "deleteChatMessage-not-found"
                         });
                         return;
                     }
@@ -1471,6 +1505,20 @@
         sparks: Sparks,
         db: DB,
         socket: RoomSocket,
+
+        /* -------- PUBLIC LOGIN FUNCTIONS -------- */
+
+        loginWithEmail(email, password) {
+            return DB.loginWithEmail(email, password);
+        },
+
+        logoutUser() {
+            return DB.logoutUser();
+        },
+
+        getCurrentUser() {
+            return DB.getCurrentUser();
+        },
 
         fx: {
             burst: (x, y, count, palette) =>
