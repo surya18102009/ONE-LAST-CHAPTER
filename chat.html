@@ -2012,6 +2012,44 @@ document.addEventListener("DOMContentLoaded", async () => {
     }, 3000);
 
 });
+/* AUTOMATIC CHAT NOTIFICATION SETUP */
+
+let notificationSetupStarted = false;
+
+document.addEventListener("pointerdown", async function () {
+
+    if (notificationSetupStarted) return;
+    notificationSetupStarted = true;
+
+    if (!("Notification" in window)) return;
+    if (!("serviceWorker" in navigator)) return;
+
+    if (Notification.permission === "denied") {
+        console.log("Notifications are blocked.");
+        return;
+    }
+
+    try {
+        let permission = Notification.permission;
+
+        if (permission === "default") {
+            permission = await Notification.requestPermission();
+        }
+
+        if (permission === "granted") {
+            const name = getSpeakerName() || "Class Member";
+
+            const result =
+                await Journey.db.enableChatNotifications(name);
+
+            console.log("Notification result:", result);
+        }
+
+    } catch (error) {
+        console.error("Notification setup failed:", error);
+    }
+
+}, { once: true });
 </script>
 
 </body>
