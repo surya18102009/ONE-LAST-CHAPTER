@@ -1983,12 +1983,12 @@ left:50%;
 transform:translateX(-50%);
 z-index:99999;
 margin:0;
-padding:8px 14px;
+padding:7px 12px;
 border-radius:25px;
 border:1px solid #d4af37;
 background:#111;
 color:#d4af37;
-font-size:11px;
+font-size:10px;
 font-weight:bold;
 white-space:nowrap;
 cursor:pointer;
@@ -2001,10 +2001,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const button = document.getElementById("enableNotificationsBtn");
 
+    if (!button) return;
+
+    // Keep the button hidden after successful activation
+    if (localStorage.getItem("chatNotificationsEnabled") === "true") {
+        button.style.display = "none";
+        return;
+    }
+
     button.addEventListener("click", async () => {
 
         try {
-
             if (!("Notification" in window)) {
                 alert("Notifications are not supported by this browser.");
                 return;
@@ -2031,6 +2038,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
+            button.textContent = "ENABLING...";
+            button.disabled = true;
+
             const name =
                 document.getElementById("currentSpeakerLabel")
                     ?.textContent || "Class Member";
@@ -2038,10 +2048,13 @@ document.addEventListener("DOMContentLoaded", () => {
             const result =
                 await Journey.db.enableChatNotifications(name);
 
-            console.log("Notification setup:", result);
+            if (result && result.ok === false) {
+                throw new Error(result.error || "Notification setup failed.");
+            }
 
-            button.textContent = "✓ NOTIFICATIONS ENABLED";
-            button.disabled = true;
+            localStorage.setItem("chatNotificationsEnabled", "true");
+
+            button.style.display = "none";
 
             alert("Chat notifications enabled!");
 
@@ -2049,16 +2062,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
             console.error("Notification setup failed:", error);
 
+            button.disabled = false;
+            button.textContent = "🔔 ENABLE CHAT NOTIFICATIONS";
+
             alert("Notification setup failed: " +
                 (error.message || error));
-
         }
 
     });
 
 });
 </script>
-
 
 </body>
 </html>
