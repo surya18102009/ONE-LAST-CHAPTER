@@ -1977,25 +1977,14 @@ document.addEventListener("DOMContentLoaded", function () {
 <button id="enableNotificationsBtn"
     style="
         display:block;
-        style="
-display:block;
-position:fixed;
-top:15px;
-left:50%;
-transform:translateX(-50%);
-z-index:9999;
-margin:15px auto;
-padding:12px 20px;
-        margin:15px auto;
-        padding:12px 20px;
-        border-radius:25px;
-        border:1px solid #d4af37;
-        background:#111;
-        color:#d4af37;
-        font-weight:bold;
-        cursor:pointer;
-    ">
-
+    position: fixed !important;
+    top: 20px !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translateX(-50%) !important;
+    z-index: 99999 !important;
+}
     🔔 ENABLE CHAT NOTIFICATIONS
 
 </button>
