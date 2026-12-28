@@ -1974,21 +1974,28 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 </script>
-<button id="enableNotificationsBtn"
-    style="
-        display:block;
-    position: fixed !important;
-    top: 20px !important;
-    left: 50% !important;
-    right: auto !important;
-    bottom: auto !important;
-    transform: translateX(-50%) !important;
-    z-index: 99999 !important;
-}
-    🔔 ENABLE CHAT NOTIFICATIONS
-
-</button>
 <script>
+<button id="enableNotificationsBtn"
+style="
+display:block;
+position:fixed;
+top:20px;
+left:50%;
+right:auto;
+bottom:auto;
+transform:translateX(-50%);
+z-index:99999;
+margin:15px auto;
+padding:12px 20px;
+border-radius:25px;
+border:1px solid #d4af37;
+background:#111;
+color:#d4af37;
+font-weight:bold;
+cursor:pointer;
+">
+🔔 ENABLE CHAT NOTIFICATIONS
+</button>
 document.addEventListener("DOMContentLoaded", () => {
 
     const button = document.getElementById("enableNotificationsBtn");
