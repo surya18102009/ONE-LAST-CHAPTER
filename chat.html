@@ -1974,83 +1974,85 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 </script>
+<button id="enableNotificationsBtn"
+    style="
+        display:block;
+        margin:15px auto;
+        padding:12px 20px;
+        border-radius:25px;
+        border:1px solid #d4af37;
+        background:#111;
+        color:#d4af37;
+        font-weight:bold;
+        cursor:pointer;
+    ">
+
+    🔔 ENABLE CHAT NOTIFICATIONS
+
+</button>
 <script>
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", () => {
 
-    if (!("Notification" in window)) {
-        console.log("Notifications not supported");
-        return;
-    }
+    const button = document.getElementById("enableNotificationsBtn");
 
-    if (Notification.permission === "granted") {
-        return;
-    }
+    button.addEventListener("click", async () => {
 
-    if (Notification.permission === "denied") {
-        console.log("Notifications are blocked in browser settings");
-        return;
-    }
+        try {
 
-    // Wait briefly before asking permission
-    setTimeout(async () => {
+            if (!("Notification" in window)) {
+                alert("Notifications are not supported by this browser.");
+                return;
+            }
 
-        const permission = await Notification.requestPermission();
+            if (!("serviceWorker" in navigator)) {
+                alert("Service workers are not supported.");
+                return;
+            }
 
-        if (permission === "granted") {
+            if (!window.Journey || !Journey.db) {
+                alert("Firebase is still loading. Please try again.");
+                return;
+            }
+
+            let permission = Notification.permission;
+
+            if (permission === "default") {
+                permission = await Notification.requestPermission();
+            }
+
+            if (permission !== "granted") {
+                alert("Please allow notifications in your browser settings.");
+                return;
+            }
 
             const name =
-                document.getElementById("currentSpeakerLabel")?.textContent
-                || "Class Member";
+                document.getElementById("currentSpeakerLabel")
+                    ?.textContent || "Class Member";
 
             const result =
                 await Journey.db.enableChatNotifications(name);
 
             console.log("Notification setup:", result);
 
+            button.textContent = "✓ NOTIFICATIONS ENABLED";
+            button.disabled = true;
+
+            alert("Chat notifications enabled!");
+
+        } catch (error) {
+
+            console.error("Notification setup failed:", error);
+
+            alert("Notification setup failed: " +
+                (error.message || error));
+
         }
 
-    }, 3000);
+    });
 
 });
-/* AUTOMATIC CHAT NOTIFICATION SETUP */
-
-let notificationSetupStarted = false;
-
-document.addEventListener("pointerdown", async function () {
-
-    if (notificationSetupStarted) return;
-    notificationSetupStarted = true;
-
-    if (!("Notification" in window)) return;
-    if (!("serviceWorker" in navigator)) return;
-
-    if (Notification.permission === "denied") {
-        console.log("Notifications are blocked.");
-        return;
-    }
-
-    try {
-        let permission = Notification.permission;
-
-        if (permission === "default") {
-            permission = await Notification.requestPermission();
-        }
-
-        if (permission === "granted") {
-            const name = getSpeakerName() || "Class Member";
-
-            const result =
-                await Journey.db.enableChatNotifications(name);
-
-            console.log("Notification result:", result);
-        }
-
-    } catch (error) {
-        console.error("Notification setup failed:", error);
-    }
-
-}, { once: true });
 </script>
+
 
 </body>
 </html>
